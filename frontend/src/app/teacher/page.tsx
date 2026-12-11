@@ -25,7 +25,6 @@ export default function TeacherPage() {
   const [query, setQuery] = useState("");
   const [name, setName] = useState("Новый вариант");
   const [description, setDescription] = useState("");
-  const [assignNow, setAssignNow] = useState(true);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -103,10 +102,8 @@ export default function TeacherPage() {
         method: "POST",
         body: JSON.stringify({ class_id: activeClass.id, name: name.trim(), description: description.trim() || null, task_ids: selected }),
       }, token());
-      if (assignNow) {
-        await apiRequest("/api/assignments", { method: "POST", body: JSON.stringify({ variant_id: created.variant.id }) }, token());
-      }
-      setNotice(assignNow ? "Вариант создан и назначен классу." : "Вариант сохранён. Его можно назначить позже.");
+      await apiRequest("/api/assignments", { method: "POST", body: JSON.stringify({ variant_id: created.variant.id }) }, token());
+      setNotice("Вариант создан и назначен классу.");
       setSelected([]);
       setName("Новый вариант");
       setDescription("");
@@ -144,7 +141,6 @@ export default function TeacherPage() {
               <div className="mt-5 space-y-3">
                 <label className="block"><span className="mb-2 block text-xs font-bold text-muted">Название варианта</span><input value={name} onChange={(e) => setName(e.target.value)} className={fieldClass} maxLength={150} /></label>
                 <label className="block"><span className="mb-2 block text-xs font-bold text-muted">Описание (необязательно)</span><textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className={fieldClass} maxLength={2000} /></label>
-                <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={assignNow} onChange={(e) => setAssignNow(e.target.checked)} className="accent-lime" /> Сразу назначить выбранному классу</label>
               </div>
             </article>
             <article className="rounded-2xl border border-white/[0.08] bg-panel p-5">
