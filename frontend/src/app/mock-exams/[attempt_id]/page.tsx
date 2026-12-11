@@ -9,7 +9,7 @@ import { apiRequest } from "@/lib/api";
 type ExamTask = {
   id: number; position: number; exam_number: number; topic: string; question: string;
   task_type: string; options: unknown[]; media: Array<{ url?: string; alt?: string }>;
-  answer: unknown; result: { status: string; is_correct: number | null; score: number | null; max_score: number | null } | null;
+  answer: unknown; explanation?: string | null; reference_answer?: unknown; result: { status: string; is_correct: number | null; score: number | null; max_score: number | null } | null;
 };
 type Attempt = {
   id: number; subject_code: string; mode: string; variant_label: string | null;
@@ -140,7 +140,10 @@ export default function MockExamPage() {
             const active = selected.includes(option.id);
             return <button key={option.id} type="button" disabled={attempt.status === "submitted"} onClick={() => setSelected((old) => multiple ? (active ? old.filter((v) => v !== option.id) : [...old, option.id]) : [option.id])} className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left text-sm ${active ? "border-lime/50 bg-lime/[0.08]" : "border-white/10 bg-[#111821]"} disabled:opacity-70`}><span className={`h-5 w-5 rounded-${multiple ? "md" : "full"} border ${active ? "border-lime bg-lime" : "border-white/30"}`} />{option.label}</button>;
           })}</div> : <div className="mt-7"><label className="mb-2 block text-sm font-bold">{structured ? "Структурированный ответ (JSON)" : "Твой ответ"}</label><textarea disabled={attempt.status === "submitted"} value={answer} onChange={(e) => setAnswer(e.target.value)} rows={structured ? 5 : 3} placeholder={structured ? "Например: {&quot;1&quot;:&quot;А&quot;}" : "Введи ответ…"} className="w-full rounded-xl border border-white/10 bg-[#111821] p-4 text-sm outline-none focus:border-lime/50 disabled:opacity-70" /></div>}
-          {attempt.status === "submitted" && task.result && <div className="mt-6 rounded-xl border border-white/10 bg-[#111821] p-4"><p className="font-bold">{task.result.status === "pending_review" ? "Ожидает ручной проверки" : task.result.is_correct ? "Верно" : "Неверно"}</p><p className="mt-1 text-sm text-muted">Баллы: {task.result.score ?? "—"} / {task.result.max_score ?? "—"}</p></div>}
+          {attempt.status === "submitted" && task.result && <div className="mt-6 rounded-xl border border-white/10 bg-[#111821] p-4"><p className="font-bold">{task.result.status === "pending_review" ? "Ожидает ручной проверки" : task.result.is_correct ? "Верно" : "Неверно"}</p><p className="mt-1 text-sm text-muted">Баллы: {task.result.score ?? "—"} / {task.result.max_score ?? "—"}</p>
+            {task.reference_answer !== undefined && task.reference_answer !== null && <p className="mt-3 text-sm leading-6 text-white/90"><span className="font-bold">Правильный ответ: </span>{choice ? options.filter((option) => (Array.isArray(task.reference_answer) ? task.reference_answer : [task.reference_answer]).map(String).includes(option.id)).map((option) => option.label).join(", ") : typeof task.reference_answer === "string" ? task.reference_answer : JSON.stringify(task.reference_answer)}</p>}
+            {task.explanation && <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-muted"><span className="font-bold text-white">Разбор: </span>{task.explanation}</p>}
+          </div>}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-5">
             <button disabled={index === 0 || busy} onClick={async () => { const value = currentAnswer(); if (value !== "" && !(Array.isArray(value) && value.length === 0) && attempt.status === "in_progress" && !(await saveCurrent())) return; setIndex((v) => Math.max(0, v - 1)); }} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-bold disabled:opacity-30"><ChevronLeft size={16} /> Назад</button>
             <div className="flex flex-wrap gap-2">
