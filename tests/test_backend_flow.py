@@ -853,12 +853,12 @@ def test_mock_exam_presets_bank_mix_and_persisted_results():
                 connection.execute(
                     """
                     INSERT INTO tasks (
-                        subject_code, topic, question, answer, task_type,
+                        subject_code, topic, question, answer, explanation, task_type,
                         checking_config_json, exam_number, variant_label, is_active
                     )
-                    VALUES ('russian', ?, ?, ?, 'text', '{}', ?, ?, 1)
+                    VALUES ('russian', ?, ?, ?, ?, 'text', '{}', ?, ?, 1)
                     """,
-                    (topic, f"Условие {number} {label}", answer, number, label),
+                    (topic, f"Условие {number} {label}", answer, f"Разбор {number} {label}", number, label),
                 )
 
         catalog = client.get(
@@ -879,6 +879,7 @@ def test_mock_exam_presets_bank_mix_and_persisted_results():
         )
         assert created.status_code == 201, created.text
         attempt = created.json()["attempt"]
+        assert all("reference_answer" not in task for task in attempt["tasks"])
         assert [task["exam_number"] for task in attempt["tasks"]] == [98, 99]
         assert {task["variant_label"] for task in attempt["tasks"]} == {"Пробник А"}
 
@@ -899,6 +900,8 @@ def test_mock_exam_presets_bank_mix_and_persisted_results():
         assert result["status"] == "submitted"
         assert result["answered_count"] == 2
         assert result["score"] == result["max_score"] == 2.0
+        assert [task["reference_answer"] for task in result["tasks"]] == ["A", "B"]
+        assert [task["explanation"] for task in result["tasks"]] == ["Разбор 98 Пробник А", "Разбор 99 Пробник А"]
 
         duplicate_submit = client.post(
             f"/api/mock-exams/attempts/{attempt['id']}/submit",
