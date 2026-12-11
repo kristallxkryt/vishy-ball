@@ -10,6 +10,7 @@ type Task = { id: number; position: number; exam_number: number | null; topic: s
 type Assignment = { id:number; variant_name:string; class_id:number; class_name:string; subject_code:string; subject_name:string; assigned_at:string; status:"active"|"closed" };
 type Progress = { attempt: {id:number;status:"in_progress"|"submitted"|"reviewed";started_at:string;submitted_at:string|null}|null; answered_count:number; answers:Record<string,{answer:unknown}> };
 type StudentResult = { student_id:number;username:string;attempt:{id:number;status:string;started_at:string;submitted_at:string|null;answered_count:number;tasks_count:number;score:number;max_score:number;pending_review_count:number;checked_count:number;task_results:unknown[]}|null };
+type AssignmentResult = { status:"submitted"|"reviewed"; score:number; max_score:number; pending_review_count:number; checked_count:number; tasks:Array<{task_id:number;status:string;is_correct:number|null;score:number|null;max_score:number|null;review_comment:string|null}> };
 type Results = { assignment:Assignment;statistics:{total_students:number;started_count:number;in_progress_count:number;submitted_count:number;not_started_count:number};students:StudentResult[] };
 
 function optionsFor(items: unknown[]) {
@@ -29,6 +30,7 @@ export default function AssignmentDetailPage() {
   const [tasks,setTasks]=useState<Task[]>([]);
   const [progress,setProgress]=useState<Progress|null>(null);
   const [results,setResults]=useState<Results|null>(null);
+  const [studentResult,setStudentResult]=useState<AssignmentResult|null>(null);
   const [answers,setAnswers]=useState<Record<string,unknown>>({});
   const [index,setIndex]=useState(0);
   const [loading,setLoading]=useState(true);
@@ -50,6 +52,10 @@ export default function AssignmentDetailPage() {
       const initial:Record<string,unknown>={};
       Object.entries(p?.answers??{}).forEach(([id,value])=>{initial[id]=value.answer;});
       setAnswers(initial);
+      if(p?.attempt&&p.attempt.status!=="in_progress"){
+        const result=await apiRequest<AssignmentResult>(`/api/assignments/${assignmentId}/my-result`,{},auth);
+        setStudentResult(result);
+      }
     }else{
       const report=await apiRequest<Results>(`/api/assignments/${assignmentId}/results`,{},auth);
       setResults(report);
@@ -121,7 +127,9 @@ export default function AssignmentDetailPage() {
       }
       const data=await apiRequest<{status:string;grading:{score:number;max_score:number;pending_review_count:number}}>(`/api/assignments/${assignmentId}/submit`,{method:"POST"},token());
       setProgress(old=>old?{...old,attempt:old.attempt?{...old.attempt,status:"submitted"}:old.attempt}:old);
-      setNotice(`Работа отправлена. Предварительный результат: ${data.grading.score} / ${data.grading.max_score}. Ожидают проверки: ${data.grading.pending_review_count}.`);
+      const result=await apiRequest<AssignmentResult>(`/api/assignments/${assignmentId}/my-result`,{},token());
+      setStudentResult(result);
+      setNotice(`Работа отправлена. Результат: ${result.score} / ${result.max_score}. Ожидают проверки: ${result.pending_review_count}.`);
     }catch(c){setError(c instanceof Error?c.message:"Не удалось отправить работу.");}
     finally{setBusy(false);}
   }
@@ -146,9 +154,10 @@ export default function AssignmentDetailPage() {
   return <main className="min-h-screen bg-ink text-white"><header className="border-b border-white/[0.07] bg-[#10151c]"><div className="mx-auto flex h-[72px] max-w-[950px] items-center justify-between px-5"><Link href="/assignments" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-white"><ArrowLeft size={16}/> К заданиям</Link><span className="text-xs font-bold text-muted">{assignment.class_name}</span></div></header>
     <div className="mx-auto max-w-[850px] px-5 py-8 sm:py-11"><p className="eyebrow">{assignment.subject_name} · РАБОТА ОТ УЧИТЕЛЯ</p><h1 className="mt-2 text-3xl font-black">{submitted?"Работа отправлена":assignment.variant_name}</h1><p className="mt-2 text-sm text-muted">Задание {index+1} из {tasks.length} · Сохранено {savedCount} ответов</p>
       <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-lime" style={{width:`${(savedCount/Math.max(tasks.length,1))*100}%`}}/></div>
+      {studentResult&&<div className="mt-5 rounded-2xl border border-white/10 bg-panel p-5"><p className="text-xs font-bold text-muted">РЕЗУЛЬТАТ РАБОТЫ</p><p className="mt-2 text-3xl font-black tabular-nums">{studentResult.score} / {studentResult.max_score}</p><p className="mt-1 text-xs text-muted">Проверено заданий: {studentResult.checked_count}{studentResult.pending_review_count>0? ` · ожидают ручной проверки: ${studentResult.pending_review_count}` : ""}</p></div>}
       {error&&<p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">{error}</p>}
       {notice&&<p role="status" className="mt-5 rounded-xl border border-white/10 bg-white/[0.05] p-4 text-sm text-white">{notice}</p>}
-      {task&&<section className="mt-6 rounded-3xl border border-white/[0.08] bg-panel p-6 sm:p-8"><div className="flex flex-wrap gap-2 text-xs font-bold text-muted"><span className="rounded-full bg-white/[0.07] px-3 py-1.5">Задание №{task.exam_number ?? task.position}</span><span className="rounded-full bg-white/[0.07] px-3 py-1.5">{task.topic}</span></div><div className="mt-6 whitespace-pre-wrap text-base leading-8">{task.question}</div>
+      {task&&<section className="mt-6 rounded-3xl border border-white/[0.08] bg-panel p-6 sm:p-8"><div className="flex flex-wrap gap-2 text-xs font-bold text-muted"><span className="rounded-full bg-white/[0.07] px-3 py-1.5">Задание №{task.exam_number ?? task.position}</span><span className="rounded-full bg-white/[0.07] px-3 py-1.5">{task.topic}</span></div><div className="mt-6 whitespace-pre-wrap text-base leading-8">{task.question}</div>{studentResult?.tasks.find((item)=>item.task_id===task.id)&&<div className="mt-5 rounded-xl border border-white/10 bg-[#111821] p-4"><p className="text-sm font-bold">{studentResult.tasks.find((item)=>item.task_id===task.id)?.status==="pending_review"?"Ожидает ручной проверки":studentResult.tasks.find((item)=>item.task_id===task.id)?.is_correct?"Верно":"Проверь разбор ответа"}</p><p className="mt-1 text-xs text-muted">Баллы: {studentResult.tasks.find((item)=>item.task_id===task.id)?.score??"—"} / {studentResult.tasks.find((item)=>item.task_id===task.id)?.max_score??"—"}</p>{studentResult.tasks.find((item)=>item.task_id===task.id)?.review_comment&&<p className="mt-2 text-sm text-muted">{studentResult.tasks.find((item)=>item.task_id===task.id)?.review_comment}</p>}</div>}
         {task.media?.map((media,i)=>media.url?<img key={i} src={media.url} alt={media.alt||"Иллюстрация"} className="mt-5 max-h-[420px] rounded-xl object-contain"/>:null)}
         {choice?<div className="mt-7 space-y-3">{options.map(option=>{const selected=multiple?(Array.isArray(current)?current.map(String):[]):current===undefined?[]:[String(current)];const active=selected.includes(option.id);return <button key={option.id} type="button" disabled={submitted} onClick={()=>updateAnswer(multiple?(active?selected.filter(v=>v!==option.id):[...selected,option.id]):option.id)} className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left text-sm ${active?"border-lime/50 bg-lime/[0.08]":"border-white/10 bg-[#111821]"} disabled:opacity-70`}><span className={`h-5 w-5 rounded-${multiple?"md":"full"} border ${active?"border-lime bg-lime":"border-white/30"}`}/>{option.label}</button>})}</div>:<label className="mt-7 block text-sm font-bold">{structured?"Структурированный ответ (JSON)":"Твой ответ"}<textarea disabled={submitted} rows={structured?5:3} value={typeof current==="string"?current:current===undefined?"":JSON.stringify(current)} onChange={e=>{if(structured){try{updateAnswer(JSON.parse(e.target.value));}catch{updateAnswer(e.target.value);}}else updateAnswer(e.target.value);}} placeholder={structured?"Введи JSON-ответ…":"Введи ответ…"} className="mt-2 w-full rounded-xl border border-white/10 bg-[#111821] p-4 text-sm outline-none focus:border-lime/50 disabled:opacity-70"/></label>}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-5"><button disabled={index===0||busy} onClick={()=>move(index-1)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-bold disabled:opacity-30"><ChevronLeft size={16}/> Назад</button><div className="flex flex-wrap gap-2">{!submitted&&<button disabled={busy} onClick={()=>task&&saveTask(task,current)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-bold disabled:opacity-50"><Save size={16}/> Сохранить</button>}{index<tasks.length-1?<button disabled={busy} onClick={()=>move(index+1)} className="inline-flex items-center gap-2 rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink disabled:opacity-50">Далее <ChevronRight size={16}/></button>:!submitted?<button disabled={busy||savedCount!==tasks.length} onClick={submit} className="inline-flex items-center gap-2 rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink disabled:opacity-40"><Send size={16}/> Отправить работу</button>:<Link href="/assignments" className="rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink">К списку работ</Link>}</div></div>
