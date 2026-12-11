@@ -1463,6 +1463,39 @@ def get_assignment(
 
 
 # =========================================================
+# STUDENT: OWN ASSIGNMENT RESULT
+# =========================================================
+
+@router.get("/assignments/{assignment_id}/my-result")
+def get_my_assignment_result(
+    assignment_id: int,
+    current_user: dict = Depends(get_current_user)
+):
+    require_student(current_user)
+
+    with get_connection() as conn:
+        assignment = ensure_student_assignment(
+            conn, assignment_id, current_user["id"]
+        )
+        attempt = get_student_attempt(conn, assignment_id, current_user["id"])
+        if attempt is None or attempt["status"] == "in_progress":
+            raise HTTPException(status_code=409, detail="Работа ещё не отправлена.")
+
+        summary = get_attempt_result_summary(conn, attempt["id"])
+
+    return {
+        "assignment_id": assignment_id,
+        "attempt_id": attempt["id"],
+        "status": attempt["status"],
+        "submitted_at": attempt["submitted_at"],
+        "score": summary["score"],
+        "max_score": summary["max_score"],
+        "pending_review_count": summary["pending_review_count"],
+        "checked_count": summary["checked_count"],
+        "tasks": summary["tasks"],
+    }
+
+# =========================================================
 # START OR RESUME ATTEMPT
 # =========================================================
 
