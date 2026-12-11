@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
-import { ArrowLeft, CheckCircle2, GraduationCap, KeyRound, UserRound } from "lucide-react";
+import { ArrowLeft, CheckCircle2, GraduationCap, KeyRound, Mail, UserRound } from "lucide-react";
 import { apiRequest, ApiUser } from "@/lib/api";
 
 export default function AccountPage() {
@@ -13,6 +13,8 @@ export default function AccountPage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [emailPassword, setEmailPassword] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -35,6 +37,24 @@ export default function AccountPage() {
       })
       .finally(() => setLoading(false));
   }, [router]);
+
+  async function changeEmail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(""); setNotice("");
+    const token = localStorage.getItem("vb_access_token");
+    if (!token) { router.replace("/auth"); return; }
+    setSubmitting(true);
+    try {
+      const result = await apiRequest<{ message: string; email: string }>("/api/auth/email-change", {
+        method: "POST",
+        body: JSON.stringify({ email: newEmail.trim(), current_password: emailPassword }),
+      }, token);
+      const updated = user ? { ...user, email: result.email } : null;
+      setUser(updated);
+      if (updated) localStorage.setItem("vb_user", JSON.stringify(updated));
+      setNewEmail(""); setEmailPassword(""); setNotice(result.message);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Не удалось изменить email."); }
+    finally { setSubmitting(false); }
+  }
 
   async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,6 +120,18 @@ export default function AccountPage() {
               <div><dt className="text-xs font-semibold text-muted">Тип аккаунта</dt><dd className="mt-2 font-bold">{user?.role === "teacher" ? "Учитель" : user?.role === "admin" ? "Администратор" : "Ученик"}</dd></div>
                           </dl>
           )}
+        </section>
+
+        <section className="mt-5 rounded-3xl border border-white/[0.08] bg-panel p-6 sm:p-8">
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.06] text-muted"><Mail size={19} /></span>
+            <div><h2 className="font-extrabold">Изменение email</h2><p className="mt-1 text-xs text-muted">Подтверди действие текущим паролем. Письмо с подтверждением не отправляется.</p></div>
+          </div>
+          <form onSubmit={changeEmail} className="mt-6 grid gap-4 sm:grid-cols-2">
+            <label className="block text-xs font-bold text-white/75">Новый email<input required type="email" autoComplete="email" value={newEmail} onChange={(event) => setNewEmail(event.target.value)} placeholder="name@example.com" className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3.5 text-sm outline-none focus:border-white/30" /></label>
+            <label className="block text-xs font-bold text-white/75">Текущий пароль<input required minLength={8} maxLength={128} type="password" autoComplete="current-password" value={emailPassword} onChange={(event) => setEmailPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3.5 text-sm outline-none focus:border-white/30" /></label>
+            <div className="sm:col-span-2"><button disabled={submitting || loading} className="rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-white transition hover:border-lime/40 disabled:opacity-60">{submitting ? "Сохраняем..." : "Изменить email"}</button></div>
+          </form>
         </section>
 
         <section className="mt-5 rounded-3xl border border-white/[0.08] bg-panel p-6 sm:p-8">
