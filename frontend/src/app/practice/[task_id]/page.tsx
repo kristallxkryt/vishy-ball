@@ -35,7 +35,6 @@ export default function PracticePage() {
   const router = useRouter();
   const taskId = Number(params.task_id);
   const subjectCode = searchParams.get("subject") || "";
-  const topicName = searchParams.get("topic") || "";
 
   const [task, setTask] = useState<Task | null>(null);
   const [answer, setAnswer] = useState("");
@@ -48,16 +47,16 @@ export default function PracticePage() {
   useEffect(() => {
     const token = localStorage.getItem("vb_access_token");
     if (!token) { router.replace("/auth"); return; }
-    if (!subjectCode || !topicName || !Number.isInteger(taskId) || taskId < 1) {
-      setError("Не удалось определить предмет или номер задания. Вернись в каталог и открой задание оттуда.");
+    if (!Number.isInteger(taskId) || taskId < 1) {
+      setError("Не удалось определить номер задания. Вернись в каталог и открой задание оттуда.");
       setLoading(false);
       return;
     }
-    const query = new URLSearchParams({ subject_code: subjectCode, topic: topicName, limit: "50", offset: "0" });
-    apiRequest<Task[]>(`/api/tasks/?${query.toString()}`)
-      .then((items) => {
-        const found = items.find((item) => item.id === taskId);
-        if (!found) throw new Error("Задание не найдено в каталоге.");
+    apiRequest<Task>(`/api/tasks/${taskId}`)
+      .then((found) => {
+        if (subjectCode && found.subject_code !== subjectCode) {
+          throw new Error("Задание не относится к выбранному предмету.");
+        }
         setTask(found);
       })
       .catch((cause) => setError(cause instanceof Error ? cause.message : "Не удалось загрузить задание."))
