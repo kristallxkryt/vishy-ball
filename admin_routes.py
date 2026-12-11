@@ -150,6 +150,7 @@ class TaskUpdate(BaseModel):
     checking_config: dict[str, Any] | None = None
     exam_number: int | None = Field(default=None, ge=1, le=100)
     variant_label: str | None = Field(default=None, max_length=100)
+    is_active: bool | None = None
 
 
 class SubjectCreate(BaseModel):
@@ -463,7 +464,7 @@ def update_task(task_id: int, data: TaskUpdate):
         regular_fields = {
             "subject_code", "topic", "question", "answer",
             "hint", "explanation", "difficulty", "source",
-            "task_type", "exam_number", "variant_label",
+            "task_type", "exam_number", "variant_label", "is_active",
         }
 
         for key in regular_fields:
