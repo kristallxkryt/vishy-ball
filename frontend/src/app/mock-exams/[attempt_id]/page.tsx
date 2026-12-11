@@ -85,7 +85,7 @@ export default function MockExamPage() {
   async function saveCurrent(): Promise<boolean> {
     if (!attempt || !task || attempt.status !== "in_progress") return false;
     const value = currentAnswer();
-    if (value === "" || (Array.isArray(value) && value.length === 0)) {
+    if (value === "" || (Array.isArray(value) && value.length === 0) || (typeof value === "object" && value !== null && !Array.isArray(value) && Object.keys(value).length === 0)) {
       setError("Сначала введи ответ.");
       return false;
     }
@@ -146,7 +146,7 @@ export default function MockExamPage() {
             {task.explanation && <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-muted"><span className="font-bold text-white">Разбор: </span>{task.explanation}</p>}
           </div>}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-5">
-            <button disabled={index === 0 || busy} onClick={async () => { const value = currentAnswer(); if (value !== "" && !(Array.isArray(value) && value.length === 0) && attempt.status === "in_progress" && !(await saveCurrent())) return; setIndex((v) => Math.max(0, v - 1)); }} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-bold disabled:opacity-30"><ChevronLeft size={16} /> Назад</button>
+            <button disabled={index === 0 || busy} onClick={async () => { const value = currentAnswer(); if (value !== "" && !(Array.isArray(value) && value.length === 0) && !(typeof value === "object" && value !== null && !Array.isArray(value) && Object.keys(value).length === 0) && attempt.status === "in_progress" && !(await saveCurrent())) return; setIndex((v) => Math.max(0, v - 1)); }} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-bold disabled:opacity-30"><ChevronLeft size={16} /> Назад</button>
             <div className="flex flex-wrap gap-2">
               {attempt.status === "in_progress" && <button disabled={busy} onClick={saveCurrent} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-bold disabled:opacity-50"><Save size={16} /> {busy ? "Сохраняем…" : "Сохранить"}</button>}
               {index < attempt.tasks.length - 1 ? <button disabled={busy} onClick={async () => { const value = currentAnswer(); if (value !== "" && !(Array.isArray(value) && value.length === 0) && attempt.status === "in_progress" && !(await saveCurrent())) return; setIndex((v) => Math.min(attempt.tasks.length - 1, v + 1)); }} className="inline-flex items-center gap-2 rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink disabled:opacity-50">Далее <ChevronRight size={16} /></button> : attempt.status === "in_progress" ? <button disabled={busy || attempt.answered_count !== attempt.tasks_count} onClick={submitExam} className="inline-flex items-center gap-2 rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink disabled:opacity-40"><Send size={16} /> Завершить</button> : <Link href={`/subjects/${encodeURIComponent(attempt.subject_code)}`} className="inline-flex items-center gap-2 rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink">К пробникам <ArrowRight size={16} /></Link>}
