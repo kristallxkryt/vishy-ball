@@ -123,7 +123,8 @@ def serialize_attempt(conn, attempt):
         SELECT mt.task_id, mt.exam_number, mt.position, mt.answer_json,
                mt.result_json, t.id AS id, t.subject_code, t.topic, t.question,
                t.difficulty, t.task_type, t.options_json, t.media_json,
-               t.variant_label
+               t.variant_label, t.answer AS reference_answer_raw,
+               t.explanation, t.checking_config_json
         FROM mock_exam_attempt_tasks mt
         JOIN tasks t ON t.id = mt.task_id
         WHERE mt.attempt_id = ?
@@ -144,12 +145,39 @@ def serialize_attempt(conn, attempt):
             result = None
         if row["answer_json"] is not None:
             answered += 1
-        tasks.append({
+        task_payload = {
             **public_task(row),
             "position": row["position"],
             "answer": answer,
             "result": result,
-        })
+        }
+        # Reveal reference answers only after the student submits the whole exam.
+        # This keeps the bank's answer key private while an attempt is in progress.
+        if attempt["status"] == "submitted":
+            task_payload["explanation"] = row["explanation"]
+            if result and result.get("status") != "pending_review":
+                try:
+                    config = json.loads(row["checking_config_json"] or "{}")
+                except (ValueError, TypeError):
+                    config = {}
+                reference_answer = None
+                task_type = row["task_type"] or "text"
+                if task_type == "text":
+                    reference_answer = config.get(
+                        "correct_answer",
+                        row["reference_answer_raw"],
+                    )
+                elif task_type == "single_choice":
+                    reference_answer = config.get("correct_option_id")
+                elif task_type == "multiple_choice":
+                    reference_answer = config.get("correct_option_ids")
+                elif task_type == "matching":
+                    reference_answer = config.get("correct_pairs")
+                elif task_type == "ordering":
+                    reference_answer = config.get("correct_order")
+                if reference_answer is not None:
+                    task_payload["reference_answer"] = reference_answer
+        tasks.append(task_payload)
     return {
         "id": attempt["id"],
         "subject_code": attempt["subject_code"],
