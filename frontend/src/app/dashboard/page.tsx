@@ -159,7 +159,7 @@ export default function DashboardPage() {
                     <p className="mt-2 text-xs leading-5 text-muted">{item.description}</p>
                     <div className="mt-4 flex items-center justify-between gap-3 text-[11px] text-muted"><span>Точность: {item.accuracy_percent}%</span><span>{item.answered_tasks} / {item.available_tasks} заданий</span></div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-lime" style={{ width: `${item.completion_percent}%` }} /></div>
-                    <Link href={`/subjects/${encodeURIComponent(item.subject_code)}`} className="mt-4 inline-flex items-center gap-2 text-xs font-black text-lime transition hover:text-white">Открыть предмет <ArrowRight size={14}/></Link>
+                    <Link href={`/subjects/${encodeURIComponent(item.subject_code)}?topic=${encodeURIComponent(item.topic)}`} className="mt-4 inline-flex items-center gap-2 text-xs font-black text-lime transition hover:text-white">Открыть тему <ArrowRight size={14}/></Link>
                     {item.pending_reviews > 0 && <p className="mt-2 text-[10px] text-amber-300">Ожидают проверки: {item.pending_reviews}</p>}
                   </article>;
                 })}
