@@ -146,7 +146,7 @@ export default function DashboardPage() {
             )}
             {!loading && subjects.length === 0 && <p className="mt-6 rounded-2xl border border-white/[0.07] bg-panel p-6 text-sm text-muted">В каталоге пока нет активных предметов.</p>}
           </section>
-          <div className="mt-12 rounded-2xl border border-lime/15 bg-lime/[0.05] p-6"><div className="flex items-start gap-4"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-lime/10 text-lime"><Target size={19} /></span><div><h3 className="font-extrabold">Следующий шаг — практика</h3><p className="mt-1 text-sm leading-6 text-muted">Выбери предмет, найди нужную тему и начни решать задания. Разделы тренажёра подключим к каталогу следующим этапом.</p></div></div></div>
+          <div className="mt-12 rounded-2xl border border-white/[0.08] bg-panel p-6"><div className="flex items-start gap-4"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/[0.07] text-white"><Target size={19} /></span><div><h3 className="font-extrabold">{user?.role === "teacher" ? "Работа с классом" : "Следующий шаг — практика"}</h3><p className="mt-1 text-sm leading-6 text-muted">{user?.role === "teacher" ? "Открой классы, собери вариант из банка заданий и назначь работу ученикам. Результаты и ход выполнения доступны в разделе назначенных работ." : "Выбери предмет, открой нужную тему, решай задания и отслеживай прогресс. Когда будешь готов, переходи к пробным экзаменам и смотри историю результатов."}</p></div></div></div>
         </div>
       </div>
     </main>
