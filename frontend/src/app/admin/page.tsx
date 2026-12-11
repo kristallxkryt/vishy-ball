@@ -143,6 +143,22 @@ export default function AdminPage() {
     finally { setBusy(false); }
   }
 
+  async function activateTask(id: number) {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const result = await apiRequest<{ message: string }>(`/api/admin/tasks/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ is_active: true }),
+      }, token());
+      setNotice(result.message || "Задание снова доступно в каталоге.");
+      await loadTasks(token());
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Не удалось включить задание.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function createTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
@@ -219,7 +235,7 @@ export default function AdminPage() {
                 <div className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{subjects.map((s)=><div key={s.subject_code} className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-black/10 p-4"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.05] text-lime"><BookOpen size={18}/></span><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{s.name}</p><p className="text-xs text-muted">{s.subject_code}</p></div><span className="text-sm font-black tabular-nums">{s.task_count}</span></div>)}</div>
                 <div className="mt-8">
                   <div className="flex flex-wrap items-end justify-between gap-3"><div><h3 className="text-lg font-extrabold">Задания в банке</h3><p className="mt-1 text-xs text-muted">{tasks.length} записей, включая отключённые</p></div><input value={taskSearch} onChange={(e)=>setTaskSearch(e.target.value)} placeholder="Поиск по теме или условию" className={inputClass + " max-w-sm"}/></div>
-                  <div className="mt-4 space-y-2">{tasks.filter((task)=>!taskSearch.trim()||task.topic.toLocaleLowerCase("ru").includes(taskSearch.toLocaleLowerCase("ru"))||task.question.toLocaleLowerCase("ru").includes(taskSearch.toLocaleLowerCase("ru"))).slice(0,100).map((task)=><article key={task.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-white/[0.07] bg-black/10 p-4"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold">{task.topic}</p><span className="rounded-full bg-white/[0.06] px-2 py-1 text-[10px] text-muted">{task.subject_code} · №{task.exam_number??"—"} · {task.task_type}</span><span className={task.is_active?"text-[10px] text-lime":"text-[10px] text-red-300"}>{task.is_active?"Активно":"Отключено"}</span></div><p className="mt-2 line-clamp-2 whitespace-pre-wrap text-xs leading-5 text-muted">{task.question}</p><p className="mt-2 text-[10px] text-muted">ID {task.id} · {task.variant_label||"Без метки варианта"}</p></div>{task.is_active&&<button disabled={busy} onClick={()=>deactivateTask(task.id)} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-muted hover:border-red-300/30 hover:text-red-200 disabled:opacity-40">Отключить</button>}</article>)}</div>
+                  <div className="mt-4 space-y-2">{tasks.filter((task)=>!taskSearch.trim()||task.topic.toLocaleLowerCase("ru").includes(taskSearch.toLocaleLowerCase("ru"))||task.question.toLocaleLowerCase("ru").includes(taskSearch.toLocaleLowerCase("ru"))).slice(0,100).map((task)=><article key={task.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-white/[0.07] bg-black/10 p-4"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold">{task.topic}</p><span className="rounded-full bg-white/[0.06] px-2 py-1 text-[10px] text-muted">{task.subject_code} · №{task.exam_number??"—"} · {task.task_type}</span><span className={task.is_active?"text-[10px] text-lime":"text-[10px] text-red-300"}>{task.is_active?"Активно":"Отключено"}</span></div><p className="mt-2 line-clamp-2 whitespace-pre-wrap text-xs leading-5 text-muted">{task.question}</p><p className="mt-2 text-[10px] text-muted">ID {task.id} · {task.variant_label||"Без метки варианта"}</p></div>{task.is_active?<button disabled={busy} onClick={()=>deactivateTask(task.id)} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-muted hover:border-red-300/30 hover:text-red-200 disabled:opacity-40">Отключить</button>:<button disabled={busy} onClick={()=>activateTask(task.id)} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-muted hover:border-lime/40 hover:text-white disabled:opacity-40">Включить</button>}</article>)}</div>
                   {!tasks.length&&<p className="mt-4 text-sm text-muted">Заданий пока нет.</p>}
                 </div>
               </section>}
