@@ -61,7 +61,7 @@ export default function PracticePage() {
       })
       .catch((cause) => setError(cause instanceof Error ? cause.message : "Не удалось загрузить задание."))
       .finally(() => setLoading(false));
-  }, [router, subjectCode, topicName, taskId]);
+  }, [router, subjectCode, taskId]);
 
   const isSingleChoice = task?.task_type === "single_choice";
   const isMultipleChoice = task?.task_type === "multiple_choice";
