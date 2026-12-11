@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, BookOpen, CheckCircle2, ClipboardList, Clock3, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, ClipboardList, Users } from "lucide-react";
 import { apiRequest, ApiUser } from "@/lib/api";
 
 type Assignment = {
