@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
-import { ArrowLeft, BookOpen, Check, Copy, Link2, Plus, RefreshCw, Shield, Trash2, Users } from "lucide-react";
+import { FormEvent, Suspense, useCallback, useEffect, useState } from "react";
+import { ArrowLeft, BookOpen, Copy, Link2, Plus, Trash2, Users } from "lucide-react";
 import { apiRequest, ApiUser } from "@/lib/api";
 
 type Subject = { subject_code: string; name: string };
@@ -34,13 +34,6 @@ function ClassesContent() {
   const [notice, setNotice] = useState("");
   const token = () => localStorage.getItem("vb_access_token") || "";
   const teacher = user?.role === "teacher";
-
-  const loadClasses = useCallback(async (auth: string) => {
-    const data = await apiRequest<{ classes: ClassItem[] }>("/api/classes", {}, auth);
-    setClasses(data.classes);
-    if (!selectedId && data.classes.length) setSelectedId(String(data.classes[0].id));
-    if (selectedId && !data.classes.some((item) => String(item.id) === selectedId)) setSelectedId(data.classes[0] ? String(data.classes[0].id) : "");
-  }, [selectedId]);
 
   const loadDetail = useCallback(async (id: string, auth: string) => {
     if (!id) { setDetail(null); setInvite(null); return; }
@@ -73,7 +66,7 @@ function ClassesContent() {
     if (selectedId && user) loadDetail(selectedId, token()).catch((cause) => setError(cause instanceof Error ? cause.message : "Не удалось загрузить класс."));
   }, [selectedId, user, loadDetail]);
 
-  async function createClass(event: React.FormEvent<HTMLFormElement>) {
+  async function createClass(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
       const result = await apiRequest<{ class: ClassItem }>("/api/classes", {
