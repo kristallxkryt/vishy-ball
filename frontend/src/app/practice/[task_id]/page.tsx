@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CheckCircle2, GraduationCap, Send, Target } from "lucide-react";
 import { apiRequest } from "@/lib/api";
+import StructuredTaskAnswer from "@/components/StructuredTaskAnswer";
 
 type Option = { id?: string | number; value?: string | number; label?: string; text?: string; content?: string };
 type Task = {
@@ -80,10 +81,18 @@ export default function PracticePage() {
   async function submitAnswer() {
     const token = localStorage.getItem("vb_access_token");
     if (!token || !task) { router.replace("/auth"); return; }
-    let submitted: string | string[] = answer.trim();
+    let submitted: unknown = answer.trim();
     if (isSingleChoice) submitted = selected[0] || "";
     if (isMultipleChoice) submitted = selected;
-    if (!submitted || (Array.isArray(submitted) && submitted.length === 0)) {
+    if (isStructured) {
+      try {
+        submitted = JSON.parse(answer);
+      } catch {
+        setError("Сначала заполни все элементы структурированного ответа.");
+        return;
+      }
+    }
+    if (!submitted || (Array.isArray(submitted) && submitted.length === 0) || (typeof submitted === "object" && submitted !== null && !Array.isArray(submitted) && Object.keys(submitted).length === 0)) {
       setError("Сначала введи ответ или выбери вариант.");
       return;
     }
@@ -152,13 +161,19 @@ export default function PracticePage() {
                   );
                 })}
               </div>
+            ) : isStructured && task ? (
+              <StructuredTaskAnswer
+                key={task.id}
+                taskId={task.id}
+                taskType={task.task_type as "matching" | "ordering"}
+                options={task.options}
+                value={(() => { try { return answer.trim() ? JSON.parse(answer) : null; } catch { return answer; } })()}
+                onChange={(value) => setAnswer(JSON.stringify(value))}
+              />
             ) : (
               <div className="mt-8">
-                <label htmlFor="answer" className="mb-2 block text-sm font-bold">
-                  {isStructured ? "Ответ в формате JSON" : "Твой ответ"}
-                </label>
-                <textarea id="answer" value={answer} onChange={(event) => setAnswer(event.target.value)} rows={isStructured ? 5 : 3} placeholder={isStructured ? "Введи структуру ответа согласно условию…" : "Введи ответ здесь…"} className="w-full rounded-2xl border border-white/10 bg-[#171e27] p-4 text-sm leading-6 outline-none transition placeholder:text-muted focus:border-lime/50" />
-                {isStructured && <p className="mt-2 text-xs text-muted">Для заданий на сопоставление и порядок backend ожидает структурированный ответ. Введи корректный JSON.</p>}
+                <label htmlFor="answer" className="mb-2 block text-sm font-bold">Твой ответ</label>
+                <textarea id="answer" value={answer} onChange={(event) => setAnswer(event.target.value)} rows={3} placeholder="Введи ответ здесь…" className="w-full rounded-2xl border border-white/10 bg-[#171e27] p-4 text-sm leading-6 outline-none transition placeholder:text-muted focus:border-lime/50" />
               </div>
             )}
 
