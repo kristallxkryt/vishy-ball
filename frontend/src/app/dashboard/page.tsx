@@ -77,6 +77,7 @@ export default function DashboardPage() {
       }
       setSubjects(catalog.subjects);
       setStats(progress);
+      setRecommendations(recommendationData.recommendations);
       setUser(me);
       localStorage.setItem("vb_user", JSON.stringify(me));
     }).catch((cause) => {
