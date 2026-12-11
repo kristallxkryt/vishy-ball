@@ -72,6 +72,19 @@ export default function AssignmentDetailPage() {
   const current=task?answers[String(task.id)]:undefined;
   const savedCount=Object.keys(answers).filter((key)=>answers[key]!==undefined&&answers[key]!==null&&answers[key]!=="").length;
 
+  async function closeAssignment(){
+    if(!assignment||!window.confirm("Закрыть работу для новых попыток? Уже начатые ученики смогут завершить её."))return;
+    setBusy(true);setError("");setNotice("");
+    try{
+      await apiRequest(`/api/assignments/${assignmentId}/close`,{method:"POST"},token());
+      setAssignment(old=>old?{...old,status:"closed"}:old);
+      setNotice("Работа закрыта для новых попыток. Начатые работы можно завершить.");
+      const report=await apiRequest<Results>(`/api/assignments/${assignmentId}/results`,{},token());
+      setResults(report);
+    }catch(c){setError(c instanceof Error?c.message:"Не удалось закрыть работу.");}
+    finally{setBusy(false);}
+  }
+
   async function startAttempt(){
     setBusy(true);setError("");setNotice("");
     try{
@@ -139,7 +152,7 @@ export default function AssignmentDetailPage() {
 
   if(user?.role==="teacher"&&results){
     return <main className="min-h-screen bg-ink text-white"><header className="border-b border-white/[0.07] bg-[#10151c]"><div className="mx-auto flex h-[72px] max-w-[1100px] items-center justify-between px-5"><Link href="/assignments" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-white"><ArrowLeft size={16}/> К работам</Link><span className="text-xs font-bold text-muted">ОТЧЁТ УЧИТЕЛЯ</span></div></header>
-      <div className="mx-auto max-w-[1100px] px-5 py-9 sm:px-8"><p className="eyebrow">{assignment.subject_name} · {assignment.class_name}</p><h1 className="mt-2 text-3xl font-black">{assignment.variant_name}</h1>
+      <div className="mx-auto max-w-[1100px] px-5 py-9 sm:px-8"><p className="eyebrow">{assignment.subject_name} · {assignment.class_name}</p><div className="mt-2 flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl font-black">{assignment.variant_name}</h1>{assignment.status==="active"&&<button disabled={busy} onClick={closeAssignment} className="rounded-xl border border-white/10 px-4 py-2.5 text-xs font-bold text-muted hover:border-red-300/30 hover:text-red-200 disabled:opacity-40">Закрыть работу</button>}</div>
         <div className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{label:"Всего учеников",value:results.statistics.total_students},{label:"Начали",value:results.statistics.started_count},{label:"Отправили",value:results.statistics.submitted_count},{label:"Не начинали",value:results.statistics.not_started_count}].map(x=><article key={x.label} className="rounded-2xl border border-white/[0.08] bg-panel p-5"><p className="text-xs text-muted">{x.label}</p><p className="mt-3 text-3xl font-black">{x.value}</p></article>)}</div>
         <section className="mt-7 rounded-2xl border border-white/[0.08] bg-panel p-5"><div className="flex items-center gap-2"><Users size={18} className="text-lime"/><h2 className="font-extrabold">Результаты учеников</h2></div><div className="mt-5 space-y-3">{results.students.map(student=><article key={student.student_id} className="rounded-xl border border-white/[0.07] bg-[#111821] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-bold">{student.username}</p><p className="mt-1 text-xs text-muted">{student.attempt?student.attempt.status==="in_progress"?"Выполняет":student.attempt.status==="reviewed"?"Проверено":"Отправлено":"Не приступал"}</p></div>{student.attempt?<div className="text-right"><p className="text-lg font-black tabular-nums">{student.attempt.score} / {student.attempt.max_score}</p><p className="text-[11px] text-muted">{student.attempt.answered_count}/{student.attempt.tasks_count} ответов{student.attempt.pending_review_count? ` · ожидает проверки: ${student.attempt.pending_review_count}`:""}</p></div>:<span className="text-xs text-muted">Нет попытки</span>}</div></article>)}</div>{!results.students.length&&<p className="mt-4 text-sm text-muted">В классе пока нет учеников.</p>}</section>
         <section className="mt-6 rounded-2xl border border-white/[0.08] bg-panel p-5"><h2 className="font-extrabold">Состав работы</h2><ol className="mt-4 space-y-2">{tasks.map(t=><li key={t.id} className="rounded-lg bg-[#111821] p-3 text-sm"><span className="mr-2 text-lime">№{t.exam_number ?? t.position}</span>{t.topic} · {t.task_type}</li>)}</ol></section>
