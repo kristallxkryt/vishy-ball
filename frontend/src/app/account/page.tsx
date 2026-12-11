@@ -117,7 +117,7 @@ export default function AccountPage() {
           {loading ? <div className="mt-7 h-16 animate-pulse rounded-xl bg-white/[0.04]" /> : (
             <dl className="mt-7 grid gap-5 sm:grid-cols-2">
               <div><dt className="text-xs font-semibold text-muted">Имя пользователя</dt><dd className="mt-2 font-bold">{user?.username || "—"}</dd></div>
-              <div><dt className="text-xs font-semibold text-muted">Тип аккаунта</dt><dd className="mt-2 font-bold">{user?.role === "teacher" ? "Учитель" : user?.role === "admin" ? "Администратор" : "Ученик"}</dd></div>
+              <div><dt className="text-xs font-semibold text-muted">Тип аккаунта</dt><dd className="mt-2 font-bold">{user?.role === "teacher" ? "Учитель" : user?.role === "admin" ? "Администратор" : "Ученик"}</dd></div><div><dt className="text-xs font-semibold text-muted">Email</dt><dd className="mt-2 font-bold">{user?.email || "Не указан"}</dd></div>
                           </dl>
           )}
         </section>
