@@ -355,6 +355,16 @@ def test_teacher_class_assignment_lifecycle():
         assert graded.json()["status"] == "reviewed"
         assert graded.json()["score"] == 2.0
 
+        student_result = client.get(
+            f"/api/assignments/{assignment_id}/my-result",
+            headers=student["headers"],
+        )
+        assert student_result.status_code == 200, student_result.text
+        assert student_result.json()["status"] == "reviewed"
+        assert student_result.json()["pending_review_count"] == 0
+        assert len(student_result.json()["tasks"]) == 3
+
+
         repeated_submit = client.post(
             f"/api/assignments/{assignment_id}/submit",
             headers=student["headers"],
