@@ -407,6 +407,7 @@ def get_variant_tasks(conn, variant_id):
             t.question,
             t.difficulty,
             t.task_type,
+            t.exam_number,
             t.options_json,
             t.media_json
         FROM variant_tasks vt
@@ -427,6 +428,7 @@ def get_variant_tasks(conn, variant_id):
             "question": row["question"],
             "difficulty": row["difficulty"],
             "task_type": row["task_type"],
+            "exam_number": row["exam_number"],
             "options": parse_json(row["options_json"]),
             "media": parse_json(row["media_json"])
         }
