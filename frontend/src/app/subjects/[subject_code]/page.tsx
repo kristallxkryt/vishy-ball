@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight,
+  ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, Code2,
   Filter, GraduationCap, Search, Target, ClipboardCheck, FilePlus2,
 } from "lucide-react";
 import { apiRequest } from "@/lib/api";
@@ -216,6 +216,7 @@ export default function SubjectPage() {
           <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
             Задания сгруппированы по номерам ЕГЭ. Внутри каждого номера находятся отдельные варианты для тренировки.
           </p>
+          {subjectCode === "informatics" && <Link href="/compiler" className="mt-5 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-panel px-4 py-3 text-sm font-bold text-white transition hover:border-lime/40"><Code2 size={17} className="text-lime"/> Открыть тренажёр Python <ArrowRight size={15}/></Link>}
           <a href="https://fipi.ru/ege/otkrytyy-bank-zadaniy-ege" target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-muted underline decoration-white/20 underline-offset-4 transition hover:text-white">
             Открытый банк ФИПИ <ArrowRight size={13} />
           </a>
