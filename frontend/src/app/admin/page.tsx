@@ -20,6 +20,7 @@ type Topic = { subject_code: string; topic: string; total_attempts: number; wron
 type AdminUser = { id: number; username: string; email: string | null; role: "student" | "teacher" | "admin"; is_active: boolean; created_at: string };
 type UsersResponse = { total: number; users: AdminUser[] };
 type Subject = { subject_code: string; name: string; task_count: number };
+type AdminTask = { id: number; subject_code: string; topic: string; question: string; answer: string | null; task_type: string; exam_number: number | null; variant_label: string | null; is_active: boolean };
 
 const tabs = [
   { id: "overview", label: "Обзор", icon: LayoutDashboard },
@@ -41,6 +42,8 @@ export default function AdminPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [userTotal, setUserTotal] = useState(0);
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [tasks, setTasks] = useState<AdminTask[]>([]);
+  const [taskSearch, setTaskSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -76,12 +79,17 @@ export default function AdminPage() {
     if (!taskForm.subject_code && data.subjects.length) setTaskForm((old) => ({ ...old, subject_code: data.subjects[0].subject_code }));
   }, [taskForm.subject_code]);
 
+  const loadTasks = useCallback(async (auth: string) => {
+    const data = await apiRequest<{ tasks: AdminTask[] }>("/api/admin/tasks?include_inactive=true", {}, auth);
+    setTasks(data.tasks);
+  }, []);
+
   const refresh = useCallback(async (auth: string, activeTab: Tab) => {
     setError("");
     if (activeTab === "overview") await loadOverview(auth);
     if (activeTab === "users") await loadUsers(auth, query);
-    if (activeTab === "tasks") await loadSubjects(auth);
-  }, [loadOverview, loadSubjects, loadUsers, query]);
+    if (activeTab === "tasks") await Promise.all([loadSubjects(auth), loadTasks(auth)]);
+  }, [loadOverview, loadSubjects, loadTasks, loadUsers, query]);
 
   useEffect(() => {
     const auth = token();
@@ -124,6 +132,17 @@ export default function AdminPage() {
     finally { setBusy(false); }
   }
 
+  async function deactivateTask(id: number) {
+    if (!window.confirm("Отключить задание? Оно останется в базе, но исчезнет из каталога.")) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const result = await apiRequest<{ message: string }>("/api/admin/tasks/" + id, { method: "DELETE" }, token());
+      setNotice(result.message);
+      await loadTasks(token());
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Не удалось отключить задание."); }
+    finally { setBusy(false); }
+  }
+
   async function createTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
@@ -147,7 +166,7 @@ export default function AdminPage() {
       setNotice(response.message);
       setTaskForm((old) => ({ ...old, topic: "", question: "", answer: "", variant_label: "Вариант 1" }));
       setShowTaskForm(false);
-      await loadSubjects(token());
+      await Promise.all([loadSubjects(token()), loadTasks(token())]);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Не удалось создать задание."); }
     finally { setBusy(false); }
   }
@@ -194,7 +213,7 @@ export default function AdminPage() {
               </div>}
               {tab==="users" && <section className={panelClass}><div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-xl font-black">Пользователи</h2><p className="mt-1 text-xs text-muted">Всего аккаунтов: {userTotal}</p></div><input value={query} onChange={(e)=>setQuery(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter")loadUsers(token(),query).catch((x)=>setError(x.message));}} placeholder="Поиск по логину или email" className={`${inputClass} max-w-sm`}/></div><div className="mt-6 overflow-x-auto"><table className="w-full min-w-[700px] text-left text-sm"><thead className="text-xs text-muted"><tr><th className="pb-3">Пользователь</th><th className="pb-3">Роль</th><th className="pb-3">Статус</th><th className="pb-3">Изменить роль</th><th className="pb-3">Доступ</th></tr></thead><tbody>{users.map((u)=><tr key={u.id} className="border-t border-white/[0.06]"><td className="py-4"><p className="font-bold">{u.username}</p><p className="mt-1 text-xs text-muted">{u.email||"Без email"} · #{u.id}</p></td><td className="py-4 text-muted">{u.role==="admin"?"Администратор":u.role==="teacher"?"Учитель":"Ученик"}</td><td className="py-4"><span className={u.is_active?"text-lime":"text-red-300"}>{u.is_active?"Активен":"Заблокирован"}</span></td><td className="py-4"><select disabled={busy||u.id===user?.id} value={u.role} onChange={(e)=>updateUser(u.id,"role",{role:e.target.value})} className="rounded-lg border border-white/10 bg-[#10161e] px-2 py-2 text-xs"><option value="student">Ученик</option><option value="teacher">Учитель</option><option value="admin">Администратор</option></select></td><td className="py-4"><button disabled={busy||u.id===user?.id} onClick={()=>updateUser(u.id,"status",{is_active:!u.is_active})} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold hover:border-lime/40 disabled:opacity-40">{u.is_active?"Заблокировать":"Разблокировать"}</button></td></tr>)}</tbody></table>{!users.length&&<p className="py-8 text-center text-sm text-muted">Пользователи не найдены.</p>}</div></section>}
               {tab==="tasks" && <section className={panelClass}><div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-xl font-black">Банк заданий</h2><p className="mt-1 text-xs text-muted">Управление предметами и добавление заданий в банк.</p></div><button onClick={()=>setShowTaskForm((v)=>!v)} className="inline-flex items-center gap-2 rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink"><Plus size={16}/>{showTaskForm?"Скрыть форму":"Добавить задание"}</button></div>
-                {showTaskForm&&<form onSubmit={createTask} className="mt-6 grid gap-4 rounded-2xl border border-white/10 bg-black/10 p-5 sm:grid-cols-2"><label className="text-xs font-bold text-muted">Предмет<select required value={taskForm.subject_code} onChange={(e)=>setTaskForm({...taskForm,subject_code:e.target.value})} className={`${inputClass} mt-2`}>{subjects.map(s=><option key={s.subject_code} value={s.subject_code}>{s.name}</option>)}</select></label><label className="text-xs font-bold text-muted">Тема<input required value={taskForm.topic} onChange={(e)=>setTaskForm({...taskForm,topic:e.target.value})} className={`${inputClass} mt-2`} placeholder="Например, орфография"/></label><label className="text-xs font-bold text-muted">Номер задания ЕГЭ<input type="number" min="1" max="100" value={taskForm.exam_number} onChange={(e)=>setTaskForm({...taskForm,exam_number:e.target.value})} className={`${inputClass} mt-2`}/></label><label className="text-xs font-bold text-muted">Метка варианта<input value={taskForm.variant_label} onChange={(e)=>setTaskForm({...taskForm,variant_label:e.target.value})} className={`${inputClass} mt-2`}/></label><label className="text-xs font-bold text-muted sm:col-span-2">Условие<textarea required rows={4} value={taskForm.question} onChange={(e)=>setTaskForm({...taskForm,question:e.target.value})} className={`${inputClass} mt-2`}/></label><label className="text-xs font-bold text-muted">Правильный ответ<input required value={taskForm.answer} onChange={(e)=>setTaskForm({...taskForm,answer:e.target.value})} className={`${inputClass} mt-2`}/></label><label className="text-xs font-bold text-muted">Тип задания<select value={taskForm.task_type} onChange={(e)=>setTaskForm({...taskForm,task_type:e.target.value})} className={`${inputClass} mt-2`}><option value="text">Краткий ответ</option><option value="single_choice">Один вариант</option><option value="multiple_choice">Несколько вариантов</option><option value="matching">Соответствие</option><option value="ordering">Последовательность</option><option value="long_text">Развёрнутый ответ</option></select></label><label className="text-xs font-bold text-muted">Подсказка<input value={taskForm.hint} onChange={(e)=>setTaskForm({...taskForm,hint:e.target.value})} className={`${inputClass} mt-2`}/></label><label className="text-xs font-bold text-muted">Объяснение<textarea rows={2} value={taskForm.explanation} onChange={(e)=>setTaskForm({...taskForm,explanation:e.target.value})} className={`${inputClass} mt-2`}/></label><label className="text-xs font-bold text-muted sm:col-span-2">Варианты ответа (JSON)<textarea rows={3} value={taskForm.options_json} onChange={(e)=>setTaskForm({...taskForm,options_json:e.target.value})} className={`${inputClass} mt-2 font-mono text-xs`}/></label><label className="text-xs font-bold text-muted sm:col-span-2">Конфигурация проверки (JSON)<textarea rows={3} value={taskForm.checking_config_json} onChange={(e)=>setTaskForm({...taskForm,checking_config_json:e.target.value})} className={`${inputClass} mt-2 font-mono text-xs`}/></label><label className="text-xs font-bold text-muted">Сложность<select value={taskForm.difficulty} onChange={(e)=>setTaskForm({...taskForm,difficulty:e.target.value})} className={`${inputClass} mt-2`}><option value="easy">Базовая</option><option value="medium">Средняя</option><option value="hard">Сложная</option></select></label><div className="sm:col-span-2 flex justify-end"><button disabled={busy} className="rounded-xl bg-lime px-5 py-3 text-sm font-black text-ink disabled:opacity-50">{busy?"Сохраняем…":"Сохранить задание"}</button></div></form>}
+                {showTaskForm&&<form onSubmit={createTask} className="mt-6 grid gap-4 rounded-2xl border border-white/10 bg-black/10 p-5 sm:grid-cols-2"><label className="text-xs font-bold text-muted">Предмет<select required value={taskForm.subject_code} onChange={(e)=>setTaskForm({...taskForm,subject_code:e.target.value})} className={`${inputClass} mt-2`}>{subjects.map(s=><option key={s.subject_code} value={s.subject_code}>{s.name}</option>)}</select></label><label className="text-xs font-bold text-muted">Тема<input required value={taskForm.topic} onChange={(e)=>setTaskForm({...taskForm,topic:e.target.value})} className={`${inputClass} mt-2`} placeholder="Например, орфография"/></label><label className="text-xs font-bold text-muted">Номер задания ЕГЭ<input type="number" min="1" max="100" value={taskForm.exam_number} onChange={(e)=>setTaskForm({...taskForm,exam_number:e.target.value})} className={`${inputClass} mt-2`}/></label><label className="text-xs font-bold text-muted">Метка варианта<input value={taskForm.variant_label} onChange={(e)=>setTaskForm({...taskForm,variant_label:e.target.value})} className={`${inputClass} mt-2`}/></label><label className="text-xs font-bold text-muted sm:col-span-2">Условие<textarea required rows={4} value={taskForm.question} onChange={(e)=>setTaskForm({...taskForm,question:e.target.value})} className={`${inputClass} mt-2`}/></label><label className="text-xs font-bold text-muted">Правильный ответ<input value={taskForm.answer} onChange={(e)=>setTaskForm({...taskForm,answer:e.target.value})} className={`${inputClass} mt-2`}/></label><label className="text-xs font-bold text-muted">Тип задания<select value={taskForm.task_type} onChange={(e)=>setTaskForm({...taskForm,task_type:e.target.value})} className={`${inputClass} mt-2`}><option value="text">Краткий ответ</option><option value="single_choice">Один вариант</option><option value="multiple_choice">Несколько вариантов</option><option value="matching">Соответствие</option><option value="ordering">Последовательность</option><option value="long_text">Развёрнутый ответ</option></select></label><label className="text-xs font-bold text-muted">Подсказка<input value={taskForm.hint} onChange={(e)=>setTaskForm({...taskForm,hint:e.target.value})} className={`${inputClass} mt-2`}/></label><label className="text-xs font-bold text-muted">Объяснение<textarea rows={2} value={taskForm.explanation} onChange={(e)=>setTaskForm({...taskForm,explanation:e.target.value})} className={`${inputClass} mt-2`}/></label><label className="text-xs font-bold text-muted sm:col-span-2">Варианты ответа (JSON)<textarea rows={3} value={taskForm.options_json} onChange={(e)=>setTaskForm({...taskForm,options_json:e.target.value})} className={`${inputClass} mt-2 font-mono text-xs`}/></label><label className="text-xs font-bold text-muted sm:col-span-2">Конфигурация проверки (JSON)<textarea rows={3} value={taskForm.checking_config_json} onChange={(e)=>setTaskForm({...taskForm,checking_config_json:e.target.value})} className={`${inputClass} mt-2 font-mono text-xs`}/></label><label className="text-xs font-bold text-muted">Сложность<select value={taskForm.difficulty} onChange={(e)=>setTaskForm({...taskForm,difficulty:e.target.value})} className={`${inputClass} mt-2`}><option value="easy">Базовая</option><option value="medium">Средняя</option><option value="hard">Сложная</option></select></label><div className="sm:col-span-2 flex justify-end"><button disabled={busy} className="rounded-xl bg-lime px-5 py-3 text-sm font-black text-ink disabled:opacity-50">{busy?"Сохраняем…":"Сохранить задание"}</button></div></form>}
                 <div className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{subjects.map((s)=><div key={s.subject_code} className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-black/10 p-4"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.05] text-lime"><BookOpen size={18}/></span><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{s.name}</p><p className="text-xs text-muted">{s.subject_code}</p></div><span className="text-sm font-black tabular-nums">{s.task_count}</span></div>)}</div>
               </section>}
             </>
