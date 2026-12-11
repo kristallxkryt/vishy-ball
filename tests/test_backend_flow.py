@@ -964,3 +964,31 @@ def test_email_change_requires_password_and_rejects_duplicate():
         )
         assert duplicate.status_code == 409
 
+
+
+def test_admin_can_reactivate_inactive_bank_task():
+    with TestClient(app) as client:
+        account = register_and_login(client, "student")
+        with get_connection() as connection:
+            connection.execute(
+                "UPDATE auth_users SET role = 'admin' WHERE id = ?",
+                (account["id"],),
+            )
+            cursor = connection.execute(
+                """
+                INSERT INTO tasks (
+                    subject_code, topic, question, answer, is_active
+                )
+                VALUES ('russian', 'Тестовая тема', 'Тестовый вопрос', 'ответ', 0)
+                """
+            )
+            task_id = cursor.lastrowid
+
+        restored = client.patch(
+            f"/api/admin/tasks/{task_id}",
+            headers=account["headers"],
+            json={"is_active": True},
+        )
+        assert restored.status_code == 200, restored.text
+        assert restored.json()["task"]["is_active"] is True
+
