@@ -917,3 +917,37 @@ def test_mock_exam_presets_bank_mix_and_persisted_results():
         assert len({task["exam_number"] for task in mixed_tasks}) == len(mixed_tasks)
         assert mixed.json()["attempt"]["mode"] == "bank_mix"
 
+
+
+def test_email_change_requires_password_and_rejects_duplicate():
+    with TestClient(app) as client:
+        user = register_and_login(client, "student")
+        other = register_and_login(client, "student")
+        new_email = f"updated_{uuid4().hex[:10]}@example.com"
+
+        wrong_password = client.post(
+            "/api/auth/email-change",
+            headers=user["headers"],
+            json={"email": new_email, "current_password": "WrongPass123"},
+        )
+        assert wrong_password.status_code == 400
+
+        changed = client.post(
+            "/api/auth/email-change",
+            headers=user["headers"],
+            json={"email": new_email, "current_password": "StrongPass123"},
+        )
+        assert changed.status_code == 200, changed.text
+        assert changed.json()["email"] == new_email
+
+        profile = client.get("/api/auth/me", headers=user["headers"])
+        assert profile.status_code == 200
+        assert profile.json()["email"] == new_email
+
+        duplicate = client.post(
+            "/api/auth/email-change",
+            headers=other["headers"],
+            json={"email": new_email, "current_password": "StrongPass123"},
+        )
+        assert duplicate.status_code == 409
+
