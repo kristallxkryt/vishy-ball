@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Save, Send, Users } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Save, Send, Users } from "lucide-react";
 import { apiRequest, ApiUser } from "@/lib/api";
 
 type Task = { id: number; position: number; exam_number: number | null; topic: string; question: string; task_type: string; options: unknown[]; media: Array<{url?: string;alt?:string}> };
