@@ -125,7 +125,7 @@ export default function AssignmentDetailPage() {
           method: "PUT", body: JSON.stringify({ answer }),
         }, token());
       }
-      const data=await apiRequest<{status:string;grading:{score:number;max_score:number;pending_review_count:number}}>(`/api/assignments/${assignmentId}/submit`,{method:"POST"},token());
+      await apiRequest<{status:string;grading:{score:number;max_score:number;pending_review_count:number}}>(`/api/assignments/${assignmentId}/submit`,{method:"POST"},token());
       setProgress(old=>old?{...old,attempt:old.attempt?{...old.attempt,status:"submitted"}:old.attempt}:old);
       const result=await apiRequest<AssignmentResult>(`/api/assignments/${assignmentId}/my-result`,{},token());
       setStudentResult(result);
