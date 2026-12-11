@@ -13,10 +13,12 @@ export default function JoinClassPage() {
   const [message, setMessage] = useState("Проверяем приглашение…");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [requiresLogin, setRequiresLogin] = useState(false);
 
   useEffect(() => {
     const auth = localStorage.getItem("vb_access_token");
     if (!auth) {
+      setRequiresLogin(true);
       setMessage("Чтобы вступить в класс, войди в аккаунт ученика.");
       return;
     }
@@ -47,7 +49,7 @@ export default function JoinClassPage() {
         <h1 className="mt-2 text-2xl font-black">Высший балл</h1>
         {message && <div className="mt-5 flex items-center justify-center gap-2 text-sm text-muted">{done ? <CheckCircle2 size={18} className="text-lime"/> : !error ? <LoaderCircle size={18} className="animate-spin"/> : null}{message}</div>}
         {error && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">{error}</p>}
-        {(!message || message.includes("войти")) && <Link href={`/auth?next=${encodeURIComponent(nextPath)}`} className="mt-6 inline-flex rounded-xl bg-lime px-5 py-3 text-sm font-black text-ink">Войти и принять приглашение</Link>}
+        {requiresLogin && <Link href={`/auth?next=${encodeURIComponent(nextPath)}`} className="mt-6 inline-flex rounded-xl bg-lime px-5 py-3 text-sm font-black text-ink">Войти и принять приглашение</Link>}
         {done && <Link href="/classes" className="mt-6 inline-flex rounded-xl bg-lime px-5 py-3 text-sm font-black text-ink">Перейти к классам</Link>}
         <Link href="/" className="mt-6 flex items-center justify-center gap-2 text-xs font-semibold text-muted hover:text-white"><ArrowLeft size={14}/> На главную</Link>
       </section>
