@@ -67,6 +67,8 @@ export default function SubjectPage() {
   const [search, setSearch] = useState("");
   const [loadingTopics, setLoadingTopics] = useState(true);
   const [loadingTasks, setLoadingTasks] = useState(false);
+  const [loadingMoreTasks, setLoadingMoreTasks] = useState(false);
+  const [hasMoreTasks, setHasMoreTasks] = useState(false);
   const [error, setError] = useState("");
   const [mockCatalog, setMockCatalog] = useState<MockCatalog | null>(null);
   const [mockLoading, setMockLoading] = useState(true);
@@ -120,6 +122,7 @@ export default function SubjectPage() {
   useEffect(() => {
     if (!selectedTopic) {
       setTasks([]);
+      setHasMoreTasks(false);
       return;
     }
 
@@ -134,12 +137,37 @@ export default function SubjectPage() {
     setLoadingTasks(true);
     setError("");
     apiRequest<Task[]>(`/api/tasks/?${query.toString()}`)
-      .then(setTasks)
+      .then((items) => {
+        setTasks(items);
+        setHasMoreTasks(items.length === 50);
+      })
       .catch((cause) => {
         setError(cause instanceof Error ? cause.message : "Не удалось загрузить задания.");
       })
       .finally(() => setLoadingTasks(false));
   }, [subjectCode, selectedTopic, difficulty]);
+
+  async function loadMoreTasks() {
+    if (!selectedTopic || loadingMoreTasks || !hasMoreTasks) return;
+    const query = new URLSearchParams({
+      subject_code: subjectCode,
+      topic: selectedTopic,
+      limit: "50",
+      offset: String(tasks.length),
+    });
+    if (difficulty) query.set("difficulty", difficulty);
+    setLoadingMoreTasks(true);
+    setError("");
+    try {
+      const items = await apiRequest<Task[]>(`/api/tasks/?${query.toString()}`);
+      setTasks((current) => [...current, ...items]);
+      setHasMoreTasks(items.length === 50);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Не удалось загрузить следующие задания.");
+    } finally {
+      setLoadingMoreTasks(false);
+    }
+  }
 
   const visibleTasks = useMemo(() => {
     const normalized = search.trim().toLocaleLowerCase("ru");
@@ -348,6 +376,11 @@ export default function SubjectPage() {
                     </div>
                   </section>
                 ))}
+                {hasMoreTasks && (
+                  <button type="button" onClick={loadMoreTasks} disabled={loadingMoreTasks} className="w-full rounded-xl border border-white/10 bg-panel px-4 py-3 text-sm font-bold text-muted transition hover:border-lime/30 hover:text-white disabled:opacity-50">
+                    {loadingMoreTasks ? "Загружаем…" : "Загрузить ещё задания"}
+                  </button>
+                )}
                 {!visibleTasks.length && (
                   <div className="rounded-2xl border border-white/[0.07] bg-panel p-7 text-center text-sm text-muted">
                     {tasks.length ? "По этому запросу ничего не найдено." : "В этой теме пока нет активных заданий."}
