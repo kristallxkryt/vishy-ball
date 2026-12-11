@@ -147,7 +147,7 @@ export default function TeacherPage() {
               <div className="flex items-center justify-between"><div className="flex items-center gap-2"><ClipboardList size={18} className="text-lime" /><h2 className="font-extrabold">Состав варианта</h2></div><span className="text-xs text-muted">{selected.length} выбрано</span></div>
               <p className="mt-3 text-xs leading-5 text-muted">Выбери конкретные задания в списке справа. Можно брать несколько заданий одного номера или смешивать разные номера.</p>
               <button onClick={() => setSelected([])} disabled={!selected.length} className="mt-4 text-xs font-bold text-muted hover:text-white disabled:opacity-30">Сбросить выбор</button>
-              <button onClick={createVariant} disabled={busy || !activeClass || !selected.length} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink disabled:opacity-40">{busy ? "Сохраняем…" : assignNow ? "Создать и назначить" : "Сохранить вариант"} <Send size={16} /></button>
+              <button onClick={createVariant} disabled={busy || !activeClass || !selected.length} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink disabled:opacity-40">{busy ? "Сохраняем…" : "Создать и назначить"} <Send size={16} /></button>
             </article>
           </div>
           <section className="rounded-2xl border border-white/[0.08] bg-panel p-5 sm:p-6">
