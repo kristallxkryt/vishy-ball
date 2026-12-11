@@ -47,6 +47,7 @@ const taskTypeLabels: Record<string, string> = {
   multiple_choice: "Несколько вариантов",
   matching: "Соответствие",
   ordering: "Последовательность",
+  long_text: "Развёрнутый ответ",
 };
 
 const difficultyLabels: Record<string, string> = {
