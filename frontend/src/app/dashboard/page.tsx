@@ -12,6 +12,22 @@ import { apiRequest, ApiUser } from "@/lib/api";
 
 type Subject = { subject_code: string; name: string; task_count: number };
 type SubjectsResponse = { total_subjects: number; subjects: Subject[] };
+type Recommendation = {
+  subject_code: string;
+  topic: string;
+  status: "start_topic" | "repeat_theory" | "more_practice" | "consolidate" | "mastered";
+  title: string;
+  description: string;
+  action: string;
+  available_tasks: number;
+  answered_tasks: number;
+  remaining_tasks: number;
+  completion_percent: number;
+  wrong_answers: number;
+  accuracy_percent: number;
+  pending_reviews: number;
+};
+type RecommendationsResponse = { recommendations: Recommendation[] };
 type Stats = {
   total_answered: number;
   correct_answers: number;
@@ -36,6 +52,7 @@ export default function DashboardPage() {
   const [user, setUser] = useState<ApiUser | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -51,7 +68,9 @@ export default function DashboardPage() {
       apiRequest<SubjectsResponse>("/api/tasks/subjects"),
       apiRequest<Stats>("/api/profile/stats", {}, token),
       apiRequest<ApiUser>("/api/auth/me", {}, token),
-    ]).then(([catalog, progress, me]) => {
+      apiRequest<RecommendationsResponse>("/api/profile/recommendations", {}, token)
+        .catch(() => ({ recommendations: [] as Recommendation[] })),
+    ]).then(([catalog, progress, me, recommendationData]) => {
       if (me.role === "admin") {
         router.replace("/admin");
         return;
@@ -122,6 +141,29 @@ export default function DashboardPage() {
               { label: "Точность", value: stats ? `${stats.accuracy_percent}%` : "—", icon: Target, hint: "Доля верных ответов" },
               { label: "Набрано баллов", value: stats ? `${stats.total_score} / ${stats.max_score}` : "—", icon: TrendingUp, hint: "По проверенным работам" },
             ].map(({ label, value, icon: Icon, hint }) => <article key={label} className="rounded-2xl border border-white/[0.07] bg-panel p-5"><div className="flex items-center justify-between"><span className="text-xs font-semibold text-muted">{label}</span><Icon size={18} className="text-lime" /></div><p className="mt-5 text-3xl font-black tracking-tight">{loading ? "…" : value}</p><p className="mt-2 text-[11px] text-muted">{hint}</p></article>)}
+          </section>
+
+          <section id="recommendations" className="mt-12">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div><p className="eyebrow">ПЕРСОНАЛЬНЫЙ ПЛАН</p><h2 className="mt-3 text-2xl font-black tracking-tight">Что стоит повторить</h2><p className="mt-2 text-sm text-muted">Рекомендации строятся по твоим ответам и точности в каждой теме.</p></div>
+              <span className="text-xs text-muted">{recommendations.length} тем</span>
+            </div>
+            {loading ? <div className="mt-5 grid gap-3 sm:grid-cols-2">{[1,2].map((item) => <div key={item} className="h-36 animate-pulse rounded-2xl bg-panel" />)}</div> : recommendations.length ? (
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {recommendations.slice(0, 6).map((item) => {
+                  const statusLabel = item.status === "repeat_theory" ? "Повтори теорию" : item.status === "start_topic" ? "Начни тему" : item.status === "mastered" ? "Тема освоена" : item.status === "consolidate" ? "Закрепи знания" : "Нужна практика";
+                  return <article key={item.subject_code + item.topic} className="rounded-2xl border border-white/[0.08] bg-panel p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold text-muted">{subjects.find((subject) => subject.subject_code === item.subject_code)?.name || item.subject_code}</p><span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-bold text-muted">{statusLabel}</span></div>
+                    <h3 className="mt-3 font-extrabold">{item.topic}</h3>
+                    <p className="mt-2 text-xs leading-5 text-muted">{item.description}</p>
+                    <div className="mt-4 flex items-center justify-between gap-3 text-[11px] text-muted"><span>Точность: {item.accuracy_percent}%</span><span>{item.answered_tasks} / {item.available_tasks} заданий</span></div>
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-lime" style={{ width: `${item.completion_percent}%` }} /></div>
+                    <Link href={`/subjects/${encodeURIComponent(item.subject_code)}`} className="mt-4 inline-flex items-center gap-2 text-xs font-black text-lime transition hover:text-white">Открыть предмет <ArrowRight size={14}/></Link>
+                    {item.pending_reviews > 0 && <p className="mt-2 text-[10px] text-amber-300">Ожидают проверки: {item.pending_reviews}</p>}
+                  </article>;
+                })}
+              </div>
+            ) : <p className="mt-5 rounded-2xl border border-white/[0.07] bg-panel p-5 text-sm text-muted">Рекомендации появятся, когда в банке будут доступны задания для тренировки.</p>}
           </section>
 
           <section id="subjects" className="mt-12">
