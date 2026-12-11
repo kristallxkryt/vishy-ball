@@ -36,7 +36,9 @@ function AuthForm() {
       });
       localStorage.setItem("vb_access_token", result.access_token);
       localStorage.setItem("vb_user", JSON.stringify(result.user));
-      router.push("/dashboard");
+      const requestedPath = searchParams.get("next");
+      const safePath = requestedPath && requestedPath.startsWith("/") && !requestedPath.startsWith("//") ? requestedPath : "/dashboard";
+      router.push(safePath);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Не удалось выполнить запрос.");
     } finally {
