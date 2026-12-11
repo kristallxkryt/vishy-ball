@@ -100,6 +100,14 @@ export default function SubjectPage() {
       .finally(() => setMockLoading(false));
   }, [subjectCode]);
 
+  useEffect(() => {
+    if (!catalog) return;
+    const requestedTopic = new URLSearchParams(window.location.search).get("topic");
+    if (requestedTopic && catalog.topics.some((item) => item.topic === requestedTopic)) {
+      setSelectedTopic(requestedTopic);
+    }
+  }, [catalog]);
+
   async function startMockExam(mode: "preset" | "bank_mix", variantLabel?: string) {
     const token = localStorage.getItem("vb_access_token");
     if (!token) { router.replace("/auth"); return; }
