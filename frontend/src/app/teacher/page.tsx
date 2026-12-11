@@ -22,6 +22,7 @@ export default function TeacherPage() {
   const [hasMore, setHasMore] = useState(true);
   const [selected, setSelected] = useState<number[]>([]);
   const [numberFilter, setNumberFilter] = useState("all");
+  const [singleNumberOnly, setSingleNumberOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [name, setName] = useState("Новый вариант");
   const [description, setDescription] = useState("");
@@ -85,16 +86,53 @@ export default function TeacherPage() {
   }, [visibleTasks]);
 
   function toggleTask(id: number) {
+    if (!selected.includes(id) && singleNumberOnly) {
+      const nextTask = tasks.find((task) => task.id === id);
+      const currentNumber = tasks.find((task) => selected.includes(task.id))?.exam_number;
+      if (!nextTask || nextTask.exam_number === null || (currentNumber !== undefined && currentNumber !== nextTask.exam_number)) {
+        setError("В режиме одного типа выбирай задания только одного номера ЕГЭ.");
+        return;
+      }
+    }
+    setError("");
     setSelected((old) => old.includes(id) ? old.filter((value) => value !== id) : [...old, id]);
   }
   function toggleNumberGroup(ids: number[]) {
+    if (singleNumberOnly) {
+      const groupNumber = tasks.find((task) => task.id === ids[0])?.exam_number;
+      const currentNumber = tasks.find((task) => selected.includes(task.id))?.exam_number;
+      if (groupNumber === null || (currentNumber !== undefined && currentNumber !== groupNumber)) {
+        setError("В режиме одного типа выбирай задания только одного номера ЕГЭ.");
+        return;
+      }
+    }
+    setError("");
     setSelected((old) => ids.every((id) => old.includes(id))
       ? old.filter((id) => !ids.includes(id))
       : Array.from(new Set([...old, ...ids])));
   }
+  function changeSingleNumberMode(enabled: boolean) {
+    if (enabled && selected.length) {
+      const firstNumber = tasks.find((task) => selected.includes(task.id))?.exam_number;
+      const compatible = selected.filter((id) => tasks.find((task) => task.id === id)?.exam_number === firstNumber && firstNumber !== null);
+      if (compatible.length !== selected.length) {
+        setSelected(compatible);
+        setNotice("Выбор обновлён: оставлены задания только одного номера ЕГЭ.");
+      }
+    }
+    setSingleNumberOnly(enabled);
+    setError("");
+  }
   async function createVariant() {
     if (!activeClass || selected.length === 0) { setError("Выбери класс и хотя бы одно задание."); return; }
     if (selected.length > 100) { setError("В одном варианте может быть не более 100 заданий. Уменьши выбор."); return; }
+    if (singleNumberOnly) {
+      const selectedNumbers = new Set(tasks.filter((task) => selected.includes(task.id)).map((task) => task.exam_number));
+      if (selectedNumbers.size !== 1 || selectedNumbers.has(null)) {
+        setError("Для режима одного типа выбери задания одного номера ЕГЭ.");
+        return;
+      }
+    }
     if (name.trim().length < 2) { setError("Название должно содержать не менее двух символов."); return; }
     setBusy(true); setError(""); setNotice("");
     try {
@@ -139,13 +177,17 @@ export default function TeacherPage() {
               {!classes.length && <p className="mt-3 text-xs leading-5 text-muted">Сначала создай класс в разделе управления классами.</p>}
               {activeClass && <p className="mt-3 text-xs text-muted">Предмет банка: <span className="font-bold text-white">{activeClass.subject_name}</span></p>}
               <div className="mt-5 space-y-3">
+                <label className="flex items-start gap-3 rounded-xl border border-white/[0.08] bg-[#111821] p-3 text-sm">
+                  <input type="checkbox" checked={singleNumberOnly} onChange={(event) => changeSingleNumberMode(event.target.checked)} className="mt-0.5 accent-lime" />
+                  <span><span className="block font-bold">Только один номер ЕГЭ</span><span className="mt-1 block text-xs leading-5 text-muted">Ограничить вариант заданиями одного типа, например только № 1 или только № 2.</span></span>
+                </label>
                 <label className="block"><span className="mb-2 block text-xs font-bold text-muted">Название варианта</span><input value={name} onChange={(e) => setName(e.target.value)} className={fieldClass} maxLength={150} /></label>
                 <label className="block"><span className="mb-2 block text-xs font-bold text-muted">Описание (необязательно)</span><textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className={fieldClass} maxLength={2000} /></label>
               </div>
             </article>
             <article className="rounded-2xl border border-white/[0.08] bg-panel p-5">
               <div className="flex items-center justify-between"><div className="flex items-center gap-2"><ClipboardList size={18} className="text-lime" /><h2 className="font-extrabold">Состав варианта</h2></div><span className="text-xs text-muted">{selected.length} выбрано</span></div>
-              <p className="mt-3 text-xs leading-5 text-muted">Выбери конкретные задания в списке справа. Можно брать несколько заданий одного номера или смешивать разные номера.</p>
+              <p className="mt-3 text-xs leading-5 text-muted">Выбирай конкретные задания справа. Можно собрать работу из разных номеров или включить режим одного номера ЕГЭ и тренировать только один тип заданий.</p>
               <button onClick={() => setSelected([])} disabled={!selected.length} className="mt-4 text-xs font-bold text-muted hover:text-white disabled:opacity-30">Сбросить выбор</button>
               <button onClick={createVariant} disabled={busy || !activeClass || !selected.length} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink disabled:opacity-40">{busy ? "Сохраняем…" : "Создать и назначить"} <Send size={16} /></button>
             </article>
