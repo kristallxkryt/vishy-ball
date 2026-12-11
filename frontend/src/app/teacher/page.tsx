@@ -121,7 +121,7 @@ export default function TeacherPage() {
       <header className="border-b border-white/[0.07] bg-[#10151c]">
         <div className="mx-auto flex h-[72px] max-w-[1250px] items-center justify-between px-5 sm:px-8">
           <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-white"><ArrowLeft size={16} /> В кабинет</Link>
-          <span className="text-sm font-black">КОНСТРУКТОР УЧИТЕЛЯ</span>
+          <nav className="flex items-center gap-4 text-xs font-bold"><Link href="/classes" className="text-muted hover:text-white">Классы</Link><Link href="/assignments" className="text-muted hover:text-white">Назначенные работы</Link><span className="hidden text-sm font-black sm:inline">КОНСТРУКТОР УЧИТЕЛЯ</span></nav>
         </div>
       </header>
       <div className="mx-auto max-w-[1250px] px-5 py-8 sm:px-8 sm:py-11">
