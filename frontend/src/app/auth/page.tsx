@@ -14,6 +14,7 @@ function AuthForm() {
   );
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState<"student" | "teacher">("student");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -26,7 +27,7 @@ function AuthForm() {
       if (mode === "register") {
         await apiRequest("/api/auth/register", {
           method: "POST",
-          body: JSON.stringify({ username, password }),
+          body: JSON.stringify({ username, password, role }),
         });
       }
       const result = await apiRequest<LoginResponse>("/api/auth/login", {
@@ -68,7 +69,8 @@ function AuthForm() {
           {mode === "register" && (
             <>
               <label className="block text-xs font-bold text-white/75">Имя пользователя<input required minLength={3} maxLength={32} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Например, student_01" className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3.5 text-sm outline-none transition placeholder:text-muted/60 focus:border-lime/60" /></label>
-              <p className="text-xs leading-5 text-muted">Учётную запись учителя назначает администратор.</p>
+              <label className="block text-xs font-bold text-white/75">Тип аккаунта<select value={role} onChange={(event) => setRole(event.target.value as "student" | "teacher")} className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3.5 text-sm text-white outline-none transition focus:border-lime/60"><option value="student" className="bg-[#17191d]">Ученик</option><option value="teacher" className="bg-[#17191d]">Учитель</option></select></label>
+              <p className="text-xs leading-5 text-muted">Учитель сможет создавать классы и задания. Права администратора выдаются отдельно.</p>
             </>
           )}
           {mode === "login" && <label className="block text-xs font-bold text-white/75">Логин<input required value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Имя пользователя" className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3.5 text-sm outline-none transition placeholder:text-muted/60 focus:border-lime/60" /></label>}
