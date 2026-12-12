@@ -32,3 +32,66 @@ def test_fipi_parser_extracts_condition_guid_kes_and_mathml():
     assert task["kes"] == ["1.1"]
     assert task["answer_type"] == "Краткий ответ"
     assert task["media"][0]["url"] == "https://ege.fipi.ru/bank/picture/example.png"
+
+
+def test_extended_response_is_never_autograded():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    task = {
+        "qid": "900",
+        "guid": "GUID900",
+        "answer_type": "Развернутый ответ",
+        "question": "Напишите сочинение по прочитанному тексту.",
+    }
+    task_type, config, answer = _checking_for_task(
+        task,
+        {"900": {
+            "answers": ["не должно применяться"],
+            "source_url": "https://example.org/key",
+            "verified_by": "reviewer",
+        }},
+    )
+
+    assert task_type == "long_text"
+    assert config["grading"]["mode"] == "manual"
+    assert answer == ""
+
+
+def test_unverified_or_missing_key_keeps_short_answer_manual():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    task = {
+        "qid": "901",
+        "guid": "GUID901",
+        "answer_type": "Краткий ответ",
+        "question": "Решите задачу.",
+    }
+    task_type, config, answer = _checking_for_task(task, {})
+
+    assert task_type == "text"
+    assert config["grading"]["mode"] == "manual"
+    assert answer == ""
+
+
+def test_verified_answer_key_enables_exact_checking():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    task = {
+        "qid": "902",
+        "guid": "GUID902",
+        "answer_type": "Краткий ответ",
+        "question": "Решите задачу.",
+    }
+    task_type, config, answer = _checking_for_task(
+        task,
+        {"902": {
+            "answers": ["42", "42,0"],
+            "source_url": "https://example.org/verified-key",
+            "verified_by": "two-source-check",
+        }},
+    )
+
+    assert task_type == "text"
+    assert config["grading"]["mode"] == "exact"
+    assert config["correct_answers"] == ["42", "42,0"]
+    assert answer == "42"
