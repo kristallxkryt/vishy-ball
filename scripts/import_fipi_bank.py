@@ -341,6 +341,47 @@ def _load_classifications(
     return result
 
 
+def _write_review_queue(
+    output_dir: Path,
+    subject_code: str,
+    tasks: list[dict],
+) -> Path:
+    """Write a local-only review file; this never imports tasks into SQLite."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    source_url = (
+        "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+    )
+    items = []
+    for task in tasks:
+        items.append({
+            "qid": str(task["qid"]),
+            "guid": str(task["guid"]),
+            "parser_detected_exam_number": task.get("exam_number"),
+            "answer_type": task.get("answer_type", ""),
+            "question": task.get("question", ""),
+            "kes": task.get("kes", []),
+            "reviewed_exam_number": None,
+            "topic": None,
+            "source_url": source_url,
+        })
+    payload = {
+        "schema_version": 1,
+        "subject_code": subject_code,
+        "classification_status": "requires_human_review",
+        "warning": (
+            "parser_detected_exam_number is diagnostic only. "
+            "Fill reviewed_exam_number and topic only after checking the official specification."
+        ),
+        "items": items,
+    }
+    target = output_dir / f"{subject_code}_review_queue.json"
+    target.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    return target
+
+
 def _save_tasks(
     db_path: Path,
     subject_code: str,
@@ -465,6 +506,11 @@ def main() -> None:
         help="Проверенная классификация qid → номер ЕГЭ и тема; непроверенные записи игнорируются.",
     )
     parser.add_argument(
+        "--export-review-dir",
+        default=None,
+        help="Сохранить локальные очереди ручной классификации по предметам (без изменения SQLite).",
+    )
+    parser.add_argument(
         "--db",
         default=str(ROOT / "users.db"),
         help="Путь к SQLite базе.",
@@ -526,6 +572,12 @@ def main() -> None:
             name, project = SUBJECTS[code]
             print(f"\n{name}: запрашиваю до {args.limit} заданий…")
             tasks = _fetch_subject(client, project, args.limit, args.delay)
+            if args.export_review_dir:
+                review_path = _write_review_queue(
+                    Path(args.export_review_dir).resolve(), code, tasks
+                )
+                print(f"Очередь ручной классификации сохранена: {review_path}")
+
             classifications = _load_classifications(classification_path, code)
             classified_count = sum(1 for task in tasks if str(task["qid"]) in classifications)
             print(f"Классифицировано по номеру ЕГЭ и теме: {classified_count}/{len(tasks)}; остальные не будут отнесены к номеру наугад.")
