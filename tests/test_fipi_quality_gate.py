@@ -1,0 +1,79 @@
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location(
+    "validate_fipi_quality", ROOT / "scripts/validate_fipi_quality.py"
+)
+quality = importlib.util.module_from_spec(spec)
+assert spec and spec.loader
+spec.loader.exec_module(quality)
+
+
+def valid_structure():
+    return {
+        "source_index": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "subjects": {
+            subject: {
+                "exam_numbers": [
+                    {"exam_number": 1, "topics": ["1.1 Тема"]}
+                ]
+            }
+            for subject in quality.EXPECTED_SUBJECTS
+        },
+    }
+
+
+def test_structure_quality_gate_accepts_all_required_subjects():
+    errors, warnings, summary = quality.validate_structure(valid_structure())
+    assert errors == []
+    assert warnings == []
+    assert len(summary) == 16
+
+
+def test_structure_quality_gate_rejects_duplicate_exam_positions():
+    payload = valid_structure()
+    payload["subjects"]["russian"]["exam_numbers"].append(
+        {"exam_number": 1, "topics": ["Другая тема"]}
+    )
+    errors, _, _ = quality.validate_structure(payload)
+    assert any("duplicate exam_number" in error for error in errors)
+
+
+def test_classification_quality_gate_requires_provenance_and_exact_topic():
+    structure = valid_structure()
+    good = {
+        "exam_number": 1,
+        "topic": "1.1 Тема",
+        "source_url": "https://fipi.ru/spec",
+        "classification_method": "unique_official_kes_code_position",
+        "validation_status": "auto_accepted_by_rule",
+    }
+    bad = {**good, "topic": "Не та тема", "validation_status": "legacy"}
+    errors, counts = quality.validate_classifications(
+        {"subjects": {"russian": {"good": good, "bad": bad}}},
+        structure,
+    )
+    assert counts["accepted_by_rule"] == 1
+    assert any("missing or invalid provenance" in error for error in errors)
+    assert any("topic does not belong" in error for error in errors)
+
+
+def test_queue_quality_gate_detects_duplicate_qids(tmp_path):
+    import json
+
+    queue = {
+        "subject_code": "russian",
+        "items": [
+            {"qid": "Q1", "guid": "G1", "kes": ["1.1"]},
+            {"qid": "Q1", "guid": "G2", "kes": ["1.1"]},
+        ],
+    }
+    (tmp_path / "russian_review_queue.json").write_text(
+        json.dumps(queue), encoding="utf-8"
+    )
+    errors, warnings, summary = quality.validate_queues(tmp_path)
+    assert any("malformed/duplicate" in error for error in errors)
+    assert summary["items"] == 2
