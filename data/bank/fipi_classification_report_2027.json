@@ -181,7 +181,8 @@
     "Implemented conservative automated classification pipeline in scripts/auto_classify_fipi.py and hardened scripts/import_fipi_bank.py metadata parsing and fail-closed structure validation. The classifier has not yet been run against a fresh live FIPI export in this commit; its actual automatic-acceptance rate must be measured from that run.",
     "Hardened provenance: legacy classification records without explicit review status are no longer treated as verified. Auto-classifier output contains only newly accepted deterministic matches, with status auto_accepted_by_rule; no uncalibrated numeric confidence is emitted. Invalid detected KIM positions are rejected instead of silently falling back to searching all positions.",
     "GitHub Actions run 48991433522 completed successfully: FIPI automation safety tests passed. A fresh live FIPI sample has not yet been downloaded and measured, so the real-world automatic classification coverage is still unknown.",
-    "First complete GitHub Actions dry-run against all 16 main-branch review queues passed the read-only quality gate: 844/1600 unique KES-code mappings (52.75%), 756 exceptions, zero structural/provenance validation errors. The accepted mappings are rule-based classifications, not verified answer keys or proof of task semantic correctness."
+    "First complete GitHub Actions dry-run against all 16 main-branch review queues passed the read-only quality gate: 844/1600 unique KES-code mappings (52.75%), 756 exceptions, zero structural/provenance validation errors. The accepted mappings are rule-based classifications, not verified answer keys or proof of task semantic correctness.",
+    "Added a read-only retry worker for FIPI pending attempts, including transactional progress updates and assignment finalization; default mode does not modify SQLite. Added optional AI rubric advisory using the OpenAI Responses API, with explicit opt-in before transmitting student answers and strict evidence/score validation; it remains advisory-only and requires official rubrics and calibration."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -212,7 +213,7 @@
     "other_subjects": "В официальном документе ФИПИ указано отсутствие изменений структуры и содержания КИМ для остальных перечисленных предметов; отдельные формулировки и инструкции могут корректироваться."
   },
   "automation_pipeline": {
-    "status": "first_full_queue_dry_run_passed_exception_refinement_in_progress",
+    "status": "classification_and_quality_gate_passed_exception_work_in_progress",
     "classifier": "scripts/auto_classify_fipi.py (unique KES-code to official exam-position mapping)",
     "importer": "scripts/import_fipi_bank.py",
     "behavior": [
@@ -235,7 +236,7 @@
       "test_command": "python -m pytest -q tests/test_fipi_auto_classification.py"
     },
     "last_dry_run": {
-      "workflow_run_id": 48992153379,
+      "workflow_run_id": 48993050077,
       "queue_branch": "main",
       "structure_branch": "development",
       "queue_files": 16,
@@ -243,91 +244,127 @@
       "auto_classified": 844,
       "exceptions": 756,
       "coverage_percent": 52.75,
+      "ranked_suggestions": 482,
+      "exceptions_without_suggestion": 274,
       "quality_gate": "passed",
       "quality_gate_errors": 0,
       "sqlite_modified": false,
-      "note": "Actual GitHub Actions dry-run of scripts/auto_classify_fipi.py against all 16 existing review queues. auto_classified means unique official KES-code mapping only; it does not verify answer correctness or semantic suitability of the task."
+      "note": "Actual GitHub Actions dry-run of the current KES-code classifier and weighted lexical suggestion ranker. Auto-classified entries are deterministic classification only, not verified answer keys or semantic confirmation. Suggestions are never accepted automatically."
     },
     "per_subject": {
       "biology": {
         "total": 100,
         "auto_classified": 51,
-        "exceptions": 49
+        "exceptions": 49,
+        "suggestions": 48
       },
       "chemistry": {
         "total": 100,
         "auto_classified": 71,
-        "exceptions": 29
+        "exceptions": 29,
+        "suggestions": 27
       },
       "chinese": {
         "total": 100,
         "auto_classified": 81,
-        "exceptions": 19
+        "exceptions": 19,
+        "suggestions": 19
       },
       "english": {
         "total": 100,
         "auto_classified": 87,
-        "exceptions": 13
+        "exceptions": 13,
+        "suggestions": 13
       },
       "french": {
         "total": 100,
         "auto_classified": 100,
-        "exceptions": 0
+        "exceptions": 0,
+        "suggestions": 0
       },
       "geography": {
         "total": 100,
         "auto_classified": 48,
-        "exceptions": 52
+        "exceptions": 52,
+        "suggestions": 28
       },
       "german": {
         "total": 100,
         "auto_classified": 99,
-        "exceptions": 1
+        "exceptions": 1,
+        "suggestions": 0
       },
       "history": {
         "total": 100,
         "auto_classified": 5,
-        "exceptions": 95
+        "exceptions": 95,
+        "suggestions": 88
       },
       "informatics": {
         "total": 100,
         "auto_classified": 77,
-        "exceptions": 23
+        "exceptions": 23,
+        "suggestions": 22
       },
       "literature": {
         "total": 100,
         "auto_classified": 0,
-        "exceptions": 100
+        "exceptions": 100,
+        "suggestions": 33
       },
       "math-basic": {
         "total": 100,
         "auto_classified": 0,
-        "exceptions": 100
+        "exceptions": 100,
+        "suggestions": 28
       },
       "math-profile": {
         "total": 100,
         "auto_classified": 0,
-        "exceptions": 100
+        "exceptions": 100,
+        "suggestions": 37
       },
       "physics": {
         "total": 100,
         "auto_classified": 72,
-        "exceptions": 28
+        "exceptions": 28,
+        "suggestions": 10
       },
       "russian": {
         "total": 100,
         "auto_classified": 0,
-        "exceptions": 100
+        "exceptions": 100,
+        "suggestions": 87
       },
       "social-studies": {
         "total": 100,
         "auto_classified": 53,
-        "exceptions": 47
+        "exceptions": 47,
+        "suggestions": 42
       },
       "spanish": {
         "total": 100,
         "auto_classified": 100,
-        "exceptions": 0
+        "exceptions": 0,
+        "suggestions": 0
+      }
+    },
+    "additional_tools": {
+      "retry_worker": {
+        "path": "scripts/retry_fipi_pending.py",
+        "behavior": "Retries only pending official FIPI checks; dry-run by default; --apply updates pending attempt and progress in one transaction, including assignment finalization.",
+        "tests": "tests/test_retry_fipi_pending.py"
+      },
+      "ai_rubric_advisory": {
+        "path": "scripts/ai_rubric_advisory.py",
+        "behavior": "Optional Responses API rubric advice; requires explicit --send-to-api and environment credentials; validates criterion coverage, score bounds and exact evidence excerpts; never writes SQLite or finalizes scores.",
+        "tests": "tests/test_ai_rubric_advisory.py",
+        "limitation": "Only tasks that already have explicit rubric criteria are eligible. Official criteria must be added and calibrated before any automatic grading can be considered."
+      },
+      "quality_gate": {
+        "path": "scripts/validate_fipi_quality.py",
+        "behavior": "Validates 16-subject exam structure, provenance, topic/position membership, queue integrity, and non-final suggestion safety.",
+        "tests": "tests/test_fipi_quality_gate.py"
       }
     }
   }
