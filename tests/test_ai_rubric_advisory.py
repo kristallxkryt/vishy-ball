@@ -120,3 +120,49 @@ def test_dry_run_lists_candidates_without_modifying_database(tmp_path):
     with sqlite3.connect(db) as conn:
         status = conn.execute("SELECT status FROM task_attempts WHERE id=1").fetchone()[0]
     assert status == "pending_review"
+
+
+
+def test_responses_api_request_uses_structured_json_schema(monkeypatch):
+    captured = {}
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "output": [{
+                    "type": "message",
+                    "content": [{
+                        "type": "output_text",
+                        "text": json.dumps({
+                            "criteria": [
+                                {"criterion_id": "K1", "recommended_score": 1, "evidence": "Тезис", "rationale": "Есть тезис."},
+                                {"criterion_id": "K2", "recommended_score": 1, "evidence": "", "rationale": "Норма соблюдена."},
+                            ],
+                            "overall_feedback": "Хорошо.",
+                            "concerns": [],
+                        }),
+                    }],
+                }],
+            }
+
+    def fake_post(url, **kwargs):
+        captured["url"] = url
+        captured.update(kwargs)
+        return FakeResponse()
+
+    monkeypatch.setattr(advisory.httpx, "post", fake_post)
+    raw = advisory.call_model(
+        "Задание",
+        "Тезис есть.",
+        criteria(),
+        api_key="test-key",
+        model="test-model",
+    )
+    assert raw["overall_feedback"] == "Хорошо."
+    assert captured["url"] == advisory.API_URL
+    assert captured["headers"]["Authorization"] == "Bearer test-key"
+    assert captured["json"]["text"]["format"]["type"] == "json_schema"
+    assert captured["json"]["text"]["format"]["strict"] is True
