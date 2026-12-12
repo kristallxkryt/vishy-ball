@@ -188,7 +188,8 @@
     "Latest full FIPI workflow run 48994164807 passed all tests, the 16-queue dry-run and quality gate including official rubric validation. Latest backend workflow run 48994164805 passed.",
     "Latest full-queue dry-run 48994555541 retained 844 deterministic mappings and increased useful exception suggestions to 514/756 using question-text fallback when KES was missing or uninformative. Of these, 137 are strong lexical candidates, 208 medium and 169 low-signal; all remain human-confirmation-only. 242 exceptions still have no useful ranked suggestion.",
     "Corrected the initial full-queue counts after detecting that the 16 review queues also contained 177 oral-language QIDs already represented in fipi_oral_classifications.json. The current pipeline excludes those 177 from the written bank and validates the separation. Correct written-only result: 680/1423 auto-classified (47.79%), 743 written exceptions, 501 ranked suggestions, 242 without suggestions. Previous 844/1600 metric is superseded because it counted oral tasks.",
-    "Importer was hardened as well as classifier: it now requires official oral-part maps for foreign-language imports, keeps oral QIDs out of SQLite written tasks, and exports separate oral review queues. Latest FIPI CI run 48995140204 passed tests, full 16-subject dry-run and quality gate; backend CI run 48995140191 passed."
+    "Importer was hardened as well as classifier: it now requires official oral-part maps for foreign-language imports, keeps oral QIDs out of SQLite written tasks, and exports separate oral review queues. Latest FIPI CI run 48995140204 passed tests, full 16-subject dry-run and quality gate; backend CI run 48995140191 passed.",
+    "Updated the fallback ranker to consult question text when KES produces no usable candidate. Latest full queue run 48995266303 increased written-task suggestions from 501 to 544 while retaining 680/1423 deterministic mappings and 177 oral exclusions; 199 written exceptions remain without a useful suggestion."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -236,7 +237,7 @@
     "tests": "tests/test_fipi_auto_classification.py covers exact KES matches, missing/ambiguous KES, invalid KIM positions, structure mismatches, missing provenance, and explicit auto-accepted provenance.",
     "ci": {
       "workflow": "FIPI automation tests",
-      "run_id": 48995140204,
+      "run_id": 48995266303,
       "result": "success",
       "job": "test-fipi-automation",
       "covered_tests": [
@@ -258,7 +259,7 @@
       "oral_part_separation": "success"
     },
     "last_dry_run": {
-      "workflow_run_id": 48995140204,
+      "workflow_run_id": 48995266303,
       "queue_branch": "main",
       "structure_branch": "development",
       "queue_files": 16,
@@ -268,11 +269,11 @@
       "auto_classified_written": 680,
       "written_exceptions": 743,
       "written_coverage_percent": 47.79,
-      "ranked_written_suggestions": 501,
+      "ranked_written_suggestions": 544,
       "strong_suggestions": 124,
-      "medium_suggestions": 208,
-      "low_signal_suggestions": 169,
-      "written_exceptions_without_suggestion": 242,
+      "medium_suggestions": 209,
+      "low_signal_suggestions": 211,
+      "written_exceptions_without_suggestion": 199,
       "quality_gate": "passed",
       "quality_gate_errors": 0,
       "validated_rubrics": {
@@ -497,12 +498,12 @@
       "tests": "tests/test_review_fipi_exceptions.py",
       "evidence_sources": [
         "KES metadata",
-        "question text fallback when KES is missing or uninformative"
+        "question text fallback when KES has no useful candidate"
       ],
       "review_priority": {
-        "strong_candidate": 137,
-        "medium_candidate": 208,
-        "low_signal": 169,
+        "strong_candidate": 124,
+        "medium_candidate": 209,
+        "low_signal": 211,
         "note": "Priority is lexical review ordering, not a probability and never auto-accepts a classification."
       }
     },
