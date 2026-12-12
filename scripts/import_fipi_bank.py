@@ -551,7 +551,8 @@ def _save_tasks(
             exam_number = classification.get("exam_number")
             topic = classification.get("topic") or (f"КЭС: {kes}" if kes else "Без тематической классификации")
             task_type, checking, answer = _checking_for_task(
-                task, answer_keys, project, subject_code, exam_number, rubrics\n            )
+                task, answer_keys, project, subject_code, exam_number, rubrics
+            )
             existing = conn.execute(
                 "SELECT id FROM tasks WHERE subject_code=? AND source=?",
                 (subject_code, source),
