@@ -258,3 +258,25 @@ def test_question_text_fallback_is_used_when_kes_has_no_candidate():
     assert ranked
     assert ranked[0]["exam_number"] == 2
     assert ranked[0]["evidence_source"] == "question_text_fallback"
+
+
+
+def test_math_domain_hints_rank_official_geometry_position():
+    item = {
+        "kes": ["Неизвестный код без совпадений"],
+        "question": "В треугольнике ABC найдите площадь фигуры.",
+    }
+    structure = {
+        "subjects": {
+            "math-basic": {
+                "exam_numbers": [
+                    {"exam_number": 9, "title": "Планиметрия", "topics": ["Плоские геометрические фигуры"]},
+                    {"exam_number": 11, "title": "Стереометрия", "topics": ["Пространственные фигуры"]},
+                ]
+            }
+        }
+    }
+    ranked = classifier.suggest_candidates(item, structure, "math-basic")
+    assert ranked
+    assert ranked[0]["exam_number"] == 9
+    assert ranked[0]["evidence_source"] == "question_text_fallback"
