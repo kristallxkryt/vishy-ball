@@ -1,0 +1,159 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_module(name: str, relative_path: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / relative_path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+classifier = load_module("auto_classify_fipi", "scripts/auto_classify_fipi.py")
+importer = load_module("import_fipi_bank", "scripts/import_fipi_bank.py")
+
+
+def test_classifier_accepts_only_unambiguous_official_topic_match():
+    allowed = {4: ["Орфоэпические нормы", "Постановка ударения"]}
+    entry, status = classifier.classify_item(
+        {"kes": ["Орфоэпические нормы"]}, allowed
+    )
+    assert status == "auto_classified"
+    assert entry["exam_number"] == 4
+    assert entry["validation_status"] == "auto_verified"
+
+
+def test_classifier_rejects_missing_kes():
+    entry, status = classifier.classify_item({"kes": []}, {4: ["Орфоэпические нормы"]})
+    assert entry is None
+    assert status == "missing_kes"
+
+
+def test_classifier_rejects_ambiguous_match():
+    allowed = {
+        4: ["Орфоэпические нормы"],
+        5: ["Орфоэпические нормы"],
+    }
+    entry, status = classifier.classify_item(
+        {"kes": ["Орфоэпические нормы"]}, allowed
+    )
+    assert entry is None
+    assert status == "ambiguous_official_topic_match"
+
+
+def test_importer_rejects_number_missing_from_official_structure(tmp_path):
+    structure = {
+        "subjects": {
+            "demo": {
+                "exam_numbers": [
+                    {"exam_number": 1, "topics": ["Тема один"]}
+                ]
+            }
+        }
+    }
+    mappings = {
+        "subjects": {
+            "demo": {
+                "Q1": {
+                    "exam_number": 2,
+                    "topic": "Тема два",
+                    "source_url": "https://fipi.ru/example",
+                    "classification_method": "exact_official_kes_topic_match",
+                    "validation_status": "auto_verified",
+                }
+            }
+        }
+    }
+    structure_path = tmp_path / "structure.json"
+    mappings_path = tmp_path / "mappings.json"
+    structure_path.write_text(json.dumps(structure), encoding="utf-8")
+    mappings_path.write_text(json.dumps(mappings), encoding="utf-8")
+    assert importer._load_classifications(mappings_path, "demo", structure_path) == {}
+
+
+def test_importer_rejects_topic_assigned_to_wrong_number(tmp_path):
+    structure = {
+        "subjects": {
+            "demo": {
+                "exam_numbers": [
+                    {"exam_number": 1, "topics": ["Тема один"]},
+                    {"exam_number": 2, "topics": ["Тема два"]},
+                ]
+            }
+        }
+    }
+    mappings = {
+        "subjects": {
+            "demo": {
+                "Q1": {
+                    "exam_number": 1,
+                    "topic": "Тема два",
+                    "source_url": "https://fipi.ru/example",
+                    "classification_method": "exact_official_kes_topic_match",
+                    "validation_status": "auto_verified",
+                }
+            }
+        }
+    }
+    structure_path = tmp_path / "structure.json"
+    mappings_path = tmp_path / "mappings.json"
+    structure_path.write_text(json.dumps(structure), encoding="utf-8")
+    mappings_path.write_text(json.dumps(mappings), encoding="utf-8")
+    assert importer._load_classifications(mappings_path, "demo", structure_path) == {}
+
+
+def test_importer_rejects_legacy_mapping_without_provenance(tmp_path):
+    structure = {
+        "subjects": {
+            "demo": {"exam_numbers": [{"exam_number": 1, "topics": ["Тема один"]}]}
+        }
+    }
+    mappings = {
+        "subjects": {
+            "demo": {
+                "Q1": {
+                    "exam_number": 1,
+                    "topic": "Тема один",
+                    "source_url": "https://fipi.ru/example",
+                }
+            }
+        }
+    }
+    structure_path = tmp_path / "structure.json"
+    mappings_path = tmp_path / "mappings.json"
+    structure_path.write_text(json.dumps(structure), encoding="utf-8")
+    mappings_path.write_text(json.dumps(mappings), encoding="utf-8")
+    assert importer._load_classifications(mappings_path, "demo", structure_path) == {}
+
+
+def test_importer_accepts_explicit_auto_verified_mapping(tmp_path):
+    structure = {
+        "subjects": {
+            "demo": {"exam_numbers": [{"exam_number": 1, "topics": ["Тема один"]}]}
+        }
+    }
+    mappings = {
+        "subjects": {
+            "demo": {
+                "Q1": {
+                    "exam_number": 1,
+                    "topic": "Тема один",
+                    "source_url": "https://fipi.ru/example",
+                    "classification_method": "exact_official_kes_topic_match",
+                    "validation_status": "auto_verified",
+                }
+            }
+        }
+    }
+    structure_path = tmp_path / "structure.json"
+    mappings_path = tmp_path / "mappings.json"
+    structure_path.write_text(json.dumps(structure), encoding="utf-8")
+    mappings_path.write_text(json.dumps(mappings), encoding="utf-8")
+    loaded = importer._load_classifications(mappings_path, "demo", structure_path)
+    assert loaded["Q1"]["exam_number"] == 1
