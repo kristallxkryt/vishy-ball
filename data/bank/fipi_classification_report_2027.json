@@ -346,10 +346,10 @@
         "written": 100,
         "auto_classified": 48,
         "exceptions": 52,
-        "suggestions": 28,
+        "suggestions": 42,
         "strong": 5,
         "medium": 6,
-        "low_signal": 17
+        "low_signal": 31
       },
       "german": {
         "queue": 100,
@@ -379,10 +379,10 @@
         "written": 100,
         "auto_classified": 77,
         "exceptions": 23,
-        "suggestions": 22,
+        "suggestions": 23,
         "strong": 5,
         "medium": 17,
-        "low_signal": 0
+        "low_signal": 1
       },
       "literature": {
         "queue": 100,
@@ -390,10 +390,10 @@
         "written": 100,
         "auto_classified": 0,
         "exceptions": 100,
-        "suggestions": 43,
+        "suggestions": 58,
         "strong": 12,
         "medium": 14,
-        "low_signal": 17
+        "low_signal": 32
       },
       "math-basic": {
         "queue": 100,
@@ -412,10 +412,10 @@
         "written": 100,
         "auto_classified": 0,
         "exceptions": 100,
-        "suggestions": 45,
+        "suggestions": 50,
         "strong": 14,
         "medium": 15,
-        "low_signal": 16
+        "low_signal": 21
       },
       "physics": {
         "queue": 100,
@@ -423,10 +423,10 @@
         "written": 100,
         "auto_classified": 72,
         "exceptions": 28,
-        "suggestions": 15,
+        "suggestions": 20,
         "strong": 0,
-        "medium": 8,
-        "low_signal": 7
+        "medium": 9,
+        "low_signal": 11
       },
       "russian": {
         "queue": 100,
@@ -445,10 +445,10 @@
         "written": 100,
         "auto_classified": 53,
         "exceptions": 47,
-        "suggestions": 42,
+        "suggestions": 45,
         "strong": 14,
         "medium": 2,
-        "low_signal": 26
+        "low_signal": 29
       },
       "spanish": {
         "queue": 100,
