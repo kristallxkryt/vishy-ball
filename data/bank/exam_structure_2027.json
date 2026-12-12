@@ -1101,8 +1101,8 @@
             "Гидролиз солей",
             "Кислая, нейтральная и щелочная среда"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 22,
@@ -1111,8 +1111,8 @@
             "Смещение равновесия",
             "Принцип Ле Шателье"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 23,
@@ -1121,8 +1121,8 @@
             "Константа равновесия",
             "Равновесные концентрации"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 24,
@@ -1131,8 +1131,8 @@
             "Реакции обнаружения ионов",
             "Качественные реакции органических веществ"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 25,
@@ -1142,8 +1142,8 @@
             "Промышленные процессы",
             "Экология и безопасность"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 26,
@@ -1153,8 +1153,8 @@
             "Молярная концентрация",
             "Растворимость"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 27,
@@ -1163,8 +1163,8 @@
             "Термохимические уравнения",
             "Тепловые расчёты"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 28,
@@ -1174,8 +1174,8 @@
             "Примеси и выход продукта",
             "Количество вещества"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 29,
@@ -1239,7 +1239,19 @@
         }
       ],
       "year": 2027,
-      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+      "part_structure": {
+        "part1": {
+          "from": 1,
+          "to": 28,
+          "answer_type": "short"
+        },
+        "part2": {
+          "from": 29,
+          "to": 34,
+          "answer_type": "extended"
+        }
+      }
     },
     "informatics": {
       "name": "Информатика",
@@ -1455,8 +1467,8 @@
             "Массивы",
             "Подсчёт и оптимизация"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 22,
@@ -1465,8 +1477,8 @@
             "Компьютерные модели",
             "Экспериментальные данные"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 23,
@@ -1475,8 +1487,8 @@
             "Состояния и переходы",
             "Оптимизация вычислений"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 24,
@@ -1485,8 +1497,8 @@
             "Реляционные таблицы",
             "Условия отбора и сортировка"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 25,
@@ -1495,8 +1507,8 @@
             "Чтение файлов",
             "Обработка наборов данных"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 26,
@@ -1505,8 +1517,8 @@
             "Комбинирование алгоритмических конструкций",
             "Оценка сложности"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 27,
@@ -1516,12 +1528,19 @@
             "Поиск оптимального решения",
             "Ответ в формате двух чисел одной строкой"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         }
       ],
       "year": 2027,
-      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+      "part_structure": {
+        "part1": {
+          "from": 1,
+          "to": 27,
+          "answer_type": "short"
+        }
+      }
     },
     "biology": {
       "name": "Биология",
@@ -1741,7 +1760,7 @@
             "Графики и таблицы"
           ],
           "part": 1,
-          "answer_type": "extended"
+          "answer_type": "short"
         },
         {
           "exam_number": 22,
@@ -1818,7 +1837,19 @@
         }
       ],
       "year": 2027,
-      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+      "part_structure": {
+        "part1": {
+          "from": 1,
+          "to": 21,
+          "answer_type": "short"
+        },
+        "part2": {
+          "from": 22,
+          "to": 28,
+          "answer_type": "extended"
+        }
+      }
     },
     "history": {
       "name": "История",
@@ -2047,7 +2078,19 @@
         }
       ],
       "year": 2027,
-      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+      "part_structure": {
+        "part1": {
+          "from": 1,
+          "to": 12,
+          "answer_type": "short"
+        },
+        "part2": {
+          "from": 13,
+          "to": 22,
+          "answer_type": "extended"
+        }
+      }
     },
     "geography": {
       "name": "География",
@@ -2263,92 +2306,103 @@
             "Таблицы и диаграммы",
             "Расчёт показателей"
           ],
-          "part": 2,
-          "answer_type": "extended"
+          "part": 1,
+          "answer_type": "short"
         },
         {
           "exam_number": 22,
-          "title": "Географические процессы и явления",
+          "title": "Объяснение географического термина",
           "topics": [
-            "Атмосферные и гидрологические процессы",
-            "Природные закономерности"
+            "Географические понятия и термины"
           ],
           "part": 2,
           "answer_type": "extended"
         },
         {
           "exam_number": 23,
-          "title": "Определение страны или региона",
+          "title": "Объяснение географического явления и его значения",
           "topics": [
-            "Комплексная характеристика территории",
-            "Сопоставление географических признаков"
+            "Географические процессы и их значение для территории"
           ],
           "part": 2,
           "answer_type": "extended"
         },
         {
           "exam_number": 24,
-          "title": "Климатограммы и климатические данные",
+          "title": "Сравнение стран по статистическим показателям",
           "topics": [
-            "Чтение климатограмм",
-            "Сравнение климатических условий"
+            "Сопоставление демографических и социально-экономических данных",
+            "Обоснование вывода числовыми данными"
           ],
           "part": 2,
           "answer_type": "extended"
         },
         {
           "exam_number": 25,
-          "title": "Экономическая география",
+          "title": "Сравнение роли сельского хозяйства в экономиках стран",
           "topics": [
-            "Размещение производства",
-            "Факторы размещения отраслей"
+            "Отраслевая структура хозяйства",
+            "Анализ статистических данных"
           ],
           "part": 2,
           "answer_type": "extended"
         },
         {
           "exam_number": 26,
-          "title": "Комплексный анализ карты",
+          "title": "Объяснение причин географического явления",
           "topics": [
-            "Тематические карты",
-            "Сопоставление картографических источников"
+            "Причины природных и социально-экономических процессов",
+            "Причинно-следственные связи"
           ],
           "part": 2,
           "answer_type": "extended"
         },
         {
           "exam_number": 27,
-          "title": "Географические расчёты",
+          "title": "Анализ данных и обоснование вывода",
           "topics": [
-            "Плотность населения",
-            "Ресурсообеспеченность и показатели хозяйства"
+            "Анализ тематических карт и статистики",
+            "Обоснование географического вывода"
           ],
           "part": 2,
           "answer_type": "extended"
         },
         {
           "exam_number": 28,
-          "title": "Природно-ресурсный потенциал России",
+          "title": "Задача по географической карте",
           "topics": [
-            "Ресурсы и их размещение",
-            "Природные условия регионов"
+            "Расчёт расстояний и координат",
+            "Определение долготы по местному времени"
           ],
           "part": 2,
           "answer_type": "extended"
         },
         {
           "exam_number": 29,
-          "title": "Развёрнутый анализ географической информации",
+          "title": "Аргументация по географической проблеме",
           "topics": [
-            "Объяснение территориальных различий",
-            "Причинно-следственные связи в географии"
+            "Взаимодействие общества и природы",
+            "Последствия изменения природных условий",
+            "Два аргумента с обоснованием"
           ],
           "part": 2,
           "answer_type": "extended"
         }
       ],
       "year": 2027,
-      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+      "part_structure": {
+        "part1": {
+          "from": 1,
+          "to": 21,
+          "answer_type": "short"
+        },
+        "part2": {
+          "from": 22,
+          "to": 29,
+          "answer_type": "extended"
+        }
+      }
     },
     "social-studies": {
       "name": "Обществознание",
@@ -2611,7 +2665,19 @@
         }
       ],
       "year": 2027,
-      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+      "part_structure": {
+        "part1": {
+          "from": 1,
+          "to": 16,
+          "answer_type": "short"
+        },
+        "part2": {
+          "from": 17,
+          "to": 25,
+          "answer_type": "extended"
+        }
+      }
     },
     "literature": {
       "name": "Литература",
@@ -2627,7 +2693,7 @@
             "Роль детали и художественных средств"
           ],
           "part": 1,
-          "answer_type": "extended"
+          "answer_type": "short"
         },
         {
           "exam_number": 2,
@@ -2637,7 +2703,7 @@
             "Композиция и авторская позиция"
           ],
           "part": 1,
-          "answer_type": "extended"
+          "answer_type": "short"
         },
         {
           "exam_number": 3,
@@ -2647,7 +2713,7 @@
             "Общие и различающиеся мотивы"
           ],
           "part": 1,
-          "answer_type": "extended"
+          "answer_type": "short"
         },
         {
           "exam_number": 4,
@@ -2658,7 +2724,7 @@
             "Средства художественной выразительности"
           ],
           "part": 1,
-          "answer_type": "extended"
+          "answer_type": "short"
         },
         {
           "exam_number": 5,
@@ -2668,7 +2734,7 @@
             "Композиция и стиховая форма"
           ],
           "part": 1,
-          "answer_type": "extended"
+          "answer_type": "short"
         },
         {
           "exam_number": 6,
@@ -2678,7 +2744,7 @@
             "Сопоставление лирических героев"
           ],
           "part": 1,
-          "answer_type": "extended"
+          "answer_type": "short"
         },
         {
           "exam_number": 7,
@@ -2736,7 +2802,19 @@
         }
       ],
       "year": 2027,
-      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+      "part_structure": {
+        "part1": {
+          "from": 1,
+          "to": 7,
+          "answer_type": "short"
+        },
+        "part2": {
+          "from": 8,
+          "to": 11,
+          "answer_type": "extended"
+        }
+      }
     },
     "english": {
       "name": "Английский язык",
