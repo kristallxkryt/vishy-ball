@@ -189,7 +189,7 @@ def main() -> int:
         report["queues"] = queue_summary
     if report["errors"]:
         report["status"] = "failed"
-    serialized = json.dumps(report, ensure_ascii=False, indent=2) + "\\n"
+    serialized = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(serialized, encoding="utf-8")
