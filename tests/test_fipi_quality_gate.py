@@ -116,7 +116,7 @@ def test_official_rubric_file_passes_quality_gate():
     payload = json.loads(
         (ROOT / "data/bank/fipi_rubrics_2027.json").read_text(encoding="utf-8")
     )
-    errors, summary = quality.validate_rubrics(payload)
+    structure = json.loads((ROOT / "data/bank/exam_structure_2027.json").read_text(encoding="utf-8"))\n    errors, summary = quality.validate_rubrics(payload, structure)
     assert errors == []
     assert summary["rubrics"] == 6
     assert summary["criteria"] == 29
@@ -144,3 +144,26 @@ def test_rubric_quality_gate_rejects_bad_totals_and_auto_grading():
     errors, _ = quality.validate_rubrics(payload)
     assert any("do not sum" in error for error in errors)
     assert any("must remain advisory" in error for error in errors)
+
+
+
+def test_rubric_quality_gate_rejects_position_missing_from_official_structure():
+    payload = {
+        "subjects": {
+            "russian": {
+                "99": {
+                    "source_url": "https://fipi.ru/rubric",
+                    "max_score": 1,
+                    "criteria": [{"id": "K1", "name": "Критерий", "description": "Описание", "max_score": 1}],
+                    "ai_policy": {
+                        "advisory_only": True,
+                        "human_confirmation_required": True,
+                        "auto_grade_allowed": False,
+                    },
+                }
+            }
+        }
+    }
+    structure = valid_structure()
+    errors, _ = quality.validate_rubrics(payload, structure)
+    assert any("not in official exam structure" in error for error in errors)
