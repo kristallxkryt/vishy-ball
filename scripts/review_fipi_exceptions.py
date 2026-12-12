@@ -1,0 +1,141 @@
+"""Export FIPI classification exceptions for quick human confirmation.
+
+This script only reads/writes JSON and CSV files. It never changes SQLite.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+from urllib.parse import urlparse
+
+OFFICIAL_INDEX = "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+TRUSTED_HOSTS = {"fipi.ru", "www.fipi.ru", "ege.fipi.ru", "doc.fipi.ru"}
+
+
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def export_suggestions(payload: dict, output: Path) -> int:
+    fields = [
+        "subject_code", "qid", "exception_reason",
+        "candidate_1_exam_number", "candidate_1_title", "candidate_1_score", "candidate_1_terms",
+        "candidate_2_exam_number", "candidate_2_title", "candidate_2_score", "candidate_2_terms",
+        "candidate_3_exam_number", "candidate_3_title", "candidate_3_score", "candidate_3_terms",
+        "approved_exam_number", "approved_topic", "verified_by",
+    ]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with output.open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        for subject, entries in sorted(payload.get("suggestions", {}).items()):
+            for qid, suggestion in sorted(entries.items()):
+                row = {
+                    "subject_code": subject,
+                    "qid": qid,
+                    "exception_reason": suggestion.get("exception_reason", ""),
+                }
+                for index, candidate in enumerate(suggestion.get("candidates", [])[:3], start=1):
+                    row[f"candidate_{index}_exam_number"] = candidate.get("exam_number", "")
+                    row[f"candidate_{index}_title"] = candidate.get("title", "")
+                    row[f"candidate_{index}_score"] = candidate.get("token_overlap_score", "")
+                    row[f"candidate_{index}_terms"] = ", ".join(candidate.get("matched_terms", []))
+                writer.writerow(row)
+                count += 1
+    return count
+
+
+def import_decisions(payload: dict, decisions_csv: Path, structure: dict) -> dict:
+    subjects = {
+        subject: dict(entries)
+        for subject, entries in payload.get("subjects", {}).items()
+        if isinstance(entries, dict)
+    }
+    structure_subjects = structure.get("subjects", {})
+    accepted = 0
+    rejected = []
+    with decisions_csv.open("r", encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        for line_number, row in enumerate(reader, start=2):
+            exam_number_raw = str(row.get("approved_exam_number") or "").strip()
+            topic = str(row.get("approved_topic") or "").strip()
+            verified_by = str(row.get("verified_by") or "").strip()
+            subject = str(row.get("subject_code") or "").strip()
+            qid = str(row.get("qid") or "").strip()
+            if not (exam_number_raw and topic and verified_by and subject and qid):
+                continue
+            try:
+                exam_number = int(exam_number_raw)
+            except ValueError:
+                rejected.append({"line": line_number, "reason": "invalid_exam_number"})
+                continue
+            source = urlparse(OFFICIAL_INDEX)
+            if source.scheme != "https" or source.hostname not in TRUSTED_HOSTS:
+                rejected.append({"line": line_number, "reason": "invalid_official_source"})
+                continue
+            groups = structure_subjects.get(subject, {}).get("exam_numbers", [])
+            allowed_topics = {
+                group.get("exam_number"): set(group.get("topics", []))
+                for group in groups if isinstance(group, dict)
+            }
+            if exam_number not in allowed_topics or topic not in allowed_topics[exam_number]:
+                rejected.append({"line": line_number, "reason": "topic_not_in_official_position"})
+                continue
+            entries = subjects.setdefault(subject, {})
+            if qid in entries:
+                rejected.append({"line": line_number, "reason": "qid_already_classified"})
+                continue
+            entries[qid] = {
+                "exam_number": exam_number,
+                "topic": topic,
+                "source_url": OFFICIAL_INDEX,
+                "classification_method": "human_verified",
+                "validation_status": "human_verified",
+                "review_status": "human_verified",
+                "verified_by": verified_by,
+                "answer_key_verified": False,
+                "task_semantic_validation": "human_confirmed",
+            }
+            accepted += 1
+    return {
+        "schema_version": 1,
+        "source": OFFICIAL_INDEX,
+        "status": "combined_auto_and_human_verified_classifications",
+        "subjects": subjects,
+        "statistics": {
+            "auto_classified": sum(len(entries) for entries in payload.get("subjects", {}).values() if isinstance(entries, dict)),
+            "human_verified_added": accepted,
+            "rejected_decisions": rejected,
+        },
+        "answer_keys_verified": False,
+        "sqlite_modified": False,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Export or import human decisions for FIPI classification exceptions.")
+    parser.add_argument("--input", type=Path, required=True, help="fipi_auto_classifications.json")
+    parser.add_argument("--structure", type=Path, default=Path("data/bank/exam_structure_2027.json"))
+    parser.add_argument("--export-csv", type=Path)
+    parser.add_argument("--decisions-csv", type=Path)
+    parser.add_argument("--output", type=Path, default=Path("data/bank/fipi_classifications_final.json"))
+    args = parser.parse_args()
+    payload = read_json(args.input)
+    if args.export_csv:
+        count = export_suggestions(payload, args.export_csv)
+        print(json.dumps({"exported_suggestions": count, "output": str(args.export_csv)}, ensure_ascii=False))
+    if args.decisions_csv:
+        result = import_decisions(payload, args.decisions_csv, read_json(args.structure))
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        print(json.dumps(result["statistics"], ensure_ascii=False, indent=2))
+    if not args.export_csv and not args.decisions_csv:
+        parser.error("Specify --export-csv and/or --decisions-csv")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
