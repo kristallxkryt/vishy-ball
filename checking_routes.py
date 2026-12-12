@@ -25,6 +25,10 @@ checking_routes.py
 import json
 import math
 import sqlite3
+
+import truststore
+truststore.inject_into_ssl()
+
 import httpx
 
 from pathlib import Path
@@ -507,9 +511,11 @@ def check_fipi_remote(config: dict, submitted: Any) -> bool | None:
     except (httpx.HTTPError, UnicodeError):
         return None
 
-    if status == "2":
-        return True
+    # FIPI solve.php status codes: 3 = correct, 2 = incorrect.
+    # Unknown statuses remain pending; never infer correctness.
     if status == "3":
+        return True
+    if status == "2":
         return False
     return None
 
