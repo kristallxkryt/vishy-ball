@@ -174,7 +174,8 @@ def main() -> int:
     # Never carry forward legacy mappings: their semantic review provenance is unknown.
     # This output contains only classifications produced by this run.
     merged: dict[str, dict] = {}
-    stats: dict[str, dict] = {}\n    suggestions: dict[str, dict] = {}
+    stats: dict[str, dict] = {}
+    suggestions: dict[str, dict] = {}
 
     for queue_path in sorted(Path(args.input_dir).glob("*_review_queue.json")):
         queue = load_json(queue_path)
@@ -194,6 +195,14 @@ def main() -> int:
             counts[status] += 1
             if entry:
                 target[qid] = entry
+            else:
+                ranked = suggest_candidates(item, structure, subject)
+                if ranked:
+                    suggestions.setdefault(subject, {})[qid] = {
+                        "exception_reason": status,
+                        "candidates": ranked,
+                        "requires_human_confirmation": True,
+                    }
         stats[subject] = {"queue": len(queue.get("items", [])), **dict(counts)}
 
     output = {
@@ -203,6 +212,7 @@ def main() -> int:
         "policy": "Only KES codes that map uniquely to one official 2027 exam position are accepted by this deterministic rule; ambiguous, missing, or conflicting codes remain exceptions. This is not a probability score or a claim that the answer is verified. All other items are omitted for exception handling. Legacy mappings are never copied into this output because their review provenance is unknown.",
         "subjects": merged,
         "statistics": stats,
+        "suggestions": suggestions,
         "answer_keys_verified": False,
         "sqlite_modified": False,
     }
