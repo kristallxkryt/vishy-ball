@@ -46,3 +46,4 @@ data/bank/ai_rubric_advisory.json
 fipi-auto-dry-run.json
 fipi-quality-gate.json
 fipi-dry-run-summary.md
+data/bank/ai_rubric_calibration_report.json
