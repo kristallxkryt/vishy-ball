@@ -114,6 +114,7 @@ def _parse_page(html: str) -> list[dict]:
             continue
 
         answer_type = ""
+        exam_number = None
         kes: list[str] = []
         info = soup.find("div", id=f"i{qid}")
         if isinstance(info, Tag):
@@ -125,6 +126,10 @@ def _parse_page(html: str) -> list[dict]:
                 value = cells[1].get_text(" ", strip=True)
                 if "тип ответа" in label:
                     answer_type = value
+                elif "номер задания" in label or "позиция в ким" in label or "номер в ким" in label:
+                    match = re.search(r"\\b(\\d{1,2})\\b", value)
+                    if match:
+                        exam_number = int(match.group(1))
                 elif "кэс" in label:
                     kes.append(value)
 
@@ -134,6 +139,7 @@ def _parse_page(html: str) -> list[dict]:
             "question": condition,
             "media": media,
             "answer_type": answer_type,
+            "exam_number": exam_number,
             "kes": kes,
         })
     return tasks
@@ -283,14 +289,40 @@ def _checking_for_task(
     )
 
 
+def _load_classifications(path: Path | None, subject_code: str) -> dict[str, dict]:
+    """Load reviewed EGE task-number/topic mappings; never infer a number from KES."""
+    if path is None or not path.exists():
+        return {}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    subjects = payload.get("subjects", {})
+    entries = subjects.get(subject_code, {}) if isinstance(subjects, dict) else {}
+    if not isinstance(entries, dict):
+        raise ValueError(f"Некорректная классификация для предмета {subject_code}.")
+    result: dict[str, dict] = {}
+    for qid, entry in entries.items():
+        if not isinstance(entry, dict):
+            continue
+        number = entry.get("exam_number")
+        topic = str(entry.get("topic", "")).strip()
+        source_url = str(entry.get("source_url", "")).strip()
+        if (isinstance(number, int) and 1 <= number <= 99 and topic
+                and source_url.startswith("https://")):
+            result[str(qid)] = {
+                "exam_number": number, "topic": topic, "source_url": source_url
+            }
+    return result
+
+
 def _save_tasks(
     db_path: Path,
     subject_code: str,
     project: str,
     tasks: list[dict],
     answer_keys: dict[str, dict] | None = None,
+    classifications: dict[str, dict] | None = None,
 ) -> int:
     answer_keys = answer_keys or {}
+    classifications = classifications or {}
     inserted = 0
     conn = sqlite3.connect(db_path, timeout=15)
     try:
@@ -302,7 +334,9 @@ def _save_tasks(
                 f"https://ege.fipi.ru/bank/index.php?proj={project}"
             )
             kes = ", ".join(task["kes"])
-            topic = f"КЭС: {kes}" if kes else "Задания открытого банка ФИПИ"
+            classification = classifications.get(str(qid), {})
+            exam_number = classification.get("exam_number", task.get("exam_number"))
+            topic = classification.get("topic") or (f"КЭС: {kes}" if kes else "Без тематической классификации")
             task_type, checking, answer = _checking_for_task(task, answer_keys, project)
             existing = conn.execute(
                 "SELECT id FROM tasks WHERE subject_code=? AND source=?",
@@ -332,6 +366,7 @@ def _save_tasks(
                 json.dumps([], ensure_ascii=False),
                 json.dumps(task["media"], ensure_ascii=False),
                 json.dumps(checking, ensure_ascii=False),
+                exam_number,
             )
             if existing:
                 conn.execute(
@@ -339,7 +374,7 @@ def _save_tasks(
                     UPDATE tasks SET topic=?, question=?, answer=?, hint=?,
                         explanation=?, difficulty=?, source=?, task_type=?,
                         options_json=?, media_json=?, checking_config_json=?,
-                        is_active=1
+                        exam_number=COALESCE(?, exam_number), is_active=1
                     WHERE id=?
                     """,
                     (*values, existing[0]),
@@ -351,7 +386,7 @@ def _save_tasks(
                         subject_code, topic, question, answer, hint, explanation,
                         difficulty, source, task_type, options_json, media_json,
                         checking_config_json, exam_number, variant_label, is_active
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, 1)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
                     """,
                     (subject_code, *values, f"ФИПИ · {qid}"),
                 )
@@ -396,6 +431,11 @@ def main() -> None:
         help="JSON с проверенными ответами, индексированными по FIPI qid.",
     )
     parser.add_argument(
+        "--classification",
+        default=str(ROOT / "data" / "bank" / "fipi_classifications.json"),
+        help="Проверенная классификация qid → номер ЕГЭ и тема; непроверенные записи игнорируются.",
+    )
+    parser.add_argument(
         "--db",
         default=str(ROOT / "users.db"),
         help="Путь к SQLite базе.",
@@ -407,8 +447,8 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    if not 1 <= args.limit <= 50:
-        parser.error("--limit должен быть от 1 до 50 на предмет.")
+    if not 1 <= args.limit <= 100:
+        parser.error("--limit должен быть от 1 до 100 на предмет.")
     if args.delay < 1:
         parser.error("--delay не может быть меньше 1 секунды.")
 
@@ -423,6 +463,7 @@ def main() -> None:
     )
     answer_key_path = Path(args.answer_keys).resolve() if args.answer_keys else None
     answer_keys = _load_answer_keys(answer_key_path)
+    classification_path = Path(args.classification).resolve() if args.classification else None
     print(
         f"Загружено проверенных ключей: {len(answer_keys)}. "
         "Краткие ответы проверяются официальным endpoint ФИПИ; локальные ключи применяются только при явном подтверждении."
@@ -449,8 +490,11 @@ def main() -> None:
             name, project = SUBJECTS[code]
             print(f"\n{name}: запрашиваю до {args.limit} заданий…")
             tasks = _fetch_subject(client, project, args.limit, args.delay)
+            classifications = _load_classifications(classification_path, code)
+            classified_count = sum(1 for task in tasks if str(task["qid"]) in classifications or task.get("exam_number") is not None)
+            print(f"Классифицировано по номеру ЕГЭ: {classified_count}/{len(tasks)}; остальные не будут отнесены к номеру наугад.")
             if args.confirm_import:
-                count = _save_tasks(db_path, code, project, tasks, answer_keys)
+                count = _save_tasks(db_path, code, project, tasks, answer_keys, classifications)
                 total += count
                 print(f"Получено: {len(tasks)}; новых записано: {count}; повторные обновлены без дублирования.")
             else:
