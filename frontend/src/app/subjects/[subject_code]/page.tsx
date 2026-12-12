@@ -317,7 +317,7 @@ export default function SubjectPage() {
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <p className="eyebrow">СТРУКТУРА ПРЕДМЕТА</p>
-                  <h2 className="mt-2 text-2xl font-black">Выбери тему</h2>
+                  <h2 className="mt-2 text-2xl font-black">Выбери номер ЕГЭ и тему</h2>
                 </div>
                 {selectedTopic && (
                   <button
