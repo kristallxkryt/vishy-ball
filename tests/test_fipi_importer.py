@@ -145,7 +145,7 @@ def test_fipi_classification_requires_number_topic_and_https_source(tmp_path):
             "russian": {
                 "good-qid": {
                     "exam_number": 15,
-                    "topic": "Правописание Н и НН в словах различных частей речи",
+                    "topic": "Н и НН в прилагательных",
                     "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
                 },
                 "missing-source": {
@@ -206,7 +206,7 @@ def test_save_tasks_persists_explicit_exam_number_and_topic(tmp_path):
         database, "russian", "PROJECT", [task], {},
         {"q-16": {
             "exam_number": 15,
-            "topic": "Правописание Н и НН в словах различных частей речи",
+            "topic": "Н и НН в прилагательных",
             "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
         }},
     )
@@ -215,7 +215,7 @@ def test_save_tasks_persists_explicit_exam_number_and_topic(tmp_path):
         row = connection.execute(
             "SELECT topic, exam_number FROM tasks WHERE subject_code='russian'"
         ).fetchone()
-    assert row == ("Правописание Н и НН в словах различных частей речи", 15)
+    assert row == ("Н и НН в прилагательных", 15)
 
 
 def test_all_subjects_selector_covers_every_supported_fipi_subject():
