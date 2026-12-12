@@ -7,6 +7,8 @@ on:
       - "scripts/auto_classify_fipi.py"
       - "scripts/import_fipi_bank.py"
       - "tests/test_fipi_auto_classification.py"
+      - "tests/test_fipi_importer.py"
+      - "tests/test_fipi_remote_check.py"
       - ".github/workflows/fipi-automation-tests.yml"
   pull_request:
     branches: [development]
@@ -31,7 +33,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install test dependencies
-        run: python -m pip install --upgrade pytest httpx beautifulsoup4 truststore
+        run: |\n          python -m pip install --upgrade pip\n          python -m pip install -r requirements.txt pytest
       - name: Check out existing review queues (read-only)
         uses: actions/checkout@v4
         with:
@@ -39,7 +41,7 @@ jobs:
           path: review-data
 
       - name: Run FIPI automation tests
-        run: python -m pytest -q tests/test_fipi_auto_classification.py
+        run: python -m pytest -q tests/test_fipi_auto_classification.py tests/test_fipi_importer.py tests/test_fipi_remote_check.py
 
       - name: Dry-run classifier against all 16 subject queues
         run: |
