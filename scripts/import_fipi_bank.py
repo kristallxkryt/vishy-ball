@@ -810,7 +810,7 @@ def main() -> None:
             print(f"\n{name}: запрашиваю до {args.limit} заданий…")
             tasks = _fetch_subject(client, project, args.limit, args.delay)
             oral_map = oral_subjects.get(code, {}) if isinstance(oral_subjects, dict) else {}
-            if code in ORAL_SUBJECTS and not isinstance(oral_map, dict):
+            if code in ORAL_SUBJECTS and (not isinstance(oral_map, dict) or not oral_map):
                 raise RuntimeError(
                     f"Для {code} отсутствует отдельная официальная классификация устной части. "
                     "Импорт остановлен, чтобы не смешать устные и письменные задания."
