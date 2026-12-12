@@ -72,3 +72,48 @@ def test_exam_structure_rejects_unknown_subject(tmp_path, monkeypatch):
     with pytest.raises(HTTPException) as error:
         tasks_routes.get_exam_structure("unknown")
     assert error.value.status_code == 404
+
+
+def test_task_list_can_filter_by_exam_number_and_unclassified_group(tmp_path, monkeypatch):
+    database = tmp_path / "task-filter.db"
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            """CREATE TABLE tasks (
+                id INTEGER PRIMARY KEY,
+                subject_code TEXT,
+                topic TEXT,
+                question TEXT,
+                difficulty TEXT,
+                task_type TEXT,
+                options_json TEXT,
+                media_json TEXT,
+                source TEXT,
+                exam_number INTEGER,
+                variant_label TEXT,
+                is_active INTEGER
+            )"""
+        )
+        connection.executemany(
+            """INSERT INTO tasks VALUES (
+                ?, 'russian', ?, ?, 'medium', 'text', '[]', '[]',
+                'https://fipi.ru/', ?, ?, 1
+            )""",
+            [
+                (1, "Пунктуация", "Задание 16", 16, "ФИПИ 1"),
+                (2, "Пунктуация", "Задание 17", 17, "ФИПИ 2"),
+                (3, "Дополнительная практика", "Без номера", None, "ФИПИ 3"),
+            ],
+        )
+
+    monkeypatch.setattr(tasks_routes, "DB_PATH", database)
+    numbered = tasks_routes.get_tasks(
+        subject_code="russian", topic="Пунктуация",
+        exam_number=16, limit=20, offset=0,
+    )
+    unclassified = tasks_routes.get_tasks(
+        subject_code="russian", include_unclassified=True,
+        limit=20, offset=0,
+    )
+
+    assert [task.id for task in numbered] == [1]
+    assert [task.id for task in unclassified] == [3]
