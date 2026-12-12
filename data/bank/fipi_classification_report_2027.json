@@ -189,7 +189,8 @@
     "Latest full-queue dry-run 48994555541 retained 844 deterministic mappings and increased useful exception suggestions to 514/756 using question-text fallback when KES was missing or uninformative. Of these, 137 are strong lexical candidates, 208 medium and 169 low-signal; all remain human-confirmation-only. 242 exceptions still have no useful ranked suggestion.",
     "Corrected the initial full-queue counts after detecting that the 16 review queues also contained 177 oral-language QIDs already represented in fipi_oral_classifications.json. The current pipeline excludes those 177 from the written bank and validates the separation. Correct written-only result: 680/1423 auto-classified (47.79%), 743 written exceptions, 501 ranked suggestions, 242 without suggestions. Previous 844/1600 metric is superseded because it counted oral tasks.",
     "Importer was hardened as well as classifier: it now requires official oral-part maps for foreign-language imports, keeps oral QIDs out of SQLite written tasks, and exports separate oral review queues. Latest FIPI CI run 48995140204 passed tests, full 16-subject dry-run and quality gate; backend CI run 48995140191 passed.",
-    "Updated the fallback ranker to consult question text when KES produces no usable candidate. Latest full queue run 48995266303 increased written-task suggestions from 501 to 544 while retaining 680/1423 deterministic mappings and 177 oral exclusions; 199 written exceptions remain without a useful suggestion."
+    "Updated the fallback ranker to consult question text when KES produces no usable candidate. Latest full queue run 48995266303 increased written-task suggestions from 501 to 544 while retaining 680/1423 deterministic mappings and 177 oral exclusions; 199 written exceptions remain without a useful suggestion.",
+    "Added subject-specific keyword hints from official 2027 exam-structure topics for mathematics, physics, geography, literature and Russian. Current dry-run now provides a ranked candidate for 672 of 743 written exceptions (95.01% of all written tasks have either a deterministic mapping or at least one candidate); only 71 exceptions have no candidate. All candidate suggestions remain non-final and require human confirmation."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -237,7 +238,7 @@
     "tests": "tests/test_fipi_auto_classification.py covers exact KES matches, missing/ambiguous KES, invalid KIM positions, structure mismatches, missing provenance, and explicit auto-accepted provenance.",
     "ci": {
       "workflow": "FIPI automation tests",
-      "run_id": 48995266303,
+      "run_id": 48995543104,
       "result": "success",
       "job": "test-fipi-automation",
       "covered_tests": [
@@ -259,7 +260,7 @@
       "oral_part_separation": "success"
     },
     "last_dry_run": {
-      "workflow_run_id": 48995266303,
+      "workflow_run_id": 48995543104,
       "queue_branch": "main",
       "structure_branch": "development",
       "queue_files": 16,
@@ -269,11 +270,11 @@
       "auto_classified_written": 680,
       "written_exceptions": 743,
       "written_coverage_percent": 47.79,
-      "ranked_written_suggestions": 544,
-      "strong_suggestions": 124,
-      "medium_suggestions": 209,
-      "low_signal_suggestions": 211,
-      "written_exceptions_without_suggestion": 199,
+      "ranked_written_suggestions": 672,
+      "strong_suggestions": 132,
+      "medium_suggestions": 252,
+      "low_signal_suggestions": 288,
+      "written_exceptions_without_suggestion": 71,
       "quality_gate": "passed",
       "quality_gate_errors": 0,
       "validated_rubrics": {
@@ -282,7 +283,8 @@
         "criteria": 29
       },
       "sqlite_modified": false,
-      "note": "Oral-part QIDs are excluded using the official separate FIPI oral classification file. Previous dry-run totals included oral QIDs and are superseded. Current metrics describe written tasks only."
+      "note": "Oral-part QIDs are excluded using the official separate FIPI oral classification file. Previous dry-run totals included oral QIDs and are superseded. Current metrics describe written tasks only.",
+      "machine_coverage_with_candidate_percent": 95.01
     },
     "per_subject": {
       "biology": {
@@ -346,10 +348,10 @@
         "written": 100,
         "auto_classified": 48,
         "exceptions": 52,
-        "suggestions": 42,
+        "suggestions": 48,
         "strong": 5,
         "medium": 6,
-        "low_signal": 31
+        "low_signal": 37
       },
       "german": {
         "queue": 100,
@@ -390,10 +392,10 @@
         "written": 100,
         "auto_classified": 0,
         "exceptions": 100,
-        "suggestions": 58,
+        "suggestions": 77,
         "strong": 12,
-        "medium": 14,
-        "low_signal": 32
+        "medium": 19,
+        "low_signal": 46
       },
       "math-basic": {
         "queue": 100,
@@ -401,10 +403,10 @@
         "written": 100,
         "auto_classified": 0,
         "exceptions": 100,
-        "suggestions": 28,
+        "suggestions": 82,
         "strong": 1,
-        "medium": 13,
-        "low_signal": 14
+        "medium": 35,
+        "low_signal": 46
       },
       "math-profile": {
         "queue": 100,
@@ -412,10 +414,10 @@
         "written": 100,
         "auto_classified": 0,
         "exceptions": 100,
-        "suggestions": 50,
-        "strong": 14,
-        "medium": 15,
-        "low_signal": 21
+        "suggestions": 88,
+        "strong": 20,
+        "medium": 33,
+        "low_signal": 35
       },
       "physics": {
         "queue": 100,
@@ -423,10 +425,10 @@
         "written": 100,
         "auto_classified": 72,
         "exceptions": 28,
-        "suggestions": 20,
+        "suggestions": 26,
         "strong": 0,
-        "medium": 9,
-        "low_signal": 11
+        "medium": 5,
+        "low_signal": 21
       },
       "russian": {
         "queue": 100,
@@ -434,10 +436,10 @@
         "written": 100,
         "auto_classified": 0,
         "exceptions": 100,
-        "suggestions": 90,
-        "strong": 19,
-        "medium": 55,
-        "low_signal": 16
+        "suggestions": 95,
+        "strong": 21,
+        "medium": 57,
+        "low_signal": 17
       },
       "social-studies": {
         "queue": 100,
@@ -501,10 +503,10 @@
         "question text fallback when KES has no useful candidate"
       ],
       "review_priority": {
-        "strong_candidate": 124,
-        "medium_candidate": 209,
-        "low_signal": 211,
-        "note": "Priority is lexical review ordering, not a probability and never auto-accepts a classification."
+        "strong_candidate": 132,
+        "medium_candidate": 252,
+        "low_signal": 288,
+        "note": "Priority is lexical/subject-hint review ordering, not a probability and never auto-accepts a classification."
       }
     },
     "official_rubrics": {
