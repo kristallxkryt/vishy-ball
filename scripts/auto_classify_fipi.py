@@ -113,6 +113,56 @@ def classify_item(item: dict, allowed: dict[int, list[str]]) -> tuple[dict | Non
     }, "auto_classified"
 
 
+STOP_WORDS = {
+    "это", "как", "что", "для", "при", "или", "его", "ее", "их", "они",
+    "она", "оно", "этот", "эта", "эти", "так", "также", "может", "быть",
+    "который", "которая", "которые", "которых", "между", "после", "перед",
+    "над", "под", "через", "всех", "все", "всего", "один", "одна",
+    "основные", "основной", "основная", "общие", "общий", "общая",
+    "понятие", "понятия", "виды", "вид", "роль", "значение", "система",
+}
+
+
+def suggest_candidates(item: dict, structure: dict, subject: str, limit: int = 3) -> list[dict]:
+    """Rank possible positions for human review; scores are lexical similarity, not confidence."""
+    values = item.get("kes") or []
+    kes_text = " ".join(str(value) for value in values)
+    tokens = {
+        token for token in re.findall(r"[a-zа-я]{3,}", normalize(kes_text))
+        if token not in STOP_WORDS
+    }
+    if not tokens:
+        return []
+    groups = structure.get("subjects", {}).get(subject, {}).get("exam_numbers", [])
+    ranked = []
+    for group in groups:
+        if not isinstance(group, dict):
+            continue
+        number = group.get("exam_number")
+        title = str(group.get("title") or "").strip()
+        topics = group.get("topics") if isinstance(group.get("topics"), list) else []
+        official_text = " ".join([title, *(str(topic) for topic in topics)])
+        official_tokens = {
+            token for token in re.findall(r"[a-zа-я]{3,}", normalize(official_text))
+            if token not in STOP_WORDS
+        }
+        if not official_tokens:
+            continue
+        matched = sorted(tokens & official_tokens)
+        if not matched:
+            continue
+        # This is only a ranking heuristic. It is never used for auto-acceptance.
+        score = len(matched) / len(official_tokens)
+        ranked.append({
+            "exam_number": number,
+            "title": title,
+            "token_overlap_ratio": round(min(score, 1.0), 4),
+            "matched_terms": matched[:12],
+        })
+    ranked.sort(key=lambda item: (-item["token_overlap_ratio"], item["exam_number"]))
+    return ranked[:limit]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Conservative FIPI KES auto-classifier (no DB writes).")
     parser.add_argument("--input-dir", required=True, help="Directory containing *_review_queue.json files")
@@ -124,7 +174,7 @@ def main() -> int:
     # Never carry forward legacy mappings: their semantic review provenance is unknown.
     # This output contains only classifications produced by this run.
     merged: dict[str, dict] = {}
-    stats: dict[str, dict] = {}
+    stats: dict[str, dict] = {}\n    suggestions: dict[str, dict] = {}
 
     for queue_path in sorted(Path(args.input_dir).glob("*_review_queue.json")):
         queue = load_json(queue_path)
