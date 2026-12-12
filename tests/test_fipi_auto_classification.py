@@ -170,3 +170,25 @@ def test_classifier_rejects_detected_position_not_in_structure():
     )
     assert entry is None
     assert status == "invalid_detected_exam_number"
+
+
+
+def test_unresolved_classification_gets_ranked_human_suggestions_only():
+    structure = {
+        "subjects": {
+            "demo": {
+                "exam_numbers": [
+                    {"exam_number": 2, "title": "Алгебра логики", "topics": ["Таблицы истинности"]},
+                    {"exam_number": 3, "title": "Графики функций", "topics": ["Производная"]},
+                ]
+            }
+        }
+    }
+    ranked = classifier.suggest_candidates(
+        {"kes": ["Алгебра логики и таблицы истинности"]},
+        structure,
+        "demo",
+    )
+    assert ranked
+    assert ranked[0]["exam_number"] == 2
+    assert "matched_terms" in ranked[0]
