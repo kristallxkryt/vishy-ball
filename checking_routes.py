@@ -1137,14 +1137,14 @@ def finalize_assignment_attempt(
     """, (assignment_attempt_id,)).fetchone()["total"]
 
     if pending == 0:
-        reviewed = conn.execute("""
+        completed = conn.execute("""
             SELECT COUNT(*) AS total
             FROM task_attempts
             WHERE assignment_attempt_id = ?
-              AND status = 'reviewed'
+              AND status IN ('checked', 'reviewed')
         """, (assignment_attempt_id,)).fetchone()["total"]
 
-        if reviewed > 0:
+        if completed > 0:
             conn.execute("""
                 UPDATE assignment_attempts
                 SET status = 'reviewed'
