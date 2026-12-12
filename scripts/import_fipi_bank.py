@@ -376,7 +376,7 @@ def _write_review_queue(
     }
     target = output_dir / f"{subject_code}_review_queue.json"
     target.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return target
