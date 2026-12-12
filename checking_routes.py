@@ -1123,8 +1123,8 @@ def finalize_assignment_attempt(
     assignment_attempt_id: int
 ):
     """
-    Если все ручные ответы проверены, переводит
-    попытку назначенной работы в reviewed.
+    Если все ответы имеют статус checked/reviewed и нет pending_review,
+    переводит попытку назначенной работы в reviewed.
 
     Автоматически проверенные ответы имеют статус checked.
     """
