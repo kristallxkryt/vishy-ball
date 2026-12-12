@@ -126,6 +126,7 @@ def test_official_rubric_file_passes_quality_gate():
 
 def test_rubric_quality_gate_rejects_bad_totals_and_auto_grading():
     payload = {
+        "exam_year": 2027,
         "subjects": {
             "demo": {
                 "1": {
