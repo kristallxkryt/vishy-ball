@@ -27,6 +27,8 @@ def test_classifier_accepts_only_unique_official_kes_code():
     assert status == "auto_classified"
     assert entry["exam_number"] == 4
     assert entry["validation_status"] == "auto_accepted_by_rule"
+    assert entry["answer_key_verified"] is False
+    assert entry["task_semantic_validation"] == "not_performed"
 
 
 def test_classifier_rejects_missing_kes():
