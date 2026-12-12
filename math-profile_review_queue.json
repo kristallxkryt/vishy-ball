@@ -1,0 +1,2012 @@
+{
+  "schema_version": 1,
+  "subject_code": "math-profile",
+  "classification_status": "requires_human_review",
+  "warning": "parser_detected_exam_number is diagnostic only. Fill exam_number and topic only after checking the official specification.",
+  "subjects": {
+    "math-profile": {
+      "40B442": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Даны векторы a → ( 25 ; 0 ) и b → ( 1 ; − 5 ) . Найдите длину вектора a → − 4 b → .",
+        "kes": [
+          "7.5 Координаты и векторы"
+        ]
+      },
+      "4CBD4E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения ( 1 7 ) x + 4 = 49 .",
+        "kes": [
+          "2.1 Целые и дробно-рациональные уравнения 2.4 Показательные и логарифмические уравнения"
+        ]
+      },
+      "FDA042": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "а) Решите уравнение 9 sin 2 x − 3 2 2 sin x 11 sin x = 0 . б) Найдите все корни этого уравнения, принадлежащие отрезку [ 7π 2 ; 5π ] .",
+        "kes": [
+          "2.3 Тригонометрические уравнения 2.4 Показательные и логарифмические уравнения"
+        ]
+      },
+      "0A394E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Даны векторы a → ( − 13 ; 4 ) и b → ( − 6 ; 1 ) . Найдите скалярное произведение a → ⋅ b → .",
+        "kes": [
+          "7.5 Координаты и векторы"
+        ]
+      },
+      "75244F": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Фабрика выпускает сумки. В среднем 4 сумки из 50 имеют скрытый дефект. Найдите вероятность того, что купленная сумка окажется без скрытого дефекта.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "71A34E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения 2 − 4 − x = 16 .",
+        "kes": [
+          "2.4 Показательные и логарифмические уравнения"
+        ]
+      },
+      "71BC43": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображён график функции y = f ( x ) . На оси абсцисс отмечено девять точек: x 1 , x 2 , x 3 , x 4 , x 5 , x 6 , x 7 , x 8 , x 9 . Найдите количество отмеченных точек, в которых производная функции f ( x ) отрицательна.",
+        "kes": [
+          "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "B5214D": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На олимпиаде по математике 550 участников разместили в четырёх аудиториях. В первых трёх удалось разместить по 110 человек, оставшихся перевели в запасную аудиторию в другом корпусе. Найдите вероятность того, что случайно выбранный участник писал олимпиаду в запасной аудитории.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "1FE24C": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения 9 x − 47 = 4.",
+        "kes": [
+          "2.2 Иррациональные уравнения"
+        ]
+      },
+      "2D494A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения 2 sin 136 ° sin 68 ° ⋅ sin 22 ° .",
+        "kes": [
+          "1.5 Синус, косинус и тангенс числового аргумента. Арксинус, арккосинус, арктангенс числового аргумента 1.8 Преобразование выражений"
+        ]
+      },
+      "D13540": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображены график функции y = f ( x ) и касательная к нему в точке с абсциссой x 0 . Найдите значение производной функции f ( x ) в точке x 0 .",
+        "kes": [
+          "4.1 Производная функции. Производные элементарных функций 4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "D9AF4A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В июле 2016 года планируется взять кредит в банке на три года в размере S млн рублей, где S — целое число. Условия его возврата таковы: — каждый январь долг увеличивается на 30 % по сравнению с концом предыдущего года; — с февраля по июнь каждого года необходимо выплатить одним платежом часть долга; — в июле каждого года долг должен составлять часть кредита в соответствии со следующей таблицей. Месяц и год Июль 2016 Июль 2017 Июль 2018 Июль 2019 Долг (в млн рублей) S 0,6 S 0,25 S 0 Найдите наибольшее значение S , при котором каждая из выплат будет меньше 5 млн рублей.",
+        "kes": [
+          "1.1 Натуральные и целые числа. Признаки делимости целых чисел 1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби 2.6 Иррациональные неравенства 3.8 Арифметическая и геометрическая прогрессии. Формула сложных процентов"
+        ]
+      },
+      "A33A46": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В треугольнике A B C угол C равен 90 ° , A B = 10 , B C = 19 . Найдите cos A .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "C9C646": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На конференцию приехали учёные из трёх стран: 5 из Австрии, 4 из Германии и 6 из Сербии. Каждый из них делает на конференции один доклад. Порядок докладов определяется жеребьёвкой. Найдите вероятность того, что десятым окажется доклад учёного из Сербии.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "91Be4D": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Площадь боковой поверхности треугольной призмы равна 48. Через среднюю линию основания призмы проведена плоскость, параллельная боковому ребру. Найдите площадь боковой поверхности отсечённой треугольной призмы.",
+        "kes": [
+          "7.3 Многогранники"
+        ]
+      },
+      "91CD43": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения log 5 ( 8 − x ) = log 5 2 .",
+        "kes": [
+          "2.4 Показательные и логарифмические уравнения"
+        ]
+      },
+      "E02843": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Вероятность того, что в случайный момент времени температура тела здорового человека окажется ниже чем , равна 0,83. Найдите вероятность того, что в случайный момент времени у здорового человека температура окажется или выше.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "37164B": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Цилиндр и конус имеют общие основание и высоту. Высота цилиндра равна радиусу основания. Площадь боковой поверхности цилиндра равна 5 2 . Найдите площадь боковой поверхности конуса.",
+        "kes": [
+          "7.4 Тела и поверхности вращения"
+        ]
+      },
+      "80A34C": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Отрезки A C и B D — диаметры окружности с центром O . Угол A C B равен 41 ° . Найдите величину угла A O D . Ответ дайте в градусах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "4C69F7": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения 5 x − 1 = 7.",
+        "kes": [
+          "2.2 Иррациональные уравнения"
+        ]
+      },
+      "F1BDF1": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображён график функции y = f ( x ) . На оси абсцисс отмечены точки − 2 , − 1 , 3, 4. В какой из этих точек значение производной функции f ( x ) наименьшее? В ответе укажите эту точку.",
+        "kes": [
+          "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "7FA4FB": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В треугольнике A B C угол C равен 90 ° , A B = 10 , A C = 51 . Найдите sin A .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "76A1FD": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения 14 sin 51 ° ⋅ cos 51 ° sin 102 ° .",
+        "kes": [
+          "1.5 Синус, косинус и тангенс числового аргумента. Арксинус, арккосинус, арктангенс числового аргумента"
+        ]
+      },
+      "BE03FA": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите объём многогранника, вершинами которого являются вершины A , B , C , C 1 правильной треугольной призмы A B C A 1 B 1 C 1 , площадь основания которой равна 6, а боковое ребро равно 9.",
+        "kes": [
+          "7.3 Многогранники"
+        ]
+      },
+      "BBFFF9": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения 3 x + 49 = 10 .",
+        "kes": [
+          "2.2 Иррациональные уравнения"
+        ]
+      },
+      "BFC1FE": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В среднем из 3000 садовых насосов, поступивших в продажу, 9 подтекают. Найдите вероятность того, что один случайно выбранный для контроля насос не подтекает .",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "1E76F6": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения 99 − 7 x = 6.",
+        "kes": [
+          "2.2 Иррациональные уравнения"
+        ]
+      },
+      "2933FB": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В треугольнике A B C стороны A C и B C равны, угол C равен 168 ° , угол C B D внешний. Найдите величину угла C B D . Ответ дайте в градусах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "2D68F1": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения log 3 162 − log 3 2.",
+        "kes": [
+          "1.6 Логарифм числа. Десятичные и натуральные логарифмы 1.8 Преобразование выражений"
+        ]
+      },
+      "D891F7": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Даны векторы a → ( 1 ; 1 ) и b → ( 0 ; 7 ) . Найдите длину вектора 8 a → + b → .",
+        "kes": [
+          "7.5 Координаты и векторы"
+        ]
+      },
+      "586EF2": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения log 7 ( 1 − x ) = log 7 5 .",
+        "kes": [
+          "2.1 Целые и дробно-рациональные уравнения 2.4 Показательные и логарифмические уравнения"
+        ]
+      },
+      "A203F4": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Перед началом футбольного матча судья бросает монетку, чтобы определить, какая из команд начнёт игру с мячом. Команда « Биолог » играет три матча с разными командами. Найдите вероятность того, что в этих матчах команда « Биолог » начнёт игру с мячом все три раза.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "AA7FF7": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Окружность проходит через вершины В и С треугольника АВС и пересекает АВ и АС в точках С 1 и В 1 соответственно. а) Докажите, что треугольник АВ C подобен треугольнику АВ 1 С 1 . б) Вычислите длину стороны ВС и радиус данной окружности, если ∠ А = 30 ° , В 1 С 1 = 5 и площадь треугольника АВ 1 С 1 в пять раз меньше площади четырёхугольника ВСВ 1 С 1 .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "ADF4FE": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В прямоугольном параллелепипеде A B C D A 1 B 1 C 1 D 1 известно, что A B = 8, B C = 7, A A 1 = 6. Найдите объём многогранника, вершинами которого являются точки A , B , C , A 1 , B 1 , C 1 .",
+        "kes": [
+          "7.4 Тела и поверхности вращения"
+        ]
+      },
+      "A558Fe": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображены график функции y = f x и касательная к нему в точке с абсциссой x 0 ​ . Найдите значение производной функции f x в точке x 0 ​ .",
+        "kes": [
+          "4.1 Производная функции. Производные элементарных функций 4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "ED19F5": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В чемпионате по гимнастике участвуют 25 спортсменок: 6 из Венгрии, 9 из Румынии, остальные — из Болгарии. Порядок, в котором выступают спортсменки, определяется жребием. Найдите вероятность того, что спортсменка, выступающая первой, окажется из Болгарии.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "6D5AF2": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Шар, объём которого равен 18, вписан в цилиндр. Найдите объём цилиндра.",
+        "kes": [
+          "7.4 Тела и поверхности вращения"
+        ]
+      },
+      "6A95F2": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения ( x − 5 ) 3 = 64 .",
+        "kes": [
+          "2.1 Целые и дробно-рациональные уравнения"
+        ]
+      },
+      "6F97FE": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Решите неравенство 15 x − 3 x + 1 − 5 x + 1 + 15 − x 2 + 2 x ≥ 0 .",
+        "kes": [
+          "2.5 Целые и дробно-рациональные неравенства 2.7 Показательные и логарифмические неравенства"
+        ]
+      },
+      "84E9F2": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите величину угла A C O , если его сторона C A касается окружности с центром O , отрезок C O пересекает окружность в точке B (см. рисунок), а дуга A B окружности, заключённая внутри этого угла, равна 66 ° . Ответ дайте в градусах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "80AEFA": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Решите неравенство log 3 ( 9 x ) ⋅ log 4 ( 64 x ) 5 x 2 − | x | ≤ 0 .",
+        "kes": [
+          "2.5 Целые и дробно-рациональные неравенства 2.7 Показательные и логарифмические неравенства"
+        ]
+      },
+      "44700A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Даны векторы a → 2 ; 1 и b → 2 ; − 4 . Найдите скалярное произведение векторов a → + b → и 7 a → − b → .",
+        "kes": [
+          "7.5 Координаты и векторы"
+        ]
+      },
+      "FFBD0F": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В треугольнике A B C угол C равен 90 ° , A B = 10 , A C = 91 . Найдите sin A .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "05E30D": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В сборнике билетов по математике всего 48 билетов, в 12 из них встречается вопрос по теме « Логарифмы » . Найдите вероятность того, что в случайно выбранном на экзамене билете школьнику не достанется вопрос по теме « Логарифмы » .",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "B45F0C": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Диагонали равнобедренной трапеции A B C D с основаниями B C и A D перпендикулярны. Окружность с диаметром A D пересекает боковую сторону C D в точке M , а окружность с диаметром C D пересекает основание A D в точке N . Отрезки A M и C N пересекаются в точке P . а) Докажите, что в четырёхугольник A B C P можно вписать окружность. б) Найдите радиус этой окружности, если B C = 7 , A D = 23 .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "B77903": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В четырёхугольник A B C D , периметр которого равен 24, вписана окружность, A B = 5. Найдите длину стороны C D .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "166200": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Даны векторы a → 6 ; 4 и b → 5 ; − 7 . Найдите скалярное произведение a → ⋅ b → .",
+        "kes": [
+          "7.5 Координаты и векторы"
+        ]
+      },
+      "110B03": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения log 2 6,4 + log 2 10.",
+        "kes": [
+          "1.6 Логарифм числа. Десятичные и натуральные логарифмы 1.8 Преобразование выражений"
+        ]
+      },
+      "2D920F": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения ( 1 6 ) x − 2 = 6 x .",
+        "kes": [
+          "2.1 Целые и дробно-рациональные уравнения 2.4 Показательные и логарифмические уравнения"
+        ]
+      },
+      "28FA05": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображён график функции y = f ( x ) . На оси абсцисс отмечено восемь точек: x 1 , x 2 , x 3 , x 4 , x 5 , x 6 , x 7 , x 8 . Найдите количество отмеченных точек, в которых производная функции f ( x ) положительна.",
+        "kes": [
+          "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "29FE0E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите объём многогранника, вершинами которого являются вершины A , B , C , D , B 1 прямоугольного параллелепипеда A B C D A 1 B 1 C 1 D 1 , у которого A B = 9 , B C = 3 , B B 1 = 8 .",
+        "kes": [
+          "7.3 Многогранники"
+        ]
+      },
+      "Dc980A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Около конуса описана сфера (сфера содержит окружность основания конуса и его вершину). Центр сферы находится в центре основания конуса. Радиус сферы равен 84 2 . Найдите длину образующей конуса.",
+        "kes": [
+          "7.4 Тела и поверхности вращения"
+        ]
+      },
+      "D5AC0C": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Цилиндр вписан в прямоугольный параллелепипед. Радиус основания и высота цилиндра равны 2. Найдите объём параллелепипеда.",
+        "kes": [
+          "7.4 Тела и поверхности вращения"
+        ]
+      },
+      "5CBC00": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Дана трапеция A B C D с основаниями A D и B C . Диагональ B D разбивает её на два равнобедренных треугольника с основаниями A D и C D . а) Докажите, что луч A C — биссектриса угла B A D . б) Найдите C D , если известны диагонали трапеции: A C = 12 и B D = 6,5 .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "57C40E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображены график функции y = f x и касательная к нему в точке с абсциссой x 0 ​ . Найдите значение производной функции f x в точке x 0 ​ .",
+        "kes": [
+          "4.1 Производная функции. Производные элементарных функций 4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "55eA0e": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения 3 15 − x ​ = 27.",
+        "kes": [
+          "2.4 Показательные и логарифмические уравнения"
+        ]
+      },
+      "C7D60A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Четырёхугольник A B C D вписан в окружность. Угол A B C равен 103 ° , угол C A D равен 42 ° . Найдите угол A B D . Ответ дайте в градусах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "941D07": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В группе туристов 20 человек. Их вертолётом доставляют в труднодоступный район, перевозя по 4 человека за рейс. Порядок, в котором вертолёт перевозит туристов, случаен. Найдите вероятность того, что турист В., входящий в состав группы, полетит первым рейсом вертолёта.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "E4F70F": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения log 3 ( x + 4 ) = log 3 16 .",
+        "kes": [
+          "2.1 Целые и дробно-рациональные уравнения 2.4 Показательные и логарифмические уравнения"
+        ]
+      },
+      "e21e0B": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Даны векторы a → ( 1 ; 2 ) и b → ( 2 ; − 1 ) . Найдите длину вектора 8 a → + 4 b → .",
+        "kes": [
+          "7.5 Координаты и векторы"
+        ]
+      },
+      "30ED04": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В основании правильной треугольной пирамиды A B C D лежит треугольник A B C со стороной, равной 6. Боковое ребро пирамиды равно 5. На ребре AD отмечена точка T так, что A T : T D = 2 : 1 . Через точку Т параллельно прямым A C и B D проведена плоскость. а) Докажите, что сечение пирамиды указанной плоскостью является прямоугольником. б) Найдите площадь сечения.",
+        "kes": [
+          "7.2 Прямые и плоскости в пространстве 7.3 Многогранники"
+        ]
+      },
+      "3CF402": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Четырёхугольник A B C D вписан в окружность. Угол A B D равен 61 ° , угол C A D равен 37 ° . Найдите угол A B C . Ответ дайте в градусах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "847B0B": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В треугольнике A B C угол C равен 90 ° , A B = 5 , B C = 4 . Найдите cos A .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "8D6C09": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите все значения a , при которых уравнение ( x + ln ( x + a ) ) 2 = ( x − ln ( x + a ) ) 2 имеет единственное решение на отрезке [ 0 ; 1 ] .",
+        "kes": [
+          "2.10 Уравнения, неравенства и системы с параметрами"
+        ]
+      },
+      "8CB50E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Отрезки A C и B D — диаметры окружности с центром O . Угол A C B равен 59 ° . Найдите угол A O D . Ответ дайте в градусах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "47447E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В случайном эксперименте симметричную монету бросают дважды. Найдите вероятность того, что решка выпадет ровно один раз.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "FC0F78": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Даны векторы a → ( 5 ; 3 ) и b → ( 4 ; − 6 ) . Найдите скалярное произведение a → ⋅ b → .",
+        "kes": [
+          "7.5 Координаты и векторы"
+        ]
+      },
+      "0ED279": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображён график y = f ' ( x ) — производной функции f ( x ) , определённой на интервале ( − 19 ; 3 ) . Найдите количество точек экстремума функции f ( x ) , принадлежащих отрезку [ − 17 ; − 4 ] .",
+        "kes": [
+          "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "133372": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения 2 3 cos 2 13π 12 − 3 .",
+        "kes": [
+          "1.5 Синус, косинус и тангенс числового аргумента. Арксинус, арккосинус, арктангенс числового аргумента 1.8 Преобразование выражений"
+        ]
+      },
+      "1DD37A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В треугольнике сторона равна , угол равен Найдите радиус описанной около этого треугольника окружности.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "579B74": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На координатной плоскости изображены векторы a → и b → , координатами которых являются целые числа. Найдите длину вектора a → + 4 b → .",
+        "kes": [
+          "7.5 Координаты и векторы"
+        ]
+      },
+      "517970": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения log 2 ( x − 2 ) = log 2 11 .",
+        "kes": [
+          "2.1 Целые и дробно-рациональные уравнения 2.4 Показательные и логарифмические уравнения"
+        ]
+      },
+      "56097B": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На чемпионате по прыжкам в воду выступают 25 спортсменов, среди них 10 спортсменов из Испании и 6 спортсменов из Бразилии . Порядок выступлений определяется жеребьёвкой. Найдите вероятность того, что одиннадцатым будет выступать спортсмен из Испании.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "5C9973": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Через среднюю линию основания треугольной призмы, объём которой равен 52, проведена плоскость, параллельная боковому ребру. Найдите объём отсечённой треугольной призмы.",
+        "kes": [
+          "7.3 Многогранники"
+        ]
+      },
+      "C9EE7C": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Даны векторы a → ( 31 ; 0 ) и b → ( 1 ; − 1 ) . Найдите длину вектора a → − 24 b → .",
+        "kes": [
+          "7.5 Координаты и векторы"
+        ]
+      },
+      "C97E7E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображён график y = f ' x — производной функции f x , определённой на интервале − 9 ; 4 . В какой точке отрезка − 2 ; 3 функция f x принимает наименьшее значение?",
+        "kes": [
+          "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "95A978": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображён график функции y = f ( x ) . На оси абсцисс отмечено восемь точек: x 1 , x 2 , x 3 , x 4 , x 5 , x 6 , x 7 , x 8 . Найдите количество отмеченных точек, в которых производная функции f ( x ) отрицательна.",
+        "kes": [
+          "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "626B77": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображены график функции y = f ( x ) и касательная к нему в точке с абсциссой x 0 . Найдите значение производной функции f ( x ) в точке x 0 .",
+        "kes": [
+          "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "638272": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "а) Решите уравнение log 2 2 ( sin x ) + log 2 ( sin x ) 2 cos x + 3 = 0 . б) Найдите все корни этого уравнения, принадлежащие отрезку [ 0 ; 3π 2 ] .",
+        "kes": [
+          "2.3 Тригонометрические уравнения 2.4 Показательные и логарифмические уравнения"
+        ]
+      },
+      "6A487C": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В сборнике билетов по химии 30 билетов, в девяти из них встречается вопрос по теме « Щёлочи ». Найдите вероятность того, что в случайно выбранном на экзамене билете школьнику не достанется вопрос по теме « Щёлочи ».",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "617476": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите все значения а , для каждого из которых уравнение 4 x + ( a − 6 ) 2 x = ( 2 + 3 | a | ) 2 x + ( a − 6 ) ( 3 | a | + 2 ) имеет единственное решение.",
+        "kes": [
+          "2.10 Уравнения, неравенства и системы с параметрами"
+        ]
+      },
+      "817F71": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Через среднюю линию основания треугольной призмы проведена плоскость, параллельная боковому ребру. Найдите объём этой призмы, если объём отсечённой треугольной призмы равен 15.",
+        "kes": [
+          "7.3 Многогранники"
+        ]
+      },
+      "8B6F73": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Вероятность того, что на тестировании по математике учащийся А. верно решит больше четырёх задач, равна 0,73. Вероятность того, что А. верно решит больше трёх задач, равна 0,86. Найдите вероятность того, что А. верно решит ровно 4 задачи.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "F277BE": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Дана правильная треугольная призма A B C A 1 B 1 C 1 , площадь основания которой равна 8, а боковое ребро равно 6. Найдите объём многогранника, вершинами которого являются точки A , C , A 1 , B 1 , C 1 .",
+        "kes": [
+          "7.3 Многогранники"
+        ]
+      },
+      "0762B2": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Через среднюю линию основания треугольной призмы проведена плоскость, параллельная боковому ребру. Найдите объём этой призмы, если объём отсечённой треугольной призмы равен 24.",
+        "kes": [
+          "7.3 Многогранники"
+        ]
+      },
+      "79D7B4": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Два угла вписанного в окружность четырёхугольника равны 59 ° и 102 ° . Найдите бо́льший из оставшихся углов. Ответ дайте в градусах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "732EBF": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Четырёхугольник A B C D вписан в окружность. Угол A B C равен 120 ° , угол A B D равен 43 ° . Найдите угол C A D . Ответ дайте в градусах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "B537B2": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображён график y = f ' x — производной функции f x , определённой на интервале − 4 ; 8 . В какой точке отрезка − 2 ; 3 функция f x принимает наибольшее значение?",
+        "kes": [
+          "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "B28DB5": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В прямоугольном параллелепипеде A B C D A 1 B 1 C 1 D 1 известно, что A B = 6 , B C = 5 , A A 1 = 4 . Найдите объём многогранника, вершинами которого являются точки A , B , C , B 1 .",
+        "kes": [
+          "7.3 Многогранники"
+        ]
+      },
+      "BA4FBA": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображены график функции y = f x и касательная к нему в точке с абсциссой x 0 ​ . Найдите значение производной функции f x в точке x 0 ​ .",
+        "kes": [
+          "4.1 Производная функции. Производные элементарных функций 4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "B384BC": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите все значения a , для каждого из которых уравнение 25 x − ( a + 6 ) 5 x = ( 5 + 3 | a | ) 5 x − ( a + 6 ) ( 3 | a | + 5 ) имеет единственное решение.",
+        "kes": [
+          "2.10 Уравнения, неравенства и системы с параметрами"
+        ]
+      },
+      "BC72B9": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Отрезки A C и B D — диаметры окружности с центром O . Угол A O D равен 16 ° . Найдите вписанный угол A C B . Ответ дайте в градусах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "2EBDBF": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Окружность проходит через вершины В и С треугольника АВС и пересекает АВ и АС в точках С 1 и В 1 соответственно. а) Докажите, что треугольник АВ C подобен треугольнику АВ 1 С 1 . б) Вычислите длину стороны ВС и радиус данной окружности, если ∠ А = 45 ∘ , В 1 С 1 = 6 и площадь треугольника АВ 1 С 1 в восемь раз меньше площади четырёхугольника ВС B 1 C 1 .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "23C8BB": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения 4 2 − 8 2 sin 2 7π 8 .",
+        "kes": [
+          "1.5 Синус, косинус и тангенс числового аргумента. Арксинус, арккосинус, арктангенс числового аргумента 1.8 Преобразование выражений"
+        ]
+      },
+      "D143BD": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображён график y = f ' ( x ) — производной функции f ( x ) . На оси абсцисс отмечено одиннадцать точек: x 1 , x 2 , x 3 , x 4 , x 5 , x 6 , x 7 , x 8 , x 9 , x 10 , x 11 . Сколько из этих точек принадлежит промежуткам убывания функции f ( x ) ?",
+        "kes": [
+          "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "D57CB9": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Диагонали равнобедренной трапеции A B C D с основаниями B C и A D перпендикулярны. Окружность с диаметром A D пересекает боковую сторону C D в точке M , а окружность с диаметром C D пересекает основание A D в точке N . Отрезки A M и C N пересекаются в точке P . а) Докажите, что в четырёхугольник A B C P можно вписать окружность. б) Найдите радиус этой окружности, если B C = 7 , A D = 17 .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "57A7B1": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображён график y = f ' x — производной функции f x . На оси абсцисс отмечено девять точек: x 1 , x 2 , x 3 , x 4 , x 5 , x 6 , x 7 , x 8 , x 9 . Сколько из этих точек принадлежит промежуткам убывания функции f x ?",
+        "kes": [
+          "3.2 Область определения и множество значений функции. Нули функции. Промежутки знакопостоянства. Промежутки монотонности функции. Максимумы и минимумы функции. Наибольшее и наименьшее значение функции на промежутке 4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "51B8B6": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке изображены график функции y = f x и касательная к нему в точке с абсциссой x 0 ​ . Найдите значение производной функции f x в точке x 0 ​ .",
+        "kes": [
+          "4.1 Производная функции. Производные элементарных функций 4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "AAB5B7": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В четырёхугольник A B C D вписана окружность, A B = 14, C D = 17. Найдите периметр четырёхугольника A B C D .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "9C6FBB": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Четырёхугольник A B C D вписан в окружность. Угол A B C равен 98 ° , угол C A D равен 44 ° . Найдите угол A B D . Ответ дайте в градусах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      }
+    }
+  },
+  "items": [
+    {
+      "qid": "40B442",
+      "guid": "006420F9E9A798DD4FF57BB34671C6AA",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Даны векторы a → ( 25 ; 0 ) и b → ( 1 ; − 5 ) . Найдите длину вектора a → − 4 b → .",
+      "kes": [
+        "7.5 Координаты и векторы"
+      ]
+    },
+    {
+      "qid": "4CBD4E",
+      "guid": "00C4A7ACA2CCBFD04E50CAE5B2350F6A",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения ( 1 7 ) x + 4 = 49 .",
+      "kes": [
+        "2.1 Целые и дробно-рациональные уравнения 2.4 Показательные и логарифмические уравнения"
+      ]
+    },
+    {
+      "qid": "FDA042",
+      "guid": "016972443309A69849315372D1015C5D",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "а) Решите уравнение 9 sin 2 x − 3 2 2 sin x 11 sin x = 0 . б) Найдите все корни этого уравнения, принадлежащие отрезку [ 7π 2 ; 5π ] .",
+      "kes": [
+        "2.3 Тригонометрические уравнения 2.4 Показательные и логарифмические уравнения"
+      ]
+    },
+    {
+      "qid": "0A394E",
+      "guid": "02CE9BA2D02F8F89436C4BEFF746FE34",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Даны векторы a → ( − 13 ; 4 ) и b → ( − 6 ; 1 ) . Найдите скалярное произведение a → ⋅ b → .",
+      "kes": [
+        "7.5 Координаты и векторы"
+      ]
+    },
+    {
+      "qid": "75244F",
+      "guid": "03168062000F884040DDD0A1A56791BD",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Фабрика выпускает сумки. В среднем 4 сумки из 50 имеют скрытый дефект. Найдите вероятность того, что купленная сумка окажется без скрытого дефекта.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "71A34E",
+      "guid": "03C95E15DD86BD8A4D5484FA85A02FCD",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения 2 − 4 − x = 16 .",
+      "kes": [
+        "2.4 Показательные и логарифмические уравнения"
+      ]
+    },
+    {
+      "qid": "71BC43",
+      "guid": "03E45A66C8AFAC244B6BEA0B7CAF904C",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображён график функции y = f ( x ) . На оси абсцисс отмечено девять точек: x 1 , x 2 , x 3 , x 4 , x 5 , x 6 , x 7 , x 8 , x 9 . Найдите количество отмеченных точек, в которых производная функции f ( x ) отрицательна.",
+      "kes": [
+        "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "B5214D",
+      "guid": "0476850A42239D9A40B4B0570DA8DA0F",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На олимпиаде по математике 550 участников разместили в четырёх аудиториях. В первых трёх удалось разместить по 110 человек, оставшихся перевели в запасную аудиторию в другом корпусе. Найдите вероятность того, что случайно выбранный участник писал олимпиаду в запасной аудитории.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "1FE24C",
+      "guid": "05AC168CDBF5AA054639C0046CD09D77",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения 9 x − 47 = 4.",
+      "kes": [
+        "2.2 Иррациональные уравнения"
+      ]
+    },
+    {
+      "qid": "2D494A",
+      "guid": "06907B6363BFAF5444F1C852DA4329A3",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения 2 sin 136 ° sin 68 ° ⋅ sin 22 ° .",
+      "kes": [
+        "1.5 Синус, косинус и тангенс числового аргумента. Арксинус, арккосинус, арктангенс числового аргумента 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "D13540",
+      "guid": "072E584A581CB5C1499E0A782B31F933",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображены график функции y = f ( x ) и касательная к нему в точке с абсциссой x 0 . Найдите значение производной функции f ( x ) в точке x 0 .",
+      "kes": [
+        "4.1 Производная функции. Производные элементарных функций 4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "D9AF4A",
+      "guid": "0799B1164213B19C4C7AB0D599A483C1",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "В июле 2016 года планируется взять кредит в банке на три года в размере S млн рублей, где S — целое число. Условия его возврата таковы: — каждый январь долг увеличивается на 30 % по сравнению с концом предыдущего года; — с февраля по июнь каждого года необходимо выплатить одним платежом часть долга; — в июле каждого года долг должен составлять часть кредита в соответствии со следующей таблицей. Месяц и год Июль 2016 Июль 2017 Июль 2018 Июль 2019 Долг (в млн рублей) S 0,6 S 0,25 S 0 Найдите наибольшее значение S , при котором каждая из выплат будет меньше 5 млн рублей.",
+      "kes": [
+        "1.1 Натуральные и целые числа. Признаки делимости целых чисел 1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби 2.6 Иррациональные неравенства 3.8 Арифметическая и геометрическая прогрессии. Формула сложных процентов"
+      ]
+    },
+    {
+      "qid": "A33A46",
+      "guid": "09DEE915266DAB9A4B7D1903883E736A",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В треугольнике A B C угол C равен 90 ° , A B = 10 , B C = 19 . Найдите cos A .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "C9C646",
+      "guid": "0ADABD991148968F41D3CB10FEE25BAC",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На конференцию приехали учёные из трёх стран: 5 из Австрии, 4 из Германии и 6 из Сербии. Каждый из них делает на конференции один доклад. Порядок докладов определяется жеребьёвкой. Найдите вероятность того, что десятым окажется доклад учёного из Сербии.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "91Be4D",
+      "guid": "0b745c90dd1d4a21b6b133d7f485c517",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Площадь боковой поверхности треугольной призмы равна 48. Через среднюю линию основания призмы проведена плоскость, параллельная боковому ребру. Найдите площадь боковой поверхности отсечённой треугольной призмы.",
+      "kes": [
+        "7.3 Многогранники"
+      ]
+    },
+    {
+      "qid": "91CD43",
+      "guid": "0BEA57842F87AB0147609429FF1FABD0",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения log 5 ( 8 − x ) = log 5 2 .",
+      "kes": [
+        "2.4 Показательные и логарифмические уравнения"
+      ]
+    },
+    {
+      "qid": "E02843",
+      "guid": "0CE62F569F299461471ADFAE8B096517",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Вероятность того, что в случайный момент времени температура тела здорового человека окажется ниже чем , равна 0,83. Найдите вероятность того, что в случайный момент времени у здорового человека температура окажется или выше.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "37164B",
+      "guid": "0E453D28563AA35F466A42693A3B8FF0",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Цилиндр и конус имеют общие основание и высоту. Высота цилиндра равна радиусу основания. Площадь боковой поверхности цилиндра равна 5 2 . Найдите площадь боковой поверхности конуса.",
+      "kes": [
+        "7.4 Тела и поверхности вращения"
+      ]
+    },
+    {
+      "qid": "80A34C",
+      "guid": "0FA92E1181E2AEA047756DC69817536B",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Отрезки A C и B D — диаметры окружности с центром O . Угол A C B равен 41 ° . Найдите величину угла A O D . Ответ дайте в градусах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "4C69F7",
+      "guid": "103DABC577FAA9A24E2709893A9A98FB",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения 5 x − 1 = 7.",
+      "kes": [
+        "2.2 Иррациональные уравнения"
+      ]
+    },
+    {
+      "qid": "F1BDF1",
+      "guid": "1154577c573c48e6bd76745d04391f90",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображён график функции y = f ( x ) . На оси абсцисс отмечены точки − 2 , − 1 , 3, 4. В какой из этих точек значение производной функции f ( x ) наименьшее? В ответе укажите эту точку.",
+      "kes": [
+        "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "7FA4FB",
+      "guid": "1349102ABB7E826C4346526E5D9FDB72",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В треугольнике A B C угол C равен 90 ° , A B = 10 , A C = 51 . Найдите sin A .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "76A1FD",
+      "guid": "1379d5cfb19d4f50bb8953942f1f351e",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения 14 sin 51 ° ⋅ cos 51 ° sin 102 ° .",
+      "kes": [
+        "1.5 Синус, косинус и тангенс числового аргумента. Арксинус, арккосинус, арктангенс числового аргумента"
+      ]
+    },
+    {
+      "qid": "BE03FA",
+      "guid": "1492CE6EC09985764A15E96E7ECE817C",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите объём многогранника, вершинами которого являются вершины A , B , C , C 1 правильной треугольной призмы A B C A 1 B 1 C 1 , площадь основания которой равна 6, а боковое ребро равно 9.",
+      "kes": [
+        "7.3 Многогранники"
+      ]
+    },
+    {
+      "qid": "BBFFF9",
+      "guid": "14B1414F84988A0D4D86AC3F448E6A0D",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения 3 x + 49 = 10 .",
+      "kes": [
+        "2.2 Иррациональные уравнения"
+      ]
+    },
+    {
+      "qid": "BFC1FE",
+      "guid": "14CA1536D4D199E14626E9478756D3CA",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В среднем из 3000 садовых насосов, поступивших в продажу, 9 подтекают. Найдите вероятность того, что один случайно выбранный для контроля насос не подтекает .",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "1E76F6",
+      "guid": "15D3CD20277393AF45E1D11B6192BF13",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения 99 − 7 x = 6.",
+      "kes": [
+        "2.2 Иррациональные уравнения"
+      ]
+    },
+    {
+      "qid": "2933FB",
+      "guid": "164ebee2c79c41a989df535a795492eb",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В треугольнике A B C стороны A C и B C равны, угол C равен 168 ° , угол C B D внешний. Найдите величину угла C B D . Ответ дайте в градусах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "2D68F1",
+      "guid": "165d7fbc49514ced960360f3b312b9a2",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения log 3 162 − log 3 2.",
+      "kes": [
+        "1.6 Логарифм числа. Десятичные и натуральные логарифмы 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "D891F7",
+      "guid": "173BF5832475ABB2477835297F20E2A6",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Даны векторы a → ( 1 ; 1 ) и b → ( 0 ; 7 ) . Найдите длину вектора 8 a → + b → .",
+      "kes": [
+        "7.5 Координаты и векторы"
+      ]
+    },
+    {
+      "qid": "586EF2",
+      "guid": "186DFC5A11FA8A6F4E57F3FB80878849",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения log 7 ( 1 − x ) = log 7 5 .",
+      "kes": [
+        "2.1 Целые и дробно-рациональные уравнения 2.4 Показательные и логарифмические уравнения"
+      ]
+    },
+    {
+      "qid": "A203F4",
+      "guid": "19026E6CBF83B21449100B2B6C3D88EC",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Перед началом футбольного матча судья бросает монетку, чтобы определить, какая из команд начнёт игру с мячом. Команда « Биолог » играет три матча с разными командами. Найдите вероятность того, что в этих матчах команда « Биолог » начнёт игру с мячом все три раза.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "AA7FF7",
+      "guid": "1933918C0742A4B148A982ADF858A888",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "Окружность проходит через вершины В и С треугольника АВС и пересекает АВ и АС в точках С 1 и В 1 соответственно. а) Докажите, что треугольник АВ C подобен треугольнику АВ 1 С 1 . б) Вычислите длину стороны ВС и радиус данной окружности, если ∠ А = 30 ° , В 1 С 1 = 5 и площадь треугольника АВ 1 С 1 в пять раз меньше площади четырёхугольника ВСВ 1 С 1 .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "ADF4FE",
+      "guid": "19C170E2EA9BBBE34270C5D968160957",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В прямоугольном параллелепипеде A B C D A 1 B 1 C 1 D 1 известно, что A B = 8, B C = 7, A A 1 = 6. Найдите объём многогранника, вершинами которого являются точки A , B , C , A 1 , B 1 , C 1 .",
+      "kes": [
+        "7.4 Тела и поверхности вращения"
+      ]
+    },
+    {
+      "qid": "A558Fe",
+      "guid": "19c88fef112749fb91a1496bfdf0d082",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображены график функции y = f x и касательная к нему в точке с абсциссой x 0 ​ . Найдите значение производной функции f x в точке x 0 ​ .",
+      "kes": [
+        "4.1 Производная функции. Производные элементарных функций 4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "ED19F5",
+      "guid": "1C857B69DFDB9FFD49493E7576B79F35",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В чемпионате по гимнастике участвуют 25 спортсменок: 6 из Венгрии, 9 из Румынии, остальные — из Болгарии. Порядок, в котором выступают спортсменки, определяется жребием. Найдите вероятность того, что спортсменка, выступающая первой, окажется из Болгарии.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "6D5AF2",
+      "guid": "1D6879F79A70AE0C43CD5DF6E0B50387",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Шар, объём которого равен 18, вписан в цилиндр. Найдите объём цилиндра.",
+      "kes": [
+        "7.4 Тела и поверхности вращения"
+      ]
+    },
+    {
+      "qid": "6A95F2",
+      "guid": "1D6B98AC141FBD0241298FB5E77044A8",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения ( x − 5 ) 3 = 64 .",
+      "kes": [
+        "2.1 Целые и дробно-рациональные уравнения"
+      ]
+    },
+    {
+      "qid": "6F97FE",
+      "guid": "1DCB13341F22B68744301B4D1C5A3D40",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "Решите неравенство 15 x − 3 x + 1 − 5 x + 1 + 15 − x 2 + 2 x ≥ 0 .",
+      "kes": [
+        "2.5 Целые и дробно-рациональные неравенства 2.7 Показательные и логарифмические неравенства"
+      ]
+    },
+    {
+      "qid": "84E9F2",
+      "guid": "1F6C0B5DEA56919B4ECDB3B7E0290192",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите величину угла A C O , если его сторона C A касается окружности с центром O , отрезок C O пересекает окружность в точке B (см. рисунок), а дуга A B окружности, заключённая внутри этого угла, равна 66 ° . Ответ дайте в градусах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "80AEFA",
+      "guid": "1F992CEB2529994F41F1D0011D857E1E",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "Решите неравенство log 3 ( 9 x ) ⋅ log 4 ( 64 x ) 5 x 2 − | x | ≤ 0 .",
+      "kes": [
+        "2.5 Целые и дробно-рациональные неравенства 2.7 Показательные и логарифмические неравенства"
+      ]
+    },
+    {
+      "qid": "44700A",
+      "guid": "20930215DC39BDF24DD8FD285AAD2848",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Даны векторы a → 2 ; 1 и b → 2 ; − 4 . Найдите скалярное произведение векторов a → + b → и 7 a → − b → .",
+      "kes": [
+        "7.5 Координаты и векторы"
+      ]
+    },
+    {
+      "qid": "FFBD0F",
+      "guid": "211417404B6FA1264E7F2F76E487049D",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В треугольнике A B C угол C равен 90 ° , A B = 10 , A C = 91 . Найдите sin A .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "05E30D",
+      "guid": "227C8E000C3BAA0042B08C1121FD9861",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В сборнике билетов по математике всего 48 билетов, в 12 из них встречается вопрос по теме « Логарифмы » . Найдите вероятность того, что в случайно выбранном на экзамене билете школьнику не достанется вопрос по теме « Логарифмы » .",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "B45F0C",
+      "guid": "24A8018BD8209BAE428B0FA9EEA78AC9",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "Диагонали равнобедренной трапеции A B C D с основаниями B C и A D перпендикулярны. Окружность с диаметром A D пересекает боковую сторону C D в точке M , а окружность с диаметром C D пересекает основание A D в точке N . Отрезки A M и C N пересекаются в точке P . а) Докажите, что в четырёхугольник A B C P можно вписать окружность. б) Найдите радиус этой окружности, если B C = 7 , A D = 23 .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "B77903",
+      "guid": "24e33b501e75497793bb3138e22c4190",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В четырёхугольник A B C D , периметр которого равен 24, вписана окружность, A B = 5. Найдите длину стороны C D .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "166200",
+      "guid": "252dd6cb432c47ecac409967b19b1bee",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Даны векторы a → 6 ; 4 и b → 5 ; − 7 . Найдите скалярное произведение a → ⋅ b → .",
+      "kes": [
+        "7.5 Координаты и векторы"
+      ]
+    },
+    {
+      "qid": "110B03",
+      "guid": "25E25425ABBCABCF48680E6C14007FB9",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения log 2 6,4 + log 2 10.",
+      "kes": [
+        "1.6 Логарифм числа. Десятичные и натуральные логарифмы 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "2D920F",
+      "guid": "261B762D9C8CB1294775F081CE7A41E5",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения ( 1 6 ) x − 2 = 6 x .",
+      "kes": [
+        "2.1 Целые и дробно-рациональные уравнения 2.4 Показательные и логарифмические уравнения"
+      ]
+    },
+    {
+      "qid": "28FA05",
+      "guid": "2681F9CEAFF6BB9B4AA884558DB0A14B",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображён график функции y = f ( x ) . На оси абсцисс отмечено восемь точек: x 1 , x 2 , x 3 , x 4 , x 5 , x 6 , x 7 , x 8 . Найдите количество отмеченных точек, в которых производная функции f ( x ) положительна.",
+      "kes": [
+        "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "29FE0E",
+      "guid": "26C1BC3029DAAE3F4CB807A97F1C2ECF",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите объём многогранника, вершинами которого являются вершины A , B , C , D , B 1 прямоугольного параллелепипеда A B C D A 1 B 1 C 1 D 1 , у которого A B = 9 , B C = 3 , B B 1 = 8 .",
+      "kes": [
+        "7.3 Многогранники"
+      ]
+    },
+    {
+      "qid": "Dc980A",
+      "guid": "279baf26e837419ea6baf5a379e242af",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Около конуса описана сфера (сфера содержит окружность основания конуса и его вершину). Центр сферы находится в центре основания конуса. Радиус сферы равен 84 2 . Найдите длину образующей конуса.",
+      "kes": [
+        "7.4 Тела и поверхности вращения"
+      ]
+    },
+    {
+      "qid": "D5AC0C",
+      "guid": "27A98A109B8FA81546A14B7B6D4A46DB",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Цилиндр вписан в прямоугольный параллелепипед. Радиус основания и высота цилиндра равны 2. Найдите объём параллелепипеда.",
+      "kes": [
+        "7.4 Тела и поверхности вращения"
+      ]
+    },
+    {
+      "qid": "5CBC00",
+      "guid": "2824AACF6A1C85E644B4B8C616E193B7",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "Дана трапеция A B C D с основаниями A D и B C . Диагональ B D разбивает её на два равнобедренных треугольника с основаниями A D и C D . а) Докажите, что луч A C — биссектриса угла B A D . б) Найдите C D , если известны диагонали трапеции: A C = 12 и B D = 6,5 .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "57C40E",
+      "guid": "28CA30E9E57A9D124B86F304033299EB",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображены график функции y = f x и касательная к нему в точке с абсциссой x 0 ​ . Найдите значение производной функции f x в точке x 0 ​ .",
+      "kes": [
+        "4.1 Производная функции. Производные элементарных функций 4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "55eA0e",
+      "guid": "28cc892e324f46268bda05c4ebfc1ff3",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения 3 15 − x ​ = 27.",
+      "kes": [
+        "2.4 Показательные и логарифмические уравнения"
+      ]
+    },
+    {
+      "qid": "C7D60A",
+      "guid": "2A973D7B2C5992B74F3EB1FEB57A94AD",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Четырёхугольник A B C D вписан в окружность. Угол A B C равен 103 ° , угол C A D равен 42 ° . Найдите угол A B D . Ответ дайте в градусах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "941D07",
+      "guid": "2B350777B6C38E2C4AE8727AAA50D1BE",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В группе туристов 20 человек. Их вертолётом доставляют в труднодоступный район, перевозя по 4 человека за рейс. Порядок, в котором вертолёт перевозит туристов, случаен. Найдите вероятность того, что турист В., входящий в состав группы, полетит первым рейсом вертолёта.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "E4F70F",
+      "guid": "2C11030BAA7797484F4B43D60AAAD1FF",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения log 3 ( x + 4 ) = log 3 16 .",
+      "kes": [
+        "2.1 Целые и дробно-рациональные уравнения 2.4 Показательные и логарифмические уравнения"
+      ]
+    },
+    {
+      "qid": "e21e0B",
+      "guid": "2c456c255b9d4d03ad827b77746662bd",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Даны векторы a → ( 1 ; 2 ) и b → ( 2 ; − 1 ) . Найдите длину вектора 8 a → + 4 b → .",
+      "kes": [
+        "7.5 Координаты и векторы"
+      ]
+    },
+    {
+      "qid": "30ED04",
+      "guid": "2E0C27437CDCA2234C92978296C00685",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "В основании правильной треугольной пирамиды A B C D лежит треугольник A B C со стороной, равной 6. Боковое ребро пирамиды равно 5. На ребре AD отмечена точка T так, что A T : T D = 2 : 1 . Через точку Т параллельно прямым A C и B D проведена плоскость. а) Докажите, что сечение пирамиды указанной плоскостью является прямоугольником. б) Найдите площадь сечения.",
+      "kes": [
+        "7.2 Прямые и плоскости в пространстве 7.3 Многогранники"
+      ]
+    },
+    {
+      "qid": "3CF402",
+      "guid": "2E61A0CB684C9F494DDF7BAC727413AD",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Четырёхугольник A B C D вписан в окружность. Угол A B D равен 61 ° , угол C A D равен 37 ° . Найдите угол A B C . Ответ дайте в градусах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "847B0B",
+      "guid": "2F43041FC943874E40B60355953025E5",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В треугольнике A B C угол C равен 90 ° , A B = 5 , B C = 4 . Найдите cos A .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "8D6C09",
+      "guid": "2FBD7AED9B4680D94A7BBC0C5F56EA4D",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "Найдите все значения a , при которых уравнение ( x + ln ( x + a ) ) 2 = ( x − ln ( x + a ) ) 2 имеет единственное решение на отрезке [ 0 ; 1 ] .",
+      "kes": [
+        "2.10 Уравнения, неравенства и системы с параметрами"
+      ]
+    },
+    {
+      "qid": "8CB50E",
+      "guid": "2FC4A874D1E290F44CE169A0C835EC30",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Отрезки A C и B D — диаметры окружности с центром O . Угол A C B равен 59 ° . Найдите угол A O D . Ответ дайте в градусах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "47447E",
+      "guid": "30C030391225AC9F4F27531AFB2FAEA4",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В случайном эксперименте симметричную монету бросают дважды. Найдите вероятность того, что решка выпадет ровно один раз.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "FC0F78",
+      "guid": "31F2A17702C3AE1045423F0A583E1D2A",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Даны векторы a → ( 5 ; 3 ) и b → ( 4 ; − 6 ) . Найдите скалярное произведение a → ⋅ b → .",
+      "kes": [
+        "7.5 Координаты и векторы"
+      ]
+    },
+    {
+      "qid": "0ED279",
+      "guid": "32B7C6FDF77D88464B11F8B7EE03F34D",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображён график y = f ' ( x ) — производной функции f ( x ) , определённой на интервале ( − 19 ; 3 ) . Найдите количество точек экстремума функции f ( x ) , принадлежащих отрезку [ − 17 ; − 4 ] .",
+      "kes": [
+        "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "133372",
+      "guid": "356EEEC598D0A19848D5B5C2AE73295C",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения 2 3 cos 2 13π 12 − 3 .",
+      "kes": [
+        "1.5 Синус, косинус и тангенс числового аргумента. Арксинус, арккосинус, арктангенс числового аргумента 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "1DD37A",
+      "guid": "35977E644F898425430E7951B6A0F59E",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В треугольнике сторона равна , угол равен Найдите радиус описанной около этого треугольника окружности.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "579B74",
+      "guid": "380B3404D96AB39F499053EFAB7B0095",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На координатной плоскости изображены векторы a → и b → , координатами которых являются целые числа. Найдите длину вектора a → + 4 b → .",
+      "kes": [
+        "7.5 Координаты и векторы"
+      ]
+    },
+    {
+      "qid": "517970",
+      "guid": "38235BE4EAA691B14CBBC9415F254F40",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения log 2 ( x − 2 ) = log 2 11 .",
+      "kes": [
+        "2.1 Целые и дробно-рациональные уравнения 2.4 Показательные и логарифмические уравнения"
+      ]
+    },
+    {
+      "qid": "56097B",
+      "guid": "3842DB036A26A67B4D14B8D6DD5D17EC",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На чемпионате по прыжкам в воду выступают 25 спортсменов, среди них 10 спортсменов из Испании и 6 спортсменов из Бразилии . Порядок выступлений определяется жеребьёвкой. Найдите вероятность того, что одиннадцатым будет выступать спортсмен из Испании.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "5C9973",
+      "guid": "38EBAB4CE22181F0450BEF4A0503B562",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Через среднюю линию основания треугольной призмы, объём которой равен 52, проведена плоскость, параллельная боковому ребру. Найдите объём отсечённой треугольной призмы.",
+      "kes": [
+        "7.3 Многогранники"
+      ]
+    },
+    {
+      "qid": "C9EE7C",
+      "guid": "3AACBC00E123A409485F61E3F05A1B5D",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Даны векторы a → ( 31 ; 0 ) и b → ( 1 ; − 1 ) . Найдите длину вектора a → − 24 b → .",
+      "kes": [
+        "7.5 Координаты и векторы"
+      ]
+    },
+    {
+      "qid": "C97E7E",
+      "guid": "3AC3BC66CD0CAF404FCCDD6E203A12A5",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображён график y = f ' x — производной функции f x , определённой на интервале − 9 ; 4 . В какой точке отрезка − 2 ; 3 функция f x принимает наименьшее значение?",
+      "kes": [
+        "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "95A978",
+      "guid": "3bf98be8b011425485edcc48ecb70603",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображён график функции y = f ( x ) . На оси абсцисс отмечено восемь точек: x 1 , x 2 , x 3 , x 4 , x 5 , x 6 , x 7 , x 8 . Найдите количество отмеченных точек, в которых производная функции f ( x ) отрицательна.",
+      "kes": [
+        "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "626B77",
+      "guid": "3D3D64ECEFB1B4A749F1BA94290BDDF0",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображены график функции y = f ( x ) и касательная к нему в точке с абсциссой x 0 . Найдите значение производной функции f ( x ) в точке x 0 .",
+      "kes": [
+        "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "638272",
+      "guid": "3D6FE6F548DCA4E345005E5536B62A71",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "а) Решите уравнение log 2 2 ( sin x ) + log 2 ( sin x ) 2 cos x + 3 = 0 . б) Найдите все корни этого уравнения, принадлежащие отрезку [ 0 ; 3π 2 ] .",
+      "kes": [
+        "2.3 Тригонометрические уравнения 2.4 Показательные и логарифмические уравнения"
+      ]
+    },
+    {
+      "qid": "6A487C",
+      "guid": "3DA09FB82CA6B3894C8C52102296AC30",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В сборнике билетов по химии 30 билетов, в девяти из них встречается вопрос по теме « Щёлочи ». Найдите вероятность того, что в случайно выбранном на экзамене билете школьнику не достанется вопрос по теме « Щёлочи ».",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "617476",
+      "guid": "3DD3501DCB40809D4F950FAC6DEE4CD7",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "Найдите все значения а , для каждого из которых уравнение 4 x + ( a − 6 ) 2 x = ( 2 + 3 | a | ) 2 x + ( a − 6 ) ( 3 | a | + 2 ) имеет единственное решение.",
+      "kes": [
+        "2.10 Уравнения, неравенства и системы с параметрами"
+      ]
+    },
+    {
+      "qid": "817F71",
+      "guid": "3F535165E1768AA54237F176DF268E6F",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Через среднюю линию основания треугольной призмы проведена плоскость, параллельная боковому ребру. Найдите объём этой призмы, если объём отсечённой треугольной призмы равен 15.",
+      "kes": [
+        "7.3 Многогранники"
+      ]
+    },
+    {
+      "qid": "8B6F73",
+      "guid": "3FED41C0E939B89E4ACEE92A273996CC",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Вероятность того, что на тестировании по математике учащийся А. верно решит больше четырёх задач, равна 0,73. Вероятность того, что А. верно решит больше трёх задач, равна 0,86. Найдите вероятность того, что А. верно решит ровно 4 задачи.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "F277BE",
+      "guid": "41C363189282A2FC4AD0800B808A148A",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Дана правильная треугольная призма A B C A 1 B 1 C 1 , площадь основания которой равна 8, а боковое ребро равно 6. Найдите объём многогранника, вершинами которого являются точки A , C , A 1 , B 1 , C 1 .",
+      "kes": [
+        "7.3 Многогранники"
+      ]
+    },
+    {
+      "qid": "0762B2",
+      "guid": "426d36ef6a6545249d4ab76f01a2dad1",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Через среднюю линию основания треугольной призмы проведена плоскость, параллельная боковому ребру. Найдите объём этой призмы, если объём отсечённой треугольной призмы равен 24.",
+      "kes": [
+        "7.3 Многогранники"
+      ]
+    },
+    {
+      "qid": "79D7B4",
+      "guid": "4307B32F82229DAF4FB619763663EED4",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Два угла вписанного в окружность четырёхугольника равны 59 ° и 102 ° . Найдите бо́льший из оставшихся углов. Ответ дайте в градусах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "732EBF",
+      "guid": "4316ECAE5EB3B84E49DE92876B49A64F",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Четырёхугольник A B C D вписан в окружность. Угол A B C равен 120 ° , угол A B D равен 43 ° . Найдите угол C A D . Ответ дайте в градусах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "B537B2",
+      "guid": "446E836AAF4A8D014DFE9F083486E849",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображён график y = f ' x — производной функции f x , определённой на интервале − 4 ; 8 . В какой точке отрезка − 2 ; 3 функция f x принимает наибольшее значение?",
+      "kes": [
+        "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "B28DB5",
+      "guid": "448F672CE0579DF24208FCCAADA064AB",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В прямоугольном параллелепипеде A B C D A 1 B 1 C 1 D 1 известно, что A B = 6 , B C = 5 , A A 1 = 4 . Найдите объём многогранника, вершинами которого являются точки A , B , C , B 1 .",
+      "kes": [
+        "7.3 Многогранники"
+      ]
+    },
+    {
+      "qid": "BA4FBA",
+      "guid": "449091419d0348dfb77c1c332e208c3c",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображены график функции y = f x и касательная к нему в точке с абсциссой x 0 ​ . Найдите значение производной функции f x в точке x 0 ​ .",
+      "kes": [
+        "4.1 Производная функции. Производные элементарных функций 4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "B384BC",
+      "guid": "44AFE070DEEEA7904D9926A6776E61AD",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "Найдите все значения a , для каждого из которых уравнение 25 x − ( a + 6 ) 5 x = ( 5 + 3 | a | ) 5 x − ( a + 6 ) ( 3 | a | + 5 ) имеет единственное решение.",
+      "kes": [
+        "2.10 Уравнения, неравенства и системы с параметрами"
+      ]
+    },
+    {
+      "qid": "BC72B9",
+      "guid": "44B3A65460239BBB4C9760611CB9E289",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Отрезки A C и B D — диаметры окружности с центром O . Угол A O D равен 16 ° . Найдите вписанный угол A C B . Ответ дайте в градусах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "2EBDBF",
+      "guid": "4614C701D63CAED1460C333212922268",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "Окружность проходит через вершины В и С треугольника АВС и пересекает АВ и АС в точках С 1 и В 1 соответственно. а) Докажите, что треугольник АВ C подобен треугольнику АВ 1 С 1 . б) Вычислите длину стороны ВС и радиус данной окружности, если ∠ А = 45 ∘ , В 1 С 1 = 6 и площадь треугольника АВ 1 С 1 в восемь раз меньше площади четырёхугольника ВС B 1 C 1 .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "23C8BB",
+      "guid": "464AEF73B0CDB58C45484446A6FA9A64",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения 4 2 − 8 2 sin 2 7π 8 .",
+      "kes": [
+        "1.5 Синус, косинус и тангенс числового аргумента. Арксинус, арккосинус, арктангенс числового аргумента 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "D143BD",
+      "guid": "47705EB858E1B84A41A8B4A0B829AF45",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображён график y = f ' ( x ) — производной функции f ( x ) . На оси абсцисс отмечено одиннадцать точек: x 1 , x 2 , x 3 , x 4 , x 5 , x 6 , x 7 , x 8 , x 9 , x 10 , x 11 . Сколько из этих точек принадлежит промежуткам убывания функции f ( x ) ?",
+      "kes": [
+        "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "D57CB9",
+      "guid": "47B38AAAC052A6514A9FDB23663BDB78",
+      "parser_detected_exam_number": null,
+      "answer_type": "Развернутый ответ",
+      "question": "Диагонали равнобедренной трапеции A B C D с основаниями B C и A D перпендикулярны. Окружность с диаметром A D пересекает боковую сторону C D в точке M , а окружность с диаметром C D пересекает основание A D в точке N . Отрезки A M и C N пересекаются в точке P . а) Докажите, что в четырёхугольник A B C P можно вписать окружность. б) Найдите радиус этой окружности, если B C = 7 , A D = 17 .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "57A7B1",
+      "guid": "485933EC312D9E964D939C3732F0DF6A",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображён график y = f ' x — производной функции f x . На оси абсцисс отмечено девять точек: x 1 , x 2 , x 3 , x 4 , x 5 , x 6 , x 7 , x 8 , x 9 . Сколько из этих точек принадлежит промежуткам убывания функции f x ?",
+      "kes": [
+        "3.2 Область определения и множество значений функции. Нули функции. Промежутки знакопостоянства. Промежутки монотонности функции. Максимумы и минимумы функции. Наибольшее и наименьшее значение функции на промежутке 4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "51B8B6",
+      "guid": "48d45fbea6cc42ebb6f6289b6171e026",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке изображены график функции y = f x и касательная к нему в точке с абсциссой x 0 ​ . Найдите значение производной функции f x в точке x 0 ​ .",
+      "kes": [
+        "4.1 Производная функции. Производные элементарных функций 4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "AAB5B7",
+      "guid": "4934980c89d64c4ba8c499a4f8f56b13",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В четырёхугольник A B C D вписана окружность, A B = 14, C D = 17. Найдите периметр четырёхугольника A B C D .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "9C6FBB",
+      "guid": "4B4DA17B9E3AB1764C16AF43E79371F8",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Четырёхугольник A B C D вписан в окружность. Угол A B C равен 98 ° , угол C A D равен 44 ° . Найдите угол A B D . Ответ дайте в градусах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    }
+  ]
+}

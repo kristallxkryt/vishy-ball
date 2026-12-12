@@ -1,0 +1,1880 @@
+{
+  "schema_version": 1,
+  "subject_code": "math-basic",
+  "classification_status": "requires_human_review",
+  "warning": "parser_detected_exam_number is diagnostic only. Fill exam_number and topic only after checking the official specification.",
+  "subjects": {
+    "math-basic": {
+      "4FF344": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Поступивший в продажу в сентябре мобильный телефон стоил 2400 рублей. В октябре он стал стоить 1320 рублей. На сколько процентов снизилась цена мобильного телефона в период с сентября по октябрь?",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+        ]
+      },
+      "4DB040": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения ( 1 4 ) x − 6 = 1 64 .",
+        "kes": [
+          "2.4 Показательные и логарифмические уравнения"
+        ]
+      },
+      "496A40": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Перила лестницы дачного дома для надёжности укреплены посередине вертикальным столбом. Найдите высоту l этого столба, если наименьшая высота h 1 перил равна 2,1 м, а наибольшая высота h 2 равна 3,1 м. Ответ дайте в метрах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "47F947": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В треугольнике A B C угол C равен 90 ° , A B = 20, A C = 2 19 . Найдите cos B .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "402147": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Любовь Игнатьевна собирается в туристическую поездку на трое суток в некоторый город. В таблице дана информация о гостиницах в этом городе со свободными номерами на время её поездки. Название гостиницы Рейтинг гостиницы Расстояние до центральной площади (км) Цена номера (руб. за сутки) «Южная» 9,1 3,4 3500 «Уют-плюс» 8,2 2,2 3100 «Центральная» 8,3 1,9 4000 «Вокзальная» 9,8 2,7 3300 «Турист» 8,5 2,3 3600 «Эльдорадо» 7,6 2,1 2800 Любовь Игнатьевна хочет остановиться в гостинице, которая находится не дальше 2,4 км от центральной площади города и цена номера в которой не превышает 3500 рублей за сутки. Среди гостиниц, удовлетворяющих этим условиям, выберите гостиницу с наивысшим рейтингом. Сколько рублей стоит проживание в этой гостинице в течение трёх суток?",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+        ]
+      },
+      "4F7241": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В треугольнике A B C известно, что A B = B C = 15, A C = 24. Найдите длину медианы B M ​ .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "467141": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Закон Гука можно записать в виде F = k x , где F — сила (в ньютонах), с которой растягивают пружину, x — абсолютное удлинение пружины (в метрах), k — коэффициент упругости (в Н/м). Пользуясь этой формулой, найдите x (в метрах), если F = 38 Н и k = 2 Н/м.",
+        "kes": [
+          "2.1 Целые и дробно-рациональные уравнения"
+        ]
+      },
+      "4E3141": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Для приготовления фарша взяли говядину и баранину в отношении 7 : 3 соответственно. Какой процент в фарше составляет баранина?",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+        ]
+      },
+      "490442": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В основании прямой призмы лежит прямоугольный треугольник, один из катетов которого равен 3, а гипотенуза равна 3 5 . Найдите объём призмы, если её высота равна 5.",
+        "kes": []
+      },
+      "48DE4D": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В треугольнике A B C угол C равен 90 ° ​ , A B = 5, A C = 21 . Найдите sin A .",
+        "kes": [
+          "1.5 Синус, косинус и тангенс числового аргумента. Арксинус, арккосинус, арктангенс числового аргумента 7.1 Фигуры на плоскости"
+        ]
+      },
+      "4FFC45": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На шести карточках написаны цифры 5; 5; 6; 7; 8; 9 (по одной цифре на каждой карточке). В выражении квадратики заменили карточками из данного набора. Оказалось, что полученная сумма делится на 10, но не делится на 20. В ответе запишите какую-нибудь одну такую сумму.",
+        "kes": [
+          "1.8 Преобразование выражений"
+        ]
+      },
+      "498C45": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Десять столбов соединены между собой проводами так, что от каждого столба отходит ровно 9 проводов. Сколько всего проводов протянуто между этими десятью столбами?",
+        "kes": []
+      },
+      "43F64A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В треугольнике A B C известно, что A B = B C = 25, A C = 14. Найдите площадь треугольника A B C .",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "4B9A4C": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В основании прямой призмы лежит прямоугольный треугольник, один из катетов которого равен 6, а гипотенуза равна 85 . Найдите объём призмы, если её высота равна 3.",
+        "kes": []
+      },
+      "47BD49": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В треугольнике A B C угол C равен 90 ° , C H — высота, B C = 16 , sin A = 0,25 . Найдите длину отрезка B H .",
+        "kes": []
+      },
+      "493C49": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Установите соответствие между функциями и характеристиками этих функций. ФУНКЦИИ ХАРАКТЕРИСТИКИ А) y = 2 x − 3 Б) y = x 2 − x + 2 В) y = 4 x − x 2 Г) y = 5 − 3 x 1) функция возрастающая 2) функция убывающая 3) функция имеет точку минимума 4) функция имеет точку максимума В таблице под каждой буквой укажите соответствующий номер.",
+        "kes": [
+          "3.2 Область определения и множество значений функции. Нули функции. Промежутки знакопостоянства. Промежутки монотонности функции. Максимумы и минимумы функции. Наибольшее и наименьшее значение функции на промежутке"
+        ]
+      },
+      "43D94E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В параллелограмме A B C D диагонали делят его углы пополам и равны 10 и 24. Найдите периметр параллелограмма A B C D .",
+        "kes": []
+      },
+      "4C1346": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В летнем лагере 249 детей и 28 воспитателей. В одном автобусе можно перевозить не более 45 пассажиров. Какое наименьшее количество таких автобусов понадобится, чтобы за один раз перевезти всех из лагеря в город?",
+        "kes": [
+          "1.8 Преобразование выражений"
+        ]
+      },
+      "494843": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В некоторый момент температура воздуха в Москве была равна 3 ° С . В этот же момент в Архангельске было на 4 ° С холоднее, чем в Москве, а в Махачкале — на 3 ° С теплее, чем в Москве. Выберите все утверждения, которые были верны в этот момент при указанных условиях.",
+        "kes": [
+          "3.1 Функция, способы задания функции. График функции. Взаимно обратные функции. Чётные и нечётные функции. Периодические функции 3.2 Область определения и множество значений функции. Нули функции. Промежутки знакопостоянства. Промежутки монотонности функции. Максимумы и минимумы функции. Наибольшее и наименьшее значение функции на промежутке 5.2 Логика"
+        ]
+      },
+      "4FF948": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Вася, Петя, Коля и Лёша бросили жребий — кому начинать игру. Найдите вероятность того, что начинать игру будет Коля.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "F74C4F": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В таблице показано расписание пригородных электропоездов по направлению Москва Курская – Тула. Номер электропоезда Москва Курская Тула Время в пути 1 10:22 13:47 3:25 2 14:59 18:47 3:48 3 17:55 19:51 1:56 4 18:00 20:19 2:19 5 20:28 23:56 3:28 Какой из электропоездов Москва Курская – Тула проводит в пути меньше всего времени? В ответе укажите номер этого электропоезда.",
+        "kes": [
+          "6.1 Описательная статистика"
+        ]
+      },
+      "FE0640": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "У бабушки 20 чашек: 15 с красными цветами, остальные с синими. Бабушка наливает чай в случайно выбранную чашку. Найдите вероятность того, что это будет чашка с синими цветами.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "F8A540": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В трапеции A B C D известно, что A B = C D , ∠ B D A = 54 ° и ∠ B D C = 23 ° . Найдите величину угла A B D . Ответ дайте в градусах.",
+        "kes": []
+      },
+      "FD1E47": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Установите соответствие между величинами и их возможными значениями: к каждому элементу первого столбца подберите соответствующий элемент из второго столбца. ВЕЛИЧИНЫ ЗНАЧЕНИЯ А) масса футбольного мяча Б) масса дождевой капли В) масса взрослого бегемота Г) масса стиральной машины 1) 1 8 кг 2) 2,8 т 3) 20 мг 4) 450 г В таблице под каждой буквой, соответствующей величине, укажите номер её возможного значения.",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+        ]
+      },
+      "F73247": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения ( 5 − 3 ) 2 5 − 8 .",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби 1.4 Степень с целым показателем. Степень с рациональным показателем. Свойства степени 1.8 Преобразование выражений"
+        ]
+      },
+      "F3734B": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Решите уравнение 3 x − 8 = 5 .",
+        "kes": []
+      },
+      "FC884B": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Взяли несколько досок и распилили их. Всего сделали 13 поперечных распилов, в итоге получилось 18 кусков. Сколько досок взяли?",
+        "kes": []
+      },
+      "F24642": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунке жирными точками показана цена никеля на момент закрытия биржевых торгов во все рабочие дни с 10 по 26 ноября 2008 года. По горизонтали указаны числа месяца, по вертикали — цена никеля (в долларах США) за тонну. Для наглядности жирные точки на рисунке соединены линиями. Определите по рисунку наименьшую цену никеля на момент закрытия торгов в период с 10 по 17 ноября включительно. Ответ дайте в долларах США за тонну.",
+        "kes": [
+          "3.2 Область определения и множество значений функции. Нули функции. Промежутки знакопостоянства. Промежутки монотонности функции. Максимумы и минимумы функции. Наибольшее и наименьшее значение функции на промежутке"
+        ]
+      },
+      "FF0042": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения 3,2 − 5,7 2,5 .",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби 1.8 Преобразование выражений"
+        ]
+      },
+      "FB2C42": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Для печати на 3 D -принтере двухцветного конуса используются три параметра: радиус основания, угол наклона образующей к основанию и точка смены цвета на образующей. В программу введены: радиус 4 см, угол 60 ° , точка смены цвета — середина образующей. На каком расстоянии от вершины конуса будет отмечена точка смены цвета? Ответ дайте в сантиметрах.",
+        "kes": []
+      },
+      "F93B42": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения 5,6 ⋅ 5,5 + 0,7.",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+        ]
+      },
+      "F98942": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Хозяин договорился с рабочими, что они выкопают ему колодец на следующих условиях: за первый метр он заплатит им 4200 рублей, а за каждый следующий метр — на 1300 рублей больше, чем за предыдущий. Сколько рублей хозяин должен будет заплатить рабочим, если они выкопают колодец глубиной 11 метров?",
+        "kes": []
+      },
+      "FB114D": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Участок земли для строительства дачи имеет форму прямоугольника, стороны которого равны 40 м и 30 м. Одна из бóльших сторон участка идёт вдоль реки, а три остальные стороны нужно обнести забором. Найдите длину этого забора. Ответ дайте в метрах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "FBAD4D": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Число m равно log 2 5. Каждому из четырёх чисел в левом столбце соответствует отрезок, которому оно принадлежит. Установите соответствие между числами и отрезками из правого столбца. ЧИСЛА ОТРЕЗКИ А) m − 2 Б) m 2 В) 4 − m Г) 6 m 1) [ 0 ; 1 ] 2) [ 1 ; 2 ] 3) [ 2 ; 3 ] 4) [ 4 ; 6 ] Запишите в приведённой в ответе таблице под каждой буквой соответствующий отрезку номер.",
+        "kes": [
+          "1.6 Логарифм числа. Десятичные и натуральные логарифмы 2.5 Целые и дробно-рациональные неравенства"
+        ]
+      },
+      "FC644D": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Диагональ прямоугольного экрана телевизора равна 70 см, а высота экрана 42 см. Найдите ширину экрана. Ответ дайте в сантиметрах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "F39F45": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В городском парке имеется пять аттракционов: карусель, колесо обозрения, автодром, «Ромашка» и «Весёлый тир». В кассах продаётся шесть видов билетов, каждый из которых позволяет посетить один или два аттракциона. Сведения о стоимости билетов представлены в таблице. Номер билета Набор аттракционов Стоимость (руб.) 1 «Весёлый тир», автодром 300 2 Колесо обозрения, «Весёлый тир» 400 3 Автодром, «Ромашка» 400 4 Колесо обозрения 150 5 Карусель, «Ромашка» 300 6 Карусель, колесо обозрения 350 Какие билеты должен купить Андрей, чтобы посетить все пять аттракционов и затратить не более 750 рублей? В ответе укажите какой-нибудь один набор номеров билетов без пробелов, запятых и других дополнительных символов.",
+        "kes": []
+      },
+      "F1FD4A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Турист подбирает экскурсии. Сведения об экскурсиях представлены в таблице. Номер экскурсии Посещаемые объекты Стоимость (руб.) 1 Музей живописи, парк 450 2 Загородный дворец, крепость 25 0 3 Загородный дворец, музей живописи 200 4 Парк 20 0 5 Загородный дворец 250 6 Крепость 1 5 0 Пользуясь таблицей, подберите набор экскурсий так, чтобы турист посетил четыре объекта: крепость, загородный дворец, парк и музей живописи, а суммарная стоимость экскурсий не превышала 650 рублей. В ответе укажите какой-нибудь один набор номеров экскурсий без пробелов, запятых и других дополнительных символов.",
+        "kes": []
+      },
+      "F7134A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения 7 3 : ( 5 9 − 2 5 ) .",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби 1.8 Преобразование выражений"
+        ]
+      },
+      "F2824C": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Для обработки дачного участка дачнику необходимо приобрести: лопату, тяпку, вилы и грабли. В магазине продаются наборы инструментов, некоторые наборы состоят только из одного инструмента. Цены приведены в таблице. № Набора Инструменты Стоимость (руб. за штуку) 1 лопата 180 2 вилы, грабли 380 3 тяпка, лопата 380 4 грабли 150 5 тяпка 140 6 вилы, лопата 440 Пользуясь таблицей, соберите полный комплект необходимых инструментов так, чтобы суммарная стоимость была наименьшей. В ответе для собранного комплекта укажите номера наборов без пробелов, запятых и других дополнительных символов.",
+        "kes": []
+      },
+      "F12249": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Имеется два сплава. Первый содержит 35 % никеля, второй — 50 % никеля. Из этих двух сплавов получили третий сплав, содержащий 45 % никеля. Масса первого сплава равна 35 кг. На сколько килограммов масса первого сплава была меньше массы второго?",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+        ]
+      },
+      "F1D149": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения 27 20 : 9 4 − 0,5 .",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби 1.8 Преобразование выражений"
+        ]
+      },
+      "F4734E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения 8 ( 6 + x ) + 2 x = 8.",
+        "kes": [
+          "2.1 Целые и дробно-рациональные уравнения"
+        ]
+      },
+      "FCB64E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Школа приобрела стол, доску, магнитофон и принтер. Известно, что принтер дороже магнитофона, а доска дешевле магнитофона и дешевле стола. Выберите все утверждения, которые верны при указанных условиях.",
+        "kes": [
+          "5.2 Логика"
+        ]
+      },
+      "FCBC46": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "План местности разбит на клетки. Каждая клетка обозначает квадрат 1 м ? 1 м. Найдите площадь участка, изображённого на плане. Ответ дайте в квадратных метрах.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "F4D146": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В треугольнике A B C угол C равен 90 ° , A B = 25 , A C = 24 . Найдите cos B .",
+        "kes": []
+      },
+      "FE6043": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В равнобедренном треугольнике A B C основание A C = 40 , tg A = 9 8 . Найдите площадь треугольника A B C .",
+        "kes": []
+      },
+      "FB0748": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите объём правильной четырёхугольной пирамиды, сторона основания которой равна 4, а боковое ребро равно 2 11 .",
+        "kes": [
+          "7.3 Многогранники"
+        ]
+      },
+      "F6A648": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Перевести температуру из шкалы Фаренгейта в шкалу Цельсия позволяет формула t C = 5 9 ( t F − 32 ) , где t C — температура в градусах по шкале Цельсия, t F — температура в градусах по шкале Фаренгейта. Скольким градусам по шкале Цельсия соответствует 95 градусов по шкале Фаренгейта?",
+        "kes": []
+      },
+      "000B44": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения",
+        "kes": []
+      },
+      "0D0844": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На экзамене по геометрии школьник отвечает на один вопрос из списка экзаменационных вопросов. Вероятность того, что это вопрос по теме «Тригонометрия», равна 0,1. Вероятность того, что это вопрос по теме «Вписанная окружность», равна 0,3. Вопросов, которые одновременно относятся к этим двум темам, нет. Найдите вероятность того, что на экзамене школьнику достанется вопрос по одной из этих двух тем.",
+        "kes": []
+      },
+      "067644": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Призёрами городской олимпиады по математике стали 25 учащихся, что составило 5 % от числа участников. Сколько человек участвовало в олимпиаде?",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+        ]
+      },
+      "040A4F": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В сосуд, содержащий 5 кг 27-процентного водного раствора вещества, добавили 4 кг воды. Сколько процентов составляет концентрация получившегося раствора?",
+        "kes": [
+          "2.1 Целые и дробно-рациональные уравнения"
+        ]
+      },
+      "0F274F": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На борту самолёта 26 мест расположены рядом с запасными выходами и 10 мест — за перегородками, разделяющими салоны. Остальные места неудобны для пассажира высокого роста. Пассажир Д. высокого роста. Найдите вероятность того, что на регистрации при случайном выборе места пассажиру Д. достанется удобное место, если всего в самолёте 300 мест.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "0F324F": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "При строительстве дома фирма использует один из вариантов фундамента: бетонный или пеноблочный. Для фундамента из пеноблоков необходимо 3 кубометра пеноблоков и 6 мешков цемента. Для бетонного фундамента необходимо 4 тонны щебня и 25 мешков цемента. Кубометр пеноблоков стоит 2700 рублей, щебень стоит 800 рублей за тонну, а мешок цемента стоит 270 рублей. Сколько рублей будет стоить материал для фундамента, если выбрать наиболее дешёвый вариант?",
+        "kes": [
+          "1.1 Натуральные и целые числа. Признаки делимости целых чисел 1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+        ]
+      },
+      "092C40": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения ( 24 − 6 ) ⋅ 6 .",
+        "kes": [
+          "1.3 Арифметический корень натуральной степени. Действия с арифметическими корнями натуральной степени 1.8 Преобразование выражений"
+        ]
+      },
+      "09AD40": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В жилых домах, в которых больше 12 этажей, установлены электрические плиты вместо газовых. Выберите утверждения, которые верны при приведённом условии.",
+        "kes": []
+      },
+      "03F947": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Каждому из четырёх неравенств в левом столбце соответствует одно из решений в правом столбце. Установите соответствие между неравенствами и их решениями. НЕРАВЕНСТВА РЕШЕНИЯ А) Б) В) Г) 1) 2) 3) 4) Запишите в приведённой в ответе таблице под каждой буквой соответствующий решению номер.",
+        "kes": [
+          "2.7 Показательные и логарифмические неравенства"
+        ]
+      },
+      "09A347": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Квартира состоит из комнаты, кухни, коридора и санузла (см. чертёж). Кухня имеет размеры 3 м × 4 м , санузел — 1,5 м × 2 м , длина коридора 6 м. Найдите площадь комнаты (в квадратных метрах).",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "0A6F47": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунках изображены графики функций и касательные, проведённые к ним в точке с абсциссой x 0 . Установите соответствие между графиками функций и значениями производной этих функций в точке x 0 . ГРАФИКИ А) Б) В) Г) ЗНАЧЕНИЯ ПРОИЗВОДНОЙ 1) − 1 3 2) − 1,25 3) 0,6 4) 3 В таблице под каждой буквой укажите соответствующий номер значения производной.",
+        "kes": [
+          "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "014241": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Пачка сливочного масла стоит 275 рублей. Пенсионерам магазин делает скидку 20 %. Сколько рублей стоит пачка масла для пенсионера?",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+        ]
+      },
+      "07F341": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На окружности с центром O и диаметром A B отмечена точка C так, что угол C O B равен 120 ° ​ , A C = 23. Найдите длину диаметра окружности.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "015541": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Пешеход и велосипедист одновременно отправились из посёлков, расстояние между которыми 36 км, навстречу друг другу. Они встретились через 2 часа. Скорость велосипедиста на 8 км/ч больше скорости пешехода. Найдите скорость пешехода. Ответ дайте в км/ч.",
+        "kes": []
+      },
+      "0FF842": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На олимпиаде по обществознанию 350 участников собираются разместить в трёх аудиториях: в первых двух аудиториях — по 140 человек, оставшихся — в запасной аудитории в другом корпусе. Найдите вероятность того, что случайно выбранный участник олимпиады попадёт в запасную аудиторию.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "0F234D": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В параллелограмме A B C D диагонали являются биссектрисами его углов, A B = 35 , A C = 42 . Найдите B D .",
+        "kes": []
+      },
+      "087245": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Колесо имеет 6 спиц. Углы между любыми двумя соседними спицами равны. Найдите величину угла (в градусах), который образуют две соседние спицы.",
+        "kes": [
+          "7.1 Фигуры на плоскости"
+        ]
+      },
+      "082745": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Рейтинговое агентство определяет рейтинг микроволновых печей на основе средней цены P (в рублях за штуку), а также показателей функциональности F , качества Q и дизайна D . Рейтинг R вычисляется по формуле R = 8 ( F + Q ) + 4 D − 0,01 P . В таблице даны цены и показатели четырёх моделей микроволновых печей. Модель печи Средняя цена Функциональность Качество Дизайн А 2200 2 1 3 Б 4100 1 4 3 В 3600 4 3 0 Г 3900 4 3 1 Найдите наименьший рейтинг микроволновой печи из представленных в таблице моделей.",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби 1.8 Преобразование выражений"
+        ]
+      },
+      "07EE45": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Вычеркните в числе 85417627 три цифры так, чтобы получившееся число делилось на 18. В ответе запишите какое-нибудь одно такое число.",
+        "kes": [
+          "1.1 Натуральные и целые числа. Признаки делимости целых чисел"
+        ]
+      },
+      "02B74A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения 7 3 27 ⋅ 3 .",
+        "kes": []
+      },
+      "01D64A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Закон Гука можно записать в виде F = k x , где F — сила (в ньютонах), с которой растягивают пружину, x — абсолютное удлинение пружины (в метрах), а k — коэффициент упругости (в Н/м). Пользуясь этой формулой, найдите x (в метрах), если F = 90 Н и k = 5 Н/м.",
+        "kes": [
+          "1.8 Преобразование выражений 2.1 Целые и дробно-рациональные уравнения"
+        ]
+      },
+      "08D94A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Вероятность того, что стекло мобильного телефона разобьётся при падении на твёрдую поверхность, равна 0,84. Найдите вероятность того, что при падении на твёрдую поверхность стекло мобильного телефона не разобьётся .",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "055A4A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения 2 ⋅ 3 3 + 4 ⋅ 3 2 ​ .",
+        "kes": [
+          "1.4 Степень с целым показателем. Степень с рациональным показателем. Свойства степени 1.8 Преобразование выражений"
+        ]
+      },
+      "01A24A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Шоколадка стоит 25 рублей. В воскресенье в супермаркете действует специальное предложение: заплатив за две шоколадки, покупатель получает три (одну в подарок). Сколько шоколадок можно получить на 180 рублей в воскресенье?",
+        "kes": [
+          "1.8 Преобразование выражений"
+        ]
+      },
+      "05C94A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Список заданий викторины состоял из 55 вопросов. За каждый правильный ответ ученик получал 9 очков, за неправильный ответ с него списывали 17 очков, а при отсутствии ответа давали 0 очков. На сколько вопросов ученик, набравший 153 очка, не дал никаких ответов, если известно, что по крайней мере один раз он ошибся и по крайней мере на 1 вопрос не дал ответа?",
+        "kes": []
+      },
+      "00D449": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На рисунках изображены графики функций и касательные, проведённые к ним в точке с абсциссой x 0 ​ . Установите соответствие между графиками функций и значениями производной этих функций в точке x 0 ​ . ГРАФИКИ А) Б) В) Г) ЗНАЧЕНИЯ ПРОИЗВОДНОЙ 1) 1,25 2) − 0,25 3) 0,4 4) − 5 В таблице под каждой буквой укажите соответствующий номер значения производной.",
+        "kes": [
+          "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+        ]
+      },
+      "025E49": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На экзамене будет 30 билетов, Серёжа не выучил 9 из них. Найдите вероятность того, что ему попадётся выученный билет.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "0D9C49": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите трёхзначное натуральное число, которое при делении и на 5, и на 16 даёт равные ненулевые остатки и первая цифра в записи которого является суммой двух других его цифр. В ответе запишите какое-нибудь одно такое число.",
+        "kes": [
+          "1.1 Натуральные и целые числа. Признаки делимости целых чисел 1.8 Преобразование выражений"
+        ]
+      },
+      "0F6449": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения log 1,2 ( 2 x − 3 ) − log 1,2 ​ 2 = log 1,2 7.",
+        "kes": []
+      },
+      "063749": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Число хвойных деревьев в парке относится к числу лиственных как 9:16. Других деревьев в парке нет. Сколько процентов деревьев в парке составляют лиственные?",
+        "kes": []
+      },
+      "06294E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Каждому из четырех неравенств в левом столбце соответствует одно из решений в правом столбце. Установите соответствие между неравенствами и их решениями. НЕРАВЕНСТВА РЕШЕНИЯ А) Б) В) Г) 1) 2) 3) 4) Впишите в приведённую в ответе таблицу под каждой буквой соответствующий номер решения.",
+        "kes": []
+      },
+      "07554E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В компании из 40 человек 25 пользуются социальной сетью «Одноклассники», а 20 — социальной сетью «ВКонтакте». Выберите все утверждения, которые верны при указанных условиях.",
+        "kes": [
+          "5.2 Логика"
+        ]
+      },
+      "0A894E": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В коробке вперемешку лежат чайные пакетики с чёрным и зелёным чаем, одинаковые на вид, причём пакетиков с чёрным чаем в 4 раза больше, чем пакетиков с зелёным. Найдите вероятность того, что случайно выбранный из этой коробки чайный пакетик окажется с зелёным чаем.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "094B43": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения log 2 16 − log 2 4 .",
+        "kes": []
+      },
+      "0A3343": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Чтобы перевести температуру из шкалы Цельсия в шкалу Фаренгейта, пользуются формулой t F = 1,8 t C + 32 , где t C — температура в градусах по шкале Цельсия, t F — температура в градусах по шкале Фаренгейта. Скольким градусам по шкале Фаренгейта соответствует 99 градусов по шкале Цельсия?",
+        "kes": []
+      },
+      "054A48": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В технических вузах собираются учиться 36 выпускников школы. Они составляют 30 % от числа выпускников. Сколько в школе выпускников?",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+        ]
+      },
+      "0AC548": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Второй закон Ньютона можно записать в виде F = m a , где F — сила (в ньютонах), действующая на тело, m — его масса (в килограммах), a — ускорение (в м/с 2 ), с которым движется тело. Найдите m (в килограммах), если F = 188 Н и a = 47 м/с 2 ​ .",
+        "kes": [
+          "1.8 Преобразование выражений"
+        ]
+      },
+      "7B444F": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения 392 8 .",
+        "kes": [
+          "1.3 Арифметический корень натуральной степени. Действия с арифметическими корнями натуральной степени 1.8 Преобразование выражений"
+        ]
+      },
+      "753C47": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Вычеркните в числе 26583542 три цифры так, чтобы получившееся число делилось на 15. В ответе запишите какое-нибудь одно получившееся число.",
+        "kes": [
+          "1.1 Натуральные и целые числа. Признаки делимости целых чисел 1.8 Преобразование выражений"
+        ]
+      },
+      "7D0841": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите значение выражения",
+        "kes": []
+      },
+      "75DD41": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В начале года число абонентов телефонной компании «Юг» составляло 300 тыс. человек, а в конце года их стало 345 тыс. человек. На сколько процентов увеличилось за год число абонентов этой компании?",
+        "kes": [
+          "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+        ]
+      },
+      "739941": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Турист подбирает экскурсии. Сведения об экскурсиях представлены в таблице. Номер экскурсии Посещаемые объекты Стоимость (руб.) 1 Загородный дворец 200 2 Крепость 150 3 Музей живописи 250 4 Музей живописи, парк 250 5 Парк, крепость 450 6 Музей живописи, загородный дворец 250 Пользуясь таблицей, подберите набор экскурсий так, чтобы турист посетил четыре объекта: крепость, загородный дворец, парк и музей живописи, а суммарная стоимость экскурсий не превышала 650 рублей. В ответе запишите какой-нибудь один набор номеров экскурсий без пробелов, запятых и других дополнительных символов.",
+        "kes": [
+          "1.8 Преобразование выражений 6.1 Описательная статистика"
+        ]
+      },
+      "721742": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В сосуде, имеющем форму конуса, уровень жидкости достигает 1 2 высоты. Объём сосуда равен 640 мл. Найдите объём налитой жидкости. Ответ дайте в миллилитрах.",
+        "kes": [
+          "7.4 Тела и поверхности вращения"
+        ]
+      },
+      "74004D": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На окружности с центром O отмечены точки A и B так, что ∠ A O B = 5 ° . Длина меньшей дуги A B равна 2. Найдите длину большей дуги.",
+        "kes": []
+      },
+      "7A734D": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Кондитер испёк 40 печений, из них 10 печений он посыпал корицей, а 20 печений посыпал сахаром (кондитер может посыпать одно печенье и корицей, и сахаром, а может вообще ничем не посыпать). Выберите все утверждения, которые верны при указанных условиях.",
+        "kes": [
+          "5.2 Логика"
+        ]
+      },
+      "79FF45": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения 3 x + 2 = 27 4 − x",
+        "kes": []
+      },
+      "7F1C45": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В параллелограмме A B C D известно, что A B = 10 , A C = B D = 26 . Найдите площадь параллелограмма.",
+        "kes": []
+      },
+      "7A2F4A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "На координатной прямой отмечены точки A , B , C и D . Число m равно − 2,2 . Каждой точке соответствует одно из чисел в правом столбце. Установите соответствие между указанными точками и числами. ТОЧКИ ЧИСЛА A B C D 1) 3 − m 2) − 2 m 3) m + 2 4) m 2 В таблице для каждой точки укажите номер соответствующего числа.",
+        "kes": [
+          "2.5 Целые и дробно-рациональные неравенства 2.9 Системы и совокупности уравнений и неравенств"
+        ]
+      },
+      "72634A": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Найдите корень уравнения log 1 2 ( 9 − 4 x ) − log 1 2 1 3 = log 1 2 15.",
+        "kes": [
+          "2.4 Показательные и логарифмические уравнения"
+        ]
+      },
+      "742B4C": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "В чемпионате по гимнастике участвуют 64 спортсменки: 20 из Японии, 28 из Китая, остальные — из Кореи. Порядок, в котором выступают гимнастки, определяется жребием. Найдите вероятность того, что спортсменка, выступающая первой, окажется из Кореи.",
+        "kes": [
+          "6.2 Вероятность"
+        ]
+      },
+      "73E24C": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Файл размером 675 Мбайт скачался за 9 минут (скорость загрузки считайте постоянной). За сколько минут скачается файл размером 975 Мбайт, если скорость загрузки останется прежней?",
+        "kes": [
+          "1.8 Преобразование выражений"
+        ]
+      },
+      "7B394C": {
+        "exam_number": null,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        "parser_detected_exam_number": null,
+        "question": "Даны два конуса. Радиус основания и образующая первого конуса равны соответственно 4 и 6, а второго — 2 и 8. Во сколько раз площадь боковой поверхности первого конуса больше площади боковой поверхности второго?",
+        "kes": []
+      }
+    }
+  },
+  "items": [
+    {
+      "qid": "4FF344",
+      "guid": "00011EA767B997BD431096F9DE1CA7F1",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Поступивший в продажу в сентябре мобильный телефон стоил 2400 рублей. В октябре он стал стоить 1320 рублей. На сколько процентов снизилась цена мобильного телефона в период с сентября по октябрь?",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+      ]
+    },
+    {
+      "qid": "4DB040",
+      "guid": "0024726FE436AC4746064B8EA582E19D",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения ( 1 4 ) x − 6 = 1 64 .",
+      "kes": [
+        "2.4 Показательные и логарифмические уравнения"
+      ]
+    },
+    {
+      "qid": "496A40",
+      "guid": "002DB930E40A887944ED4C0F49E9DF34",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Перила лестницы дачного дома для надёжности укреплены посередине вертикальным столбом. Найдите высоту l этого столба, если наименьшая высота h 1 перил равна 2,1 м, а наибольшая высота h 2 равна 3,1 м. Ответ дайте в метрах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "47F947",
+      "guid": "00313BCD2FDE95E94A592C88C0277C31",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В треугольнике A B C угол C равен 90 ° , A B = 20, A C = 2 19 . Найдите cos B .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "402147",
+      "guid": "0036256F928EBB414C7B721CAEE5E0F5",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Любовь Игнатьевна собирается в туристическую поездку на трое суток в некоторый город. В таблице дана информация о гостиницах в этом городе со свободными номерами на время её поездки. Название гостиницы Рейтинг гостиницы Расстояние до центральной площади (км) Цена номера (руб. за сутки) «Южная» 9,1 3,4 3500 «Уют-плюс» 8,2 2,2 3100 «Центральная» 8,3 1,9 4000 «Вокзальная» 9,8 2,7 3300 «Турист» 8,5 2,3 3600 «Эльдорадо» 7,6 2,1 2800 Любовь Игнатьевна хочет остановиться в гостинице, которая находится не дальше 2,4 км от центральной площади города и цена номера в которой не превышает 3500 рублей за сутки. Среди гостиниц, удовлетворяющих этим условиям, выберите гостиницу с наивысшим рейтингом. Сколько рублей стоит проживание в этой гостинице в течение трёх суток?",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+      ]
+    },
+    {
+      "qid": "4F7241",
+      "guid": "005316A9397BBF30459E3850622D849D",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В треугольнике A B C известно, что A B = B C = 15, A C = 24. Найдите длину медианы B M ​ .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "467141",
+      "guid": "0053D58C378A814C4BF94EE54873C8A8",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Закон Гука можно записать в виде F = k x , где F — сила (в ньютонах), с которой растягивают пружину, x — абсолютное удлинение пружины (в метрах), k — коэффициент упругости (в Н/м). Пользуясь этой формулой, найдите x (в метрах), если F = 38 Н и k = 2 Н/м.",
+      "kes": [
+        "2.1 Целые и дробно-рациональные уравнения"
+      ]
+    },
+    {
+      "qid": "4E3141",
+      "guid": "005EC5EF1F72A662458E3DA4E11B66E6",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Для приготовления фарша взяли говядину и баранину в отношении 7 : 3 соответственно. Какой процент в фарше составляет баранина?",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+      ]
+    },
+    {
+      "qid": "490442",
+      "guid": "0062B09FED66924B42F8B65CB8BD1FEB",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В основании прямой призмы лежит прямоугольный треугольник, один из катетов которого равен 3, а гипотенуза равна 3 5 . Найдите объём призмы, если её высота равна 5.",
+      "kes": []
+    },
+    {
+      "qid": "48DE4D",
+      "guid": "0077FC709EB796A94701C376728625AA",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В треугольнике A B C угол C равен 90 ° ​ , A B = 5, A C = 21 . Найдите sin A .",
+      "kes": [
+        "1.5 Синус, косинус и тангенс числового аргумента. Арксинус, арккосинус, арктангенс числового аргумента 7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "4FFC45",
+      "guid": "00811A498683AD3A4D74B6D1C038CF58",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На шести карточках написаны цифры 5; 5; 6; 7; 8; 9 (по одной цифре на каждой карточке). В выражении квадратики заменили карточками из данного набора. Оказалось, что полученная сумма делится на 10, но не делится на 20. В ответе запишите какую-нибудь одну такую сумму.",
+      "kes": [
+        "1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "498C45",
+      "guid": "008FBAE825C59A334B1765B6C4905AF6",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Десять столбов соединены между собой проводами так, что от каждого столба отходит ровно 9 проводов. Сколько всего проводов протянуто между этими десятью столбами?",
+      "kes": []
+    },
+    {
+      "qid": "43F64A",
+      "guid": "0091ED1ED5268E154A03200C9E0B6D58",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В треугольнике A B C известно, что A B = B C = 25, A C = 14. Найдите площадь треугольника A B C .",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "4B9A4C",
+      "guid": "00AB49328002B1814BBBEEEDD648E319",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В основании прямой призмы лежит прямоугольный треугольник, один из катетов которого равен 6, а гипотенуза равна 85 . Найдите объём призмы, если её высота равна 3.",
+      "kes": []
+    },
+    {
+      "qid": "47BD49",
+      "guid": "00B43714040ABC424A56DD690A663752",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В треугольнике A B C угол C равен 90 ° , C H — высота, B C = 16 , sin A = 0,25 . Найдите длину отрезка B H .",
+      "kes": []
+    },
+    {
+      "qid": "493C49",
+      "guid": "00BEBA3BCA6EB5654321DB2A2F8F9326",
+      "parser_detected_exam_number": null,
+      "answer_type": "Установление соответствия",
+      "question": "Установите соответствие между функциями и характеристиками этих функций. ФУНКЦИИ ХАРАКТЕРИСТИКИ А) y = 2 x − 3 Б) y = x 2 − x + 2 В) y = 4 x − x 2 Г) y = 5 − 3 x 1) функция возрастающая 2) функция убывающая 3) функция имеет точку минимума 4) функция имеет точку максимума В таблице под каждой буквой укажите соответствующий номер.",
+      "kes": [
+        "3.2 Область определения и множество значений функции. Нули функции. Промежутки знакопостоянства. Промежутки монотонности функции. Максимумы и минимумы функции. Наибольшее и наименьшее значение функции на промежутке"
+      ]
+    },
+    {
+      "qid": "43D94E",
+      "guid": "00C7EBE6E387B8864B16C5C0ED59DFBF",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В параллелограмме A B C D диагонали делят его углы пополам и равны 10 и 24. Найдите периметр параллелограмма A B C D .",
+      "kes": []
+    },
+    {
+      "qid": "4C1346",
+      "guid": "00D5AEAC4F94955D4847840552D1ACD1",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В летнем лагере 249 детей и 28 воспитателей. В одном автобусе можно перевозить не более 45 пассажиров. Какое наименьшее количество таких автобусов понадобится, чтобы за один раз перевезти всех из лагеря в город?",
+      "kes": [
+        "1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "494843",
+      "guid": "00E0BF221C6FBC694DBF27BD5FB81D7C",
+      "parser_detected_exam_number": null,
+      "answer_type": "Выбор ответов из предложенных вариантов",
+      "question": "В некоторый момент температура воздуха в Москве была равна 3 ° С . В этот же момент в Архангельске было на 4 ° С холоднее, чем в Москве, а в Махачкале — на 3 ° С теплее, чем в Москве. Выберите все утверждения, которые были верны в этот момент при указанных условиях.",
+      "kes": [
+        "3.1 Функция, способы задания функции. График функции. Взаимно обратные функции. Чётные и нечётные функции. Периодические функции 3.2 Область определения и множество значений функции. Нули функции. Промежутки знакопостоянства. Промежутки монотонности функции. Максимумы и минимумы функции. Наибольшее и наименьшее значение функции на промежутке 5.2 Логика"
+      ]
+    },
+    {
+      "qid": "4FF948",
+      "guid": "00F11BB6C613BE1C45F99CC0595990FD",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Вася, Петя, Коля и Лёша бросили жребий — кому начинать игру. Найдите вероятность того, что начинать игру будет Коля.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "F74C4F",
+      "guid": "01103A182B12BF2A44FF7D209D02F3FF",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В таблице показано расписание пригородных электропоездов по направлению Москва Курская – Тула. Номер электропоезда Москва Курская Тула Время в пути 1 10:22 13:47 3:25 2 14:59 18:47 3:48 3 17:55 19:51 1:56 4 18:00 20:19 2:19 5 20:28 23:56 3:28 Какой из электропоездов Москва Курская – Тула проводит в пути меньше всего времени? В ответе укажите номер этого электропоезда.",
+      "kes": [
+        "6.1 Описательная статистика"
+      ]
+    },
+    {
+      "qid": "FE0640",
+      "guid": "0122CD8C393CAE7F461B5C5D4B64838A",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "У бабушки 20 чашек: 15 с красными цветами, остальные с синими. Бабушка наливает чай в случайно выбранную чашку. Найдите вероятность того, что это будет чашка с синими цветами.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "F8A540",
+      "guid": "0129F87A31A8AEE34C445D2505D0E096",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В трапеции A B C D известно, что A B = C D , ∠ B D A = 54 ° и ∠ B D C = 23 ° . Найдите величину угла A B D . Ответ дайте в градусах.",
+      "kes": []
+    },
+    {
+      "qid": "FD1E47",
+      "guid": "01357C138804B9CF4CFBFEB48CBA04C7",
+      "parser_detected_exam_number": null,
+      "answer_type": "Установление соответствия",
+      "question": "Установите соответствие между величинами и их возможными значениями: к каждому элементу первого столбца подберите соответствующий элемент из второго столбца. ВЕЛИЧИНЫ ЗНАЧЕНИЯ А) масса футбольного мяча Б) масса дождевой капли В) масса взрослого бегемота Г) масса стиральной машины 1) 1 8 кг 2) 2,8 т 3) 20 мг 4) 450 г В таблице под каждой буквой, соответствующей величине, укажите номер её возможного значения.",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+      ]
+    },
+    {
+      "qid": "F73247",
+      "guid": "013E36B8545382324AE24921CDF1D8DE",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения ( 5 − 3 ) 2 5 − 8 .",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби 1.4 Степень с целым показателем. Степень с рациональным показателем. Свойства степени 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "F3734B",
+      "guid": "0143EE32A5C8BA734B68F60A3E4A8C7B",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Решите уравнение 3 x − 8 = 5 .",
+      "kes": []
+    },
+    {
+      "qid": "FC884B",
+      "guid": "014FAF9F4CAF87054D94F3771C5A5AFB",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Взяли несколько досок и распилили их. Всего сделали 13 поперечных распилов, в итоге получилось 18 кусков. Сколько досок взяли?",
+      "kes": []
+    },
+    {
+      "qid": "F24642",
+      "guid": "01606DE90061A1AB49B4C9D748F9D5AF",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На рисунке жирными точками показана цена никеля на момент закрытия биржевых торгов во все рабочие дни с 10 по 26 ноября 2008 года. По горизонтали указаны числа месяца, по вертикали — цена никеля (в долларах США) за тонну. Для наглядности жирные точки на рисунке соединены линиями. Определите по рисунку наименьшую цену никеля на момент закрытия торгов в период с 10 по 17 ноября включительно. Ответ дайте в долларах США за тонну.",
+      "kes": [
+        "3.2 Область определения и множество значений функции. Нули функции. Промежутки знакопостоянства. Промежутки монотонности функции. Максимумы и минимумы функции. Наибольшее и наименьшее значение функции на промежутке"
+      ]
+    },
+    {
+      "qid": "FF0042",
+      "guid": "016212D3CB76A5DA483C74F78C8BBA26",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения 3,2 − 5,7 2,5 .",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "FB2C42",
+      "guid": "01664A42DEBD9BDC4D1B3D913681F228",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Для печати на 3 D -принтере двухцветного конуса используются три параметра: радиус основания, угол наклона образующей к основанию и точка смены цвета на образующей. В программу введены: радиус 4 см, угол 60 ° , точка смены цвета — середина образующей. На каком расстоянии от вершины конуса будет отмечена точка смены цвета? Ответ дайте в сантиметрах.",
+      "kes": []
+    },
+    {
+      "qid": "F93B42",
+      "guid": "016EB4E4BC81B1884B5B4F8152B07184",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения 5,6 ⋅ 5,5 + 0,7.",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+      ]
+    },
+    {
+      "qid": "F98942",
+      "guid": "016FBB6368448E0A47A65582055515D6",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Хозяин договорился с рабочими, что они выкопают ему колодец на следующих условиях: за первый метр он заплатит им 4200 рублей, а за каждый следующий метр — на 1300 рублей больше, чем за предыдущий. Сколько рублей хозяин должен будет заплатить рабочим, если они выкопают колодец глубиной 11 метров?",
+      "kes": []
+    },
+    {
+      "qid": "FB114D",
+      "guid": "017545D66E3E87364C84F044EFA60C32",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Участок земли для строительства дачи имеет форму прямоугольника, стороны которого равны 40 м и 30 м. Одна из бóльших сторон участка идёт вдоль реки, а три остальные стороны нужно обнести забором. Найдите длину этого забора. Ответ дайте в метрах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "FBAD4D",
+      "guid": "017947BCD91EAF63406286B5D18E0217",
+      "parser_detected_exam_number": null,
+      "answer_type": "Установление соответствия",
+      "question": "Число m равно log 2 5. Каждому из четырёх чисел в левом столбце соответствует отрезок, которому оно принадлежит. Установите соответствие между числами и отрезками из правого столбца. ЧИСЛА ОТРЕЗКИ А) m − 2 Б) m 2 В) 4 − m Г) 6 m 1) [ 0 ; 1 ] 2) [ 1 ; 2 ] 3) [ 2 ; 3 ] 4) [ 4 ; 6 ] Запишите в приведённой в ответе таблице под каждой буквой соответствующий отрезку номер.",
+      "kes": [
+        "1.6 Логарифм числа. Десятичные и натуральные логарифмы 2.5 Целые и дробно-рациональные неравенства"
+      ]
+    },
+    {
+      "qid": "FC644D",
+      "guid": "017DA0C92F2292CC40D32B1F6C3DC701",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Диагональ прямоугольного экрана телевизора равна 70 см, а высота экрана 42 см. Найдите ширину экрана. Ответ дайте в сантиметрах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "F39F45",
+      "guid": "018BE1CC18F9945F4C6744BB72B3492E",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В городском парке имеется пять аттракционов: карусель, колесо обозрения, автодром, «Ромашка» и «Весёлый тир». В кассах продаётся шесть видов билетов, каждый из которых позволяет посетить один или два аттракциона. Сведения о стоимости билетов представлены в таблице. Номер билета Набор аттракционов Стоимость (руб.) 1 «Весёлый тир», автодром 300 2 Колесо обозрения, «Весёлый тир» 400 3 Автодром, «Ромашка» 400 4 Колесо обозрения 150 5 Карусель, «Ромашка» 300 6 Карусель, колесо обозрения 350 Какие билеты должен купить Андрей, чтобы посетить все пять аттракционов и затратить не более 750 рублей? В ответе укажите какой-нибудь один набор номеров билетов без пробелов, запятых и других дополнительных символов.",
+      "kes": []
+    },
+    {
+      "qid": "F1FD4A",
+      "guid": "0191570FA059A8CB40E968E7FF0222E9",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Турист подбирает экскурсии. Сведения об экскурсиях представлены в таблице. Номер экскурсии Посещаемые объекты Стоимость (руб.) 1 Музей живописи, парк 450 2 Загородный дворец, крепость 25 0 3 Загородный дворец, музей живописи 200 4 Парк 20 0 5 Загородный дворец 250 6 Крепость 1 5 0 Пользуясь таблицей, подберите набор экскурсий так, чтобы турист посетил четыре объекта: крепость, загородный дворец, парк и музей живописи, а суммарная стоимость экскурсий не превышала 650 рублей. В ответе укажите какой-нибудь один набор номеров экскурсий без пробелов, запятых и других дополнительных символов.",
+      "kes": []
+    },
+    {
+      "qid": "F7134A",
+      "guid": "01953E006C33B07C429A19A98B1D01A9",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения 7 3 : ( 5 9 − 2 5 ) .",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "F2824C",
+      "guid": "01AF66ACD5D6B6854B3C899203FBB10E",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Для обработки дачного участка дачнику необходимо приобрести: лопату, тяпку, вилы и грабли. В магазине продаются наборы инструментов, некоторые наборы состоят только из одного инструмента. Цены приведены в таблице. № Набора Инструменты Стоимость (руб. за штуку) 1 лопата 180 2 вилы, грабли 380 3 тяпка, лопата 380 4 грабли 150 5 тяпка 140 6 вилы, лопата 440 Пользуясь таблицей, соберите полный комплект необходимых инструментов так, чтобы суммарная стоимость была наименьшей. В ответе для собранного комплекта укажите номера наборов без пробелов, запятых и других дополнительных символов.",
+      "kes": []
+    },
+    {
+      "qid": "F12249",
+      "guid": "01B65633DD51AED44D06D17199E72CB3",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Имеется два сплава. Первый содержит 35 % никеля, второй — 50 % никеля. Из этих двух сплавов получили третий сплав, содержащий 45 % никеля. Масса первого сплава равна 35 кг. На сколько килограммов масса первого сплава была меньше массы второго?",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+      ]
+    },
+    {
+      "qid": "F1D149",
+      "guid": "01B75546574CBE574539D253541D0561",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения 27 20 : 9 4 − 0,5 .",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "F4734E",
+      "guid": "01C30EDC488F8A24466448701741B317",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения 8 ( 6 + x ) + 2 x = 8.",
+      "kes": [
+        "2.1 Целые и дробно-рациональные уравнения"
+      ]
+    },
+    {
+      "qid": "FCB64E",
+      "guid": "01C4AD274081B9ED451819E775982760",
+      "parser_detected_exam_number": null,
+      "answer_type": "Выбор ответов из предложенных вариантов",
+      "question": "Школа приобрела стол, доску, магнитофон и принтер. Известно, что принтер дороже магнитофона, а доска дешевле магнитофона и дешевле стола. Выберите все утверждения, которые верны при указанных условиях.",
+      "kes": [
+        "5.2 Логика"
+      ]
+    },
+    {
+      "qid": "FCBC46",
+      "guid": "01D4AA4A7DFEA17E40419221BC1F62EB",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "План местности разбит на клетки. Каждая клетка обозначает квадрат 1 м ? 1 м. Найдите площадь участка, изображённого на плане. Ответ дайте в квадратных метрах.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "F4D146",
+      "guid": "01D705552F50AE2C44CCFFBA3A48146E",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В треугольнике A B C угол C равен 90 ° , A B = 25 , A C = 24 . Найдите cos B .",
+      "kes": []
+    },
+    {
+      "qid": "FE6043",
+      "guid": "01EDC27AC149ADDC4093A86A13AE73DD",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В равнобедренном треугольнике A B C основание A C = 40 , tg A = 9 8 . Найдите площадь треугольника A B C .",
+      "kes": []
+    },
+    {
+      "qid": "FB0748",
+      "guid": "01F243C45114909D4C47C7EB61905932",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите объём правильной четырёхугольной пирамиды, сторона основания которой равна 4, а боковое ребро равно 2 11 .",
+      "kes": [
+        "7.3 Многогранники"
+      ]
+    },
+    {
+      "qid": "F6A648",
+      "guid": "01F9DD0786D9A9234FBD9049A4F6D09D",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Перевести температуру из шкалы Фаренгейта в шкалу Цельсия позволяет формула t C = 5 9 ( t F − 32 ) , где t C — температура в градусах по шкале Цельсия, t F — температура в градусах по шкале Фаренгейта. Скольким градусам по шкале Цельсия соответствует 95 градусов по шкале Фаренгейта?",
+      "kes": []
+    },
+    {
+      "qid": "000B44",
+      "guid": "02022476A81E9D9E49FD8170916E1CA2",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения",
+      "kes": []
+    },
+    {
+      "qid": "0D0844",
+      "guid": "02027FC16A709B3D46F365FAFD46652C",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На экзамене по геометрии школьник отвечает на один вопрос из списка экзаменационных вопросов. Вероятность того, что это вопрос по теме «Тригонометрия», равна 0,1. Вероятность того, что это вопрос по теме «Вписанная окружность», равна 0,3. Вопросов, которые одновременно относятся к этим двум темам, нет. Найдите вероятность того, что на экзамене школьнику достанется вопрос по одной из этих двух тем.",
+      "kes": []
+    },
+    {
+      "qid": "067644",
+      "guid": "0203DDF5AA4B83314E021F076FF91323",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Призёрами городской олимпиады по математике стали 25 учащихся, что составило 5 % от числа участников. Сколько человек участвовало в олимпиаде?",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+      ]
+    },
+    {
+      "qid": "040A4F",
+      "guid": "021209FD7D338E7B4735CB7E2329FDC9",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В сосуд, содержащий 5 кг 27-процентного водного раствора вещества, добавили 4 кг воды. Сколько процентов составляет концентрация получившегося раствора?",
+      "kes": [
+        "2.1 Целые и дробно-рациональные уравнения"
+      ]
+    },
+    {
+      "qid": "0F274F",
+      "guid": "021613974397A08241E7FCD68E91008B",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На борту самолёта 26 мест расположены рядом с запасными выходами и 10 мест — за перегородками, разделяющими салоны. Остальные места неудобны для пассажира высокого роста. Пассажир Д. высокого роста. Найдите вероятность того, что на регистрации при случайном выборе места пассажиру Д. достанется удобное место, если всего в самолёте 300 мест.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "0F324F",
+      "guid": "021E1640E91CB53A477CEF6C34F7F004",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "При строительстве дома фирма использует один из вариантов фундамента: бетонный или пеноблочный. Для фундамента из пеноблоков необходимо 3 кубометра пеноблоков и 6 мешков цемента. Для бетонного фундамента необходимо 4 тонны щебня и 25 мешков цемента. Кубометр пеноблоков стоит 2700 рублей, щебень стоит 800 рублей за тонну, а мешок цемента стоит 270 рублей. Сколько рублей будет стоить материал для фундамента, если выбрать наиболее дешёвый вариант?",
+      "kes": [
+        "1.1 Натуральные и целые числа. Признаки делимости целых чисел 1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+      ]
+    },
+    {
+      "qid": "092C40",
+      "guid": "0226BAC0D3DEA11F431BFE427B0D75E3",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения ( 24 − 6 ) ⋅ 6 .",
+      "kes": [
+        "1.3 Арифметический корень натуральной степени. Действия с арифметическими корнями натуральной степени 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "09AD40",
+      "guid": "0229B765F5B7B1134199ACA51CF95D8C",
+      "parser_detected_exam_number": null,
+      "answer_type": "Выбор ответов из предложенных вариантов",
+      "question": "В жилых домах, в которых больше 12 этажей, установлены электрические плиты вместо газовых. Выберите утверждения, которые верны при приведённом условии.",
+      "kes": []
+    },
+    {
+      "qid": "03F947",
+      "guid": "0231EB29ED12B84A4387ACE02BCBDB02",
+      "parser_detected_exam_number": null,
+      "answer_type": "Установление соответствия",
+      "question": "Каждому из четырёх неравенств в левом столбце соответствует одно из решений в правом столбце. Установите соответствие между неравенствами и их решениями. НЕРАВЕНСТВА РЕШЕНИЯ А) Б) В) Г) 1) 2) 3) 4) Запишите в приведённой в ответе таблице под каждой буквой соответствующий решению номер.",
+      "kes": [
+        "2.7 Показательные и логарифмические неравенства"
+      ]
+    },
+    {
+      "qid": "09A347",
+      "guid": "0239BEC1F38594864C569021FA9AA63A",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Квартира состоит из комнаты, кухни, коридора и санузла (см. чертёж). Кухня имеет размеры 3 м × 4 м , санузел — 1,5 м × 2 м , длина коридора 6 м. Найдите площадь комнаты (в квадратных метрах).",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "0A6F47",
+      "guid": "023D91D6FE3B84EC466C6E6AB00217EE",
+      "parser_detected_exam_number": null,
+      "answer_type": "Установление соответствия",
+      "question": "На рисунках изображены графики функций и касательные, проведённые к ним в точке с абсциссой x 0 . Установите соответствие между графиками функций и значениями производной этих функций в точке x 0 . ГРАФИКИ А) Б) В) Г) ЗНАЧЕНИЯ ПРОИЗВОДНОЙ 1) − 1 3 2) − 1,25 3) 0,6 4) 3 В таблице под каждой буквой укажите соответствующий номер значения производной.",
+      "kes": [
+        "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "014241",
+      "guid": "0250568D2B1FACBA44E0C63BA466AFE0",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Пачка сливочного масла стоит 275 рублей. Пенсионерам магазин делает скидку 20 %. Сколько рублей стоит пачка масла для пенсионера?",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+      ]
+    },
+    {
+      "qid": "07F341",
+      "guid": "02513E966442970F449C61CDC551A987",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На окружности с центром O и диаметром A B отмечена точка C так, что угол C O B равен 120 ° ​ , A C = 23. Найдите длину диаметра окружности.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "015541",
+      "guid": "0258587B983097254740831C9F3AAACF",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Пешеход и велосипедист одновременно отправились из посёлков, расстояние между которыми 36 км, навстречу друг другу. Они встретились через 2 часа. Скорость велосипедиста на 8 км/ч больше скорости пешехода. Найдите скорость пешехода. Ответ дайте в км/ч.",
+      "kes": []
+    },
+    {
+      "qid": "0FF842",
+      "guid": "02611F696CA88D304D215F29B826ADB5",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На олимпиаде по обществознанию 350 участников собираются разместить в трёх аудиториях: в первых двух аудиториях — по 140 человек, оставшихся — в запасной аудитории в другом корпусе. Найдите вероятность того, что случайно выбранный участник олимпиады попадёт в запасную аудиторию.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "0F234D",
+      "guid": "02761E112A5E973E4939C12C71B61850",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В параллелограмме A B C D диагонали являются биссектрисами его углов, A B = 35 , A C = 42 . Найдите B D .",
+      "kes": []
+    },
+    {
+      "qid": "087245",
+      "guid": "0283F60C9E3494D94075E9879E848AEC",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Колесо имеет 6 спиц. Углы между любыми двумя соседними спицами равны. Найдите величину угла (в градусах), который образуют две соседние спицы.",
+      "kes": [
+        "7.1 Фигуры на плоскости"
+      ]
+    },
+    {
+      "qid": "082745",
+      "guid": "0286F34187C4A37841D23CD65C56B2A1",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Рейтинговое агентство определяет рейтинг микроволновых печей на основе средней цены P (в рублях за штуку), а также показателей функциональности F , качества Q и дизайна D . Рейтинг R вычисляется по формуле R = 8 ( F + Q ) + 4 D − 0,01 P . В таблице даны цены и показатели четырёх моделей микроволновых печей. Модель печи Средняя цена Функциональность Качество Дизайн А 2200 2 1 3 Б 4100 1 4 3 В 3600 4 3 0 Г 3900 4 3 1 Найдите наименьший рейтинг микроволновой печи из представленных в таблице моделей.",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "07EE45",
+      "guid": "028C3C42DEDB8343479B3E09349879FE",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Вычеркните в числе 85417627 три цифры так, чтобы получившееся число делилось на 18. В ответе запишите какое-нибудь одно такое число.",
+      "kes": [
+        "1.1 Натуральные и целые числа. Признаки делимости целых чисел"
+      ]
+    },
+    {
+      "qid": "02B74A",
+      "guid": "0294632917AD86A140D8627EFB4FFC8B",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения 7 3 27 ⋅ 3 .",
+      "kes": []
+    },
+    {
+      "qid": "01D64A",
+      "guid": "02975DC6F50B8D7240902F6E0B02D696",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Закон Гука можно записать в виде F = k x , где F — сила (в ньютонах), с которой растягивают пружину, x — абсолютное удлинение пружины (в метрах), а k — коэффициент упругости (в Н/м). Пользуясь этой формулой, найдите x (в метрах), если F = 90 Н и k = 5 Н/м.",
+      "kes": [
+        "1.8 Преобразование выражений 2.1 Целые и дробно-рациональные уравнения"
+      ]
+    },
+    {
+      "qid": "08D94A",
+      "guid": "0297FBE7A624B1174008609DBC2FB445",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Вероятность того, что стекло мобильного телефона разобьётся при падении на твёрдую поверхность, равна 0,84. Найдите вероятность того, что при падении на твёрдую поверхность стекло мобильного телефона не разобьётся .",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "055A4A",
+      "guid": "0298897758FC8A664CA057110BAEC8BD",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения 2 ⋅ 3 3 + 4 ⋅ 3 2 ​ .",
+      "kes": [
+        "1.4 Степень с целым показателем. Степень с рациональным показателем. Свойства степени 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "01A24A",
+      "guid": "0299567178EABE5542794B2436C211E4",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Шоколадка стоит 25 рублей. В воскресенье в супермаркете действует специальное предложение: заплатив за две шоколадки, покупатель получает три (одну в подарок). Сколько шоколадок можно получить на 180 рублей в воскресенье?",
+      "kes": [
+        "1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "05C94A",
+      "guid": "029A8BAB43A7B02F4128CD422CE23847",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Список заданий викторины состоял из 55 вопросов. За каждый правильный ответ ученик получал 9 очков, за неправильный ответ с него списывали 17 очков, а при отсутствии ответа давали 0 очков. На сколько вопросов ученик, набравший 153 очка, не дал никаких ответов, если известно, что по крайней мере один раз он ошибся и по крайней мере на 1 вопрос не дал ответа?",
+      "kes": []
+    },
+    {
+      "qid": "00D449",
+      "guid": "02B7208AA1E9AA314DA27D749AEF5191",
+      "parser_detected_exam_number": null,
+      "answer_type": "Установление соответствия",
+      "question": "На рисунках изображены графики функций и касательные, проведённые к ним в точке с абсциссой x 0 ​ . Установите соответствие между графиками функций и значениями производной этих функций в точке x 0 ​ . ГРАФИКИ А) Б) В) Г) ЗНАЧЕНИЯ ПРОИЗВОДНОЙ 1) 1,25 2) − 0,25 3) 0,4 4) − 5 В таблице под каждой буквой укажите соответствующий номер значения производной.",
+      "kes": [
+        "4.2 Применение производной к исследованию функций на монотонность и экстремумы. Нахождение наибольшего и наименьшего значения функции на отрезке"
+      ]
+    },
+    {
+      "qid": "025E49",
+      "guid": "02B86C298288BE8444A7A0084E42CA98",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На экзамене будет 30 билетов, Серёжа не выучил 9 из них. Найдите вероятность того, что ему попадётся выученный билет.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "0D9C49",
+      "guid": "02BB7A78713397C345EDB0DE8F7E7868",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите трёхзначное натуральное число, которое при делении и на 5, и на 16 даёт равные ненулевые остатки и первая цифра в записи которого является суммой двух других его цифр. В ответе запишите какое-нибудь одно такое число.",
+      "kes": [
+        "1.1 Натуральные и целые числа. Признаки делимости целых чисел 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "0F6449",
+      "guid": "02BD10EA5D20BA0E48C089F2BFA4D14F",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения log 1,2 ( 2 x − 3 ) − log 1,2 ​ 2 = log 1,2 7.",
+      "kes": []
+    },
+    {
+      "qid": "063749",
+      "guid": "02BED334D717957F4F0A3F32DADE1411",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Число хвойных деревьев в парке относится к числу лиственных как 9:16. Других деревьев в парке нет. Сколько процентов деревьев в парке составляют лиственные?",
+      "kes": []
+    },
+    {
+      "qid": "06294E",
+      "guid": "02C6DBCFF1758AB643B8851C460FFFD1",
+      "parser_detected_exam_number": null,
+      "answer_type": "Установление соответствия",
+      "question": "Каждому из четырех неравенств в левом столбце соответствует одно из решений в правом столбце. Установите соответствие между неравенствами и их решениями. НЕРАВЕНСТВА РЕШЕНИЯ А) Б) В) Г) 1) 2) 3) 4) Впишите в приведённую в ответе таблицу под каждой буквой соответствующий номер решения.",
+      "kes": []
+    },
+    {
+      "qid": "07554E",
+      "guid": "02C8389D8E9E9A9148D4F8CD02801D33",
+      "parser_detected_exam_number": null,
+      "answer_type": "Выбор ответов из предложенных вариантов",
+      "question": "В компании из 40 человек 25 пользуются социальной сетью «Одноклассники», а 20 — социальной сетью «ВКонтакте». Выберите все утверждения, которые верны при указанных условиях.",
+      "kes": [
+        "5.2 Логика"
+      ]
+    },
+    {
+      "qid": "0A894E",
+      "guid": "02CF9B218FC0B4094B579C35B41E4FEA",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В коробке вперемешку лежат чайные пакетики с чёрным и зелёным чаем, одинаковые на вид, причём пакетиков с чёрным чаем в 4 раза больше, чем пакетиков с зелёным. Найдите вероятность того, что случайно выбранный из этой коробки чайный пакетик окажется с зелёным чаем.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "094B43",
+      "guid": "02E0B4D3C3A89F5849F127E224900489",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения log 2 16 − log 2 4 .",
+      "kes": []
+    },
+    {
+      "qid": "0A3343",
+      "guid": "02EE9E086432BAE24E8C22E1609CA273",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Чтобы перевести температуру из шкалы Цельсия в шкалу Фаренгейта, пользуются формулой t F = 1,8 t C + 32 , где t C — температура в градусах по шкале Цельсия, t F — температура в градусах по шкале Фаренгейта. Скольким градусам по шкале Фаренгейта соответствует 99 градусов по шкале Цельсия?",
+      "kes": []
+    },
+    {
+      "qid": "054A48",
+      "guid": "02F0894A497588ED4FE78CA22678EA03",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В технических вузах собираются учиться 36 выпускников школы. Они составляют 30 % от числа выпускников. Сколько в школе выпускников?",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+      ]
+    },
+    {
+      "qid": "0AC548",
+      "guid": "02FA9835FABF8F98431ACF4F2D5F83F1",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Второй закон Ньютона можно записать в виде F = m a , где F — сила (в ньютонах), действующая на тело, m — его масса (в килограммах), a — ускорение (в м/с 2 ), с которым движется тело. Найдите m (в килограммах), если F = 188 Н и a = 47 м/с 2 ​ .",
+      "kes": [
+        "1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "7B444F",
+      "guid": "0310408116AB9405448A6892503EE0FF",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения 392 8 .",
+      "kes": [
+        "1.3 Арифметический корень натуральной степени. Действия с арифметическими корнями натуральной степени 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "753C47",
+      "guid": "033E8A576799B5CB45D150AFCC937893",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Вычеркните в числе 26583542 три цифры так, чтобы получившееся число делилось на 15. В ответе запишите какое-нибудь одно получившееся число.",
+      "kes": [
+        "1.1 Натуральные и целые числа. Признаки делимости целых чисел 1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "7D0841",
+      "guid": "03527FCDDCF3B213404D8E3021D452A8",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите значение выражения",
+      "kes": []
+    },
+    {
+      "qid": "75DD41",
+      "guid": "0357875D678CAF064BF8F89A0C80820D",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В начале года число абонентов телефонной компании «Юг» составляло 300 тыс. человек, а в конце года их стало 345 тыс. человек. На сколько процентов увеличилось за год число абонентов этой компании?",
+      "kes": [
+        "1.2 Рациональные числа. Обыкновенные и десятичные дроби, проценты, бесконечные периодические дроби"
+      ]
+    },
+    {
+      "qid": "739941",
+      "guid": "035BEB8B730BB5C7455EE0D44DBC7EDD",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Турист подбирает экскурсии. Сведения об экскурсиях представлены в таблице. Номер экскурсии Посещаемые объекты Стоимость (руб.) 1 Загородный дворец 200 2 Крепость 150 3 Музей живописи 250 4 Музей живописи, парк 250 5 Парк, крепость 450 6 Музей живописи, загородный дворец 250 Пользуясь таблицей, подберите набор экскурсий так, чтобы турист посетил четыре объекта: крепость, загородный дворец, парк и музей живописи, а суммарная стоимость экскурсий не превышала 650 рублей. В ответе запишите какой-нибудь один набор номеров экскурсий без пробелов, запятых и других дополнительных символов.",
+      "kes": [
+        "1.8 Преобразование выражений 6.1 Описательная статистика"
+      ]
+    },
+    {
+      "qid": "721742",
+      "guid": "0365633603318EE2483EB2F7C35B0FE1",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В сосуде, имеющем форму конуса, уровень жидкости достигает 1 2 высоты. Объём сосуда равен 640 мл. Найдите объём налитой жидкости. Ответ дайте в миллилитрах.",
+      "kes": [
+        "7.4 Тела и поверхности вращения"
+      ]
+    },
+    {
+      "qid": "74004D",
+      "guid": "0372026BD878A6784B62E0D4AC87B457",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "На окружности с центром O отмечены точки A и B так, что ∠ A O B = 5 ° . Длина меньшей дуги A B равна 2. Найдите длину большей дуги.",
+      "kes": []
+    },
+    {
+      "qid": "7A734D",
+      "guid": "03739E8378EFB1B045BBB749CF47240E",
+      "parser_detected_exam_number": null,
+      "answer_type": "Выбор ответов из предложенных вариантов",
+      "question": "Кондитер испёк 40 печений, из них 10 печений он посыпал корицей, а 20 печений посыпал сахаром (кондитер может посыпать одно печенье и корицей, и сахаром, а может вообще ничем не посыпать). Выберите все утверждения, которые верны при указанных условиях.",
+      "kes": [
+        "5.2 Логика"
+      ]
+    },
+    {
+      "qid": "79FF45",
+      "guid": "0381B1A8725995F141C6D4A34BCEE73A",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения 3 x + 2 = 27 4 − x",
+      "kes": []
+    },
+    {
+      "qid": "7F1C45",
+      "guid": "03851A8E2485B97A4E7150C095F08FF5",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В параллелограмме A B C D известно, что A B = 10 , A C = B D = 26 . Найдите площадь параллелограмма.",
+      "kes": []
+    },
+    {
+      "qid": "7A2F4A",
+      "guid": "03969173026B8A40450D2887B412A176",
+      "parser_detected_exam_number": null,
+      "answer_type": "Установление соответствия",
+      "question": "На координатной прямой отмечены точки A , B , C и D . Число m равно − 2,2 . Каждой точке соответствует одно из чисел в правом столбце. Установите соответствие между указанными точками и числами. ТОЧКИ ЧИСЛА A B C D 1) 3 − m 2) − 2 m 3) m + 2 4) m 2 В таблице для каждой точки укажите номер соответствующего числа.",
+      "kes": [
+        "2.5 Целые и дробно-рациональные неравенства 2.9 Системы и совокупности уравнений и неравенств"
+      ]
+    },
+    {
+      "qid": "72634A",
+      "guid": "039D6E9CA5989F11471B031C4C71E464",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Найдите корень уравнения log 1 2 ( 9 − 4 x ) − log 1 2 1 3 = log 1 2 15.",
+      "kes": [
+        "2.4 Показательные и логарифмические уравнения"
+      ]
+    },
+    {
+      "qid": "742B4C",
+      "guid": "03A604710C9D98D94F763C4ECA056C5D",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "В чемпионате по гимнастике участвуют 64 спортсменки: 20 из Японии, 28 из Китая, остальные — из Кореи. Порядок, в котором выступают гимнастки, определяется жребием. Найдите вероятность того, что спортсменка, выступающая первой, окажется из Кореи.",
+      "kes": [
+        "6.2 Вероятность"
+      ]
+    },
+    {
+      "qid": "73E24C",
+      "guid": "03ACE6A6B0769FA446A925ED9F8F25A6",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Файл размером 675 Мбайт скачался за 9 минут (скорость загрузки считайте постоянной). За сколько минут скачается файл размером 975 Мбайт, если скорость загрузки останется прежней?",
+      "kes": [
+        "1.8 Преобразование выражений"
+      ]
+    },
+    {
+      "qid": "7B394C",
+      "guid": "03AE4BC0BFE4873B4E7A75ADE108AA88",
+      "parser_detected_exam_number": null,
+      "answer_type": "Краткий ответ",
+      "question": "Даны два конуса. Радиус основания и образующая первого конуса равны соответственно 4 и 6, а второго — 2 и 8. Во сколько раз площадь боковой поверхности первого конуса больше площади боковой поверхности второго?",
+      "kes": []
+    }
+  ]
+}
