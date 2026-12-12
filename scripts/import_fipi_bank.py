@@ -550,7 +550,8 @@ def _save_tasks(
             # Only a reviewed qid mapping may assign an EGE task number.
             exam_number = classification.get("exam_number")
             topic = classification.get("topic") or (f"КЭС: {kes}" if kes else "Без тематической классификации")
-            task_type, checking, answer = _checking_for_task(\n                task, answer_keys, project, subject_code, exam_number, rubrics\n            )
+            task_type, checking, answer = _checking_for_task(
+                task, answer_keys, project, subject_code, exam_number, rubrics\n            )
             existing = conn.execute(
                 "SELECT id FROM tasks WHERE subject_code=? AND source=?",
                 (subject_code, source),
