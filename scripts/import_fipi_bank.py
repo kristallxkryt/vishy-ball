@@ -127,7 +127,7 @@ def _parse_page(html: str) -> list[dict]:
                 if "тип ответа" in label:
                     answer_type = value
                 elif "номер задания" in label or "позиция в ким" in label or "номер в ким" in label:
-                    match = re.search(r"\\b(\\d{1,2})\\b", value)
+                    match = re.search(r"\b(\d{1,2})\b", value)
                     if match:
                         exam_number = int(match.group(1))
                 elif "кэс" in label:
