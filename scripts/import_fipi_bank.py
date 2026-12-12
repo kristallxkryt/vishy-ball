@@ -352,26 +352,36 @@ def _write_review_queue(
         "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     )
     items = []
+    classification_template: dict[str, dict] = {}
     for task in tasks:
+        qid = str(task["qid"])
         items.append({
-            "qid": str(task["qid"]),
+            "qid": qid,
             "guid": str(task["guid"]),
             "parser_detected_exam_number": task.get("exam_number"),
             "answer_type": task.get("answer_type", ""),
             "question": task.get("question", ""),
             "kes": task.get("kes", []),
-            "reviewed_exam_number": None,
+        })
+        # The subjects mapping matches the importer's classification-file schema.
+        # Extra preview fields are ignored by _load_classifications.
+        classification_template[qid] = {
+            "exam_number": None,
             "topic": None,
             "source_url": source_url,
-        })
+            "parser_detected_exam_number": task.get("exam_number"),
+            "question": task.get("question", ""),
+            "kes": task.get("kes", []),
+        }
     payload = {
         "schema_version": 1,
         "subject_code": subject_code,
         "classification_status": "requires_human_review",
         "warning": (
             "parser_detected_exam_number is diagnostic only. "
-            "Fill reviewed_exam_number and topic only after checking the official specification."
+            "Fill exam_number and topic only after checking the official specification."
         ),
+        "subjects": {subject_code: classification_template},
         "items": items,
     }
     target = output_dir / f"{subject_code}_review_queue.json"
