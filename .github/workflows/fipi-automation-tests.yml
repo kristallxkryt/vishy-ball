@@ -9,6 +9,7 @@ on:
       - "scripts/validate_fipi_quality.py"
       - "scripts/retry_fipi_pending.py"
       - "scripts/ai_rubric_advisory.py"
+      - "data/bank/fipi_rubrics_2027.json"
       - "tests/test_fipi_auto_classification.py"
       - "tests/test_fipi_importer.py"
       - "tests/test_fipi_remote_check.py"
