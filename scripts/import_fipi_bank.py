@@ -289,11 +289,29 @@ def _checking_for_task(
     )
 
 
-def _load_classifications(path: Path | None, subject_code: str) -> dict[str, dict]:
-    """Load reviewed EGE task-number/topic mappings; never infer a number from KES."""
+def _load_classifications(
+    path: Path | None,
+    subject_code: str,
+    structure_path: Path | None = None,
+) -> dict[str, dict]:
+    """Load reviewed mappings and validate topics against the official subject structure."""
     if path is None or not path.exists():
         return {}
     payload = json.loads(path.read_text(encoding="utf-8"))
+    structure_file = structure_path or (
+        ROOT / "data" / "bank" / "exam_structure_2027.json"
+    )
+    allowed_topics: dict[int, set[str]] = {}
+    if structure_file.exists():
+        structure_payload = json.loads(structure_file.read_text(encoding="utf-8"))
+        structure_subject = structure_payload.get("subjects", {}).get(subject_code, {})
+        for group in structure_subject.get("exam_numbers", []):
+            number = group.get("exam_number")
+            topics = group.get("topics", [])
+            if isinstance(number, int) and isinstance(topics, list):
+                allowed_topics[number] = {
+                    str(topic).strip() for topic in topics if str(topic).strip()
+                }
     subjects = payload.get("subjects", {})
     entries = subjects.get(subject_code, {}) if isinstance(subjects, dict) else {}
     if not isinstance(entries, dict):
@@ -310,8 +328,11 @@ def _load_classifications(path: Path | None, subject_code: str) -> dict[str, dic
             parsed_source.scheme == "https"
             and parsed_source.hostname in {"fipi.ru", "www.fipi.ru", "ege.fipi.ru", "doc.fipi.ru"}
         )
+        topic_is_in_structure = (
+            number not in allowed_topics or topic in allowed_topics[number]
+        )
         if (isinstance(number, int) and 1 <= number <= 99 and topic
-                and trusted_source):
+                and trusted_source and topic_is_in_structure):
             result[str(qid)] = {
                 "exam_number": number, "topic": topic, "source_url": source_url
             }
