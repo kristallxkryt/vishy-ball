@@ -113,3 +113,54 @@ def test_verified_answer_key_enables_exact_checking():
     assert config["grading"]["mode"] == "exact"
     assert config["correct_answers"] == ["42", "42,0"]
     assert answer == "42"
+
+
+
+def test_fipi_parser_reads_explicit_exam_number_without_guessing():
+    html = """
+    <html><body>
+      <div class="qblock" id="q777">
+        <input type="hidden" name="guid" value="GUID777" />
+        <table><tr><td class="cell_0">Найдите ответ.</td></tr></table>
+      </div>
+      <div id="i777"><table>
+        <tr><td>Тип ответа:</td><td>Краткий ответ</td></tr>
+        <tr><td>Номер задания в КИМ:</td><td>16</td></tr>
+        <tr><td>КЭС:</td><td>6.2</td></tr>
+      </table></div>
+    </body></html>
+    """
+    tasks = _parse_page(html)
+    assert len(tasks) == 1
+    assert tasks[0]["exam_number"] == 16
+
+
+def test_fipi_classification_requires_number_topic_and_https_source(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _load_classifications
+
+    path = tmp_path / "classifications.json"
+    path.write_text(json.dumps({
+        "subjects": {
+            "russian": {
+                "good-qid": {
+                    "exam_number": 16,
+                    "topic": "Орфография — правописание Н/НН",
+                    "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+                },
+                "missing-source": {
+                    "exam_number": 17,
+                    "topic": "Пунктуация",
+                },
+                "bad-number": {
+                    "exam_number": 0,
+                    "topic": "Тема",
+                    "source_url": "https://fipi.ru/",
+                },
+            }
+        }
+    }), encoding="utf-8")
+
+    result = _load_classifications(path, "russian")
+    assert list(result) == ["good-qid"]
+    assert result["good-qid"]["exam_number"] == 16
