@@ -18,6 +18,7 @@ type Topic = {
 
 type ExamNumberGroup = {
   exam_number: number;
+  title?: string;
   task_count: number;
   topics: Topic[];
 };
@@ -333,7 +334,10 @@ export default function SubjectPage() {
                 {catalog?.exam_numbers.map((group) => (
                   <section key={group.exam_number}>
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-lg font-extrabold">Задание №{group.exam_number}</h3>
+                      <div>
+                        <h3 className="text-lg font-extrabold">Задание №{group.exam_number}</h3>
+                        {group.title && <p className="mt-1 text-sm text-muted">{group.title}</p>}
+                      </div>
                       <span className="text-xs text-muted">{group.task_count} заданий · {group.topics.length} тем</span>
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
