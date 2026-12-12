@@ -158,7 +158,11 @@ def suggest_candidates(item: dict, structure: dict, subject: str, limit: int = 3
     values = item.get("kes") or []
     kes_text = " ".join(str(value) for value in values)
     query_tokens = _meaningful_tokens(kes_text)
-    if not query_tokens:
+    evidence_source = "kes"
+    if len(query_tokens) < 2:
+        query_tokens = _meaningful_tokens(str(item.get("question") or ""))
+        evidence_source = "question_text_fallback"
+    if len(query_tokens) < 2:
         return []
     groups = structure.get("subjects", {}).get(subject, {}).get("exam_numbers", [])
     documents = []
@@ -195,6 +199,7 @@ def suggest_candidates(item: dict, structure: dict, subject: str, limit: int = 3
             "token_overlap_score": round(score, 4),
             "query_coverage": round(query_coverage, 4),
             "matched_terms": sorted(matched)[:15],
+            "evidence_source": evidence_source,
         })
     ranked.sort(key=lambda item: (-item["token_overlap_score"], item["exam_number"]))
     return ranked[:limit]
