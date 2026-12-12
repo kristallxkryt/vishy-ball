@@ -234,6 +234,9 @@ def validate_suggestions(payload: dict, structure: dict) -> tuple[list[str], int
                 number = candidate.get("exam_number")
                 score = candidate.get("token_overlap_score")
                 terms = candidate.get("matched_terms")
+                evidence_source = candidate.get("evidence_source")
+                if evidence_source not in {"kes", "question_text_fallback"}:
+                    errors.append(f"{subject}/{qid}: invalid suggestion evidence source")
                 if not isinstance(number, int) or isinstance(number, bool) or number not in allowed_numbers:
                     errors.append(f"{subject}/{qid}: suggestion points outside official exam structure")
                 if not isinstance(score, (int, float)) or isinstance(score, bool) or not 0 <= score <= 1:
