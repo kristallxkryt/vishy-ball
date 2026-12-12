@@ -176,7 +176,8 @@
     "The 177 oral-language mappings remain separate in fipi_oral_classifications.json and must not be mixed into written task numbering.",
     "No answer keys are independently verified. Do not mark any task as exact-answer verified based on these mappings.",
     "The full task corpus has not been imported into SQLite. Review queue files remain on main until semantic review and validation are complete.",
-    "No SQLite databases, seed data, test data, or review queue files were modified or deleted."
+    "No SQLite databases, seed data, test data, or review queue files were modified or deleted.",
+    "Проверены опубликованные ФИПИ изменения КИМ ЕГЭ-2027: для истории структура расширена до 22 заданий с изменениями позиций 15, 20 и 22; в информатике для задания 27 изменён формат записи ответа. Эти особенности должны учитываться при создании вариантов и проверке ответов."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -188,5 +189,22 @@
     "total_written_queue_items": 1600,
     "total_structurally_valid_mappings": 1600,
     "total_manual_review_required": 1600
+  },
+  "official_2027_alignment_checks": {
+    "source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_EGE_2027.pdf",
+    "checked_at": "2026-12-12",
+    "history": {
+      "task_count_in_structure": 22,
+      "position_15": "Задание на работу с историческим источником по всеобщей истории",
+      "position_20": "Исторические понятия: понимание и применение",
+      "position_22": "Два аргумента по истории России; материал по всеобщей истории исключён",
+      "structure_contains_updated_positions": true
+    },
+    "informatics": {
+      "position_27": "В 2027 году ответ записывается одной строкой из двух чисел",
+      "structure_position_present": true,
+      "answer_format_requires_frontend_and_checker_validation": true
+    },
+    "other_subjects": "В официальном документе ФИПИ указано отсутствие изменений структуры и содержания КИМ для остальных перечисленных предметов; отдельные формулировки и инструкции могут корректироваться."
   }
 }
