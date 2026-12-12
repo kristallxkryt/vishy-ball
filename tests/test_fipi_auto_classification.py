@@ -194,3 +194,29 @@ def test_unresolved_classification_gets_ranked_human_suggestions_only():
     assert ranked
     assert ranked[0]["exam_number"] == 2
     assert "matched_terms" in ranked[0]
+
+
+
+def test_question_text_fallback_only_suggests_and_never_auto_classifies():
+    item = {
+        "kes": [],
+        "question": "Алгебра логики и таблицы истинности.",
+    }
+    allowed = {2: ["2.1 Алгебра логики", "Таблицы истинности"]}
+    entry, status = classifier.classify_item(item, allowed)
+    assert entry is None
+    assert status == "missing_kes"
+    structure = {
+        "subjects": {
+            "demo": {
+                "exam_numbers": [
+                    {"exam_number": 2, "title": "Алгебра логики", "topics": ["Таблицы истинности"]},
+                    {"exam_number": 3, "title": "Графики функций", "topics": ["Производная"]},
+                ]
+            }
+        }
+    }
+    ranked = classifier.suggest_candidates(item, structure, "demo")
+    assert ranked
+    assert ranked[0]["exam_number"] == 2
+    assert ranked[0]["evidence_source"] == "question_text_fallback"
