@@ -537,6 +537,76 @@ def get_tasks_catalog():
 
 
 # --------------------------------------------------
+# СТРУКТУРА ЕГЭ: НОМЕР ЗАДАНИЯ → ТЕМАТИЧЕСКИЕ ГРУППЫ
+# --------------------------------------------------
+
+@router.get("/structure")
+def get_exam_structure(
+    subject_code: str = Query(min_length=2, max_length=30)
+):
+    """Возвращает иерархию предмета: номер ЕГЭ → тема → количество заданий."""
+    subject_code = subject_code.strip().lower()
+
+    with get_tasks_connection() as conn:
+        subject = conn.execute(
+            """
+            SELECT subject_code, name
+            FROM subjects
+            WHERE subject_code = ? AND is_active = 1
+            """,
+            (subject_code,),
+        ).fetchone()
+        if subject is None:
+            raise HTTPException(status_code=404, detail="Предмет не найден.")
+
+        rows = conn.execute(
+            """
+            SELECT exam_number, topic, COUNT(*) AS task_count
+            FROM tasks
+            WHERE subject_code = ? AND is_active = 1
+            GROUP BY exam_number, topic
+            ORDER BY
+                CASE WHEN exam_number IS NULL THEN 1 ELSE 0 END,
+                exam_number,
+                topic COLLATE NOCASE
+            """,
+            (subject_code,),
+        ).fetchall()
+
+    numbered = {}
+    unclassified = []
+    total_tasks = 0
+    for row in rows:
+        count = int(row["task_count"])
+        total_tasks += count
+        topic = {
+            "topic": row["topic"],
+            "task_count": count,
+        }
+        number = row["exam_number"]
+        if number is None:
+            unclassified.append(topic)
+            continue
+        number = int(number)
+        group = numbered.setdefault(
+            number,
+            {"exam_number": number, "task_count": 0, "topics": []},
+        )
+        group["task_count"] += count
+        group["topics"].append(topic)
+
+    exam_numbers = [numbered[key] for key in sorted(numbered)]
+    return {
+        "subject_code": subject_code,
+        "subject_name": subject["name"],
+        "total_tasks": total_tasks,
+        "total_exam_numbers": len(exam_numbers),
+        "exam_numbers": exam_numbers,
+        "unclassified_topics": unclassified,
+    }
+
+
+# --------------------------------------------------
 # ПОЛУЧЕНИЕ СПИСКА ЗАДАНИЙ
 # --------------------------------------------------
 
