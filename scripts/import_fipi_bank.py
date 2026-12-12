@@ -263,24 +263,111 @@ def _is_extended_response(task: dict) -> bool:
     )
 
 
+def _load_rubrics(path: Path | None = None) -> dict[str, dict[str, dict]]:
+    """Load official subject/position rubrics after validating source and score totals."""
+    rubric_path = path or (ROOT / "data" / "bank" / "fipi_rubrics_2027.json")
+    if not rubric_path.exists():
+        return {}
+    payload = json.loads(rubric_path.read_text(encoding="utf-8"))
+    subjects = payload.get("subjects", {})
+    if not isinstance(subjects, dict):
+        raise ValueError("Файл критериев ФИПИ должен содержать объект subjects.")
+    result: dict[str, dict[str, dict]] = {}
+    for subject_code, positions in subjects.items():
+        if not isinstance(positions, dict):
+            continue
+        for position, rubric in positions.items():
+            if not isinstance(rubric, dict):
+                continue
+            source_url = str(rubric.get("source_url", "")).strip()
+            parsed_source = urlparse(source_url)
+            if (
+                parsed_source.scheme != "https"
+                or parsed_source.hostname not in {"fipi.ru", "www.fipi.ru", "ege.fipi.ru", "doc.fipi.ru"}
+            ):
+                continue
+            criteria = rubric.get("criteria")
+            if not isinstance(criteria, list) or not criteria:
+                continue
+            valid_criteria = []
+            for criterion in criteria:
+                if not isinstance(criterion, dict):
+                    continue
+                criterion_id = str(criterion.get("id", "")).strip()
+                name = str(criterion.get("name", "")).strip()
+                description = str(criterion.get("description", "")).strip()
+                max_score = criterion.get("max_score")
+                if (
+                    not criterion_id or not name or not description
+                    or not isinstance(max_score, (int, float))
+                    or isinstance(max_score, bool) or not math.isfinite(max_score)
+                    or max_score < 0
+                ):
+                    valid_criteria = []
+                    break
+                valid_criteria.append({
+                    "id": criterion_id,
+                    "name": name,
+                    "description": description,
+                    "max_score": float(max_score),
+                })
+            max_score = rubric.get("max_score")
+            if (
+                not valid_criteria
+                or not isinstance(max_score, (int, float))
+                or isinstance(max_score, bool)
+                or not math.isfinite(max_score)
+                or abs(sum(x["max_score"] for x in valid_criteria) - float(max_score)) > 1e-9
+            ):
+                continue
+            result.setdefault(str(subject_code), {})[str(position)] = {
+                **rubric,
+                "criteria": valid_criteria,
+                "max_score": float(max_score),
+            }
+    return result
+
+
 def _checking_for_task(
     task: dict,
     answer_keys: dict[str, dict],
     project: str = "",
+    subject_code: str = "",
+    exam_number: int | None = None,
+    rubrics: dict[str, dict[str, dict]] | None = None,
 ) -> tuple[str, dict, str]:
     """Return task type, checking config and answer field without guessing."""
     if _is_extended_response(task):
-        return (
-            "long_text",
-            {
-                "grading": {"mode": "manual", "max_score": 1},
-                "source": "fipi_open_bank",
-                "fipi_guid": task["guid"],
-                "fipi_qid": task["qid"],
-                "note": "Развёрнутый ответ: автоматическая проверка отключена.",
-            },
-            "",
-        )
+        rubric = (rubrics or {}).get(subject_code, {}).get(str(exam_number), {})
+        grading = {"mode": "manual", "max_score": 1}
+        config = {
+            "source": "fipi_open_bank",
+            "fipi_guid": task["guid"],
+            "fipi_qid": task["qid"],
+            "note": "Развёрнутый ответ: итоговую оценку подтверждает преподаватель.",
+        }
+        if rubric:
+            grading = {
+                "mode": "manual",
+                "max_score": rubric["max_score"],
+                "criteria": rubric["criteria"],
+            }
+            config.update({
+                "rubric_id": rubric.get("rubric_id"),
+                "rubric_source_url": rubric.get("source_url"),
+                "rubric_year": 2027,
+                "rubric_context": rubric.get("rubric_context", ""),
+                "score_dependencies": rubric.get("score_dependencies", []),
+                "global_rules": rubric.get("global_rules", []),
+                "ai_policy": rubric.get("ai_policy", {
+                    "advisory_only": True,
+                    "human_confirmation_required": True,
+                    "auto_grade_allowed": False,
+                }),
+                "note": "Развёрнутый ответ: доступна только предварительная AI-рекомендация по критериям ФИПИ; итоговую оценку подтверждает преподаватель.",
+            })
+        config["grading"] = grading
+        return "long_text", config, ""
 
     key = answer_keys.get(str(task["qid"]))
     if key and key["answers"]:
@@ -445,6 +532,7 @@ def _save_tasks(
 ) -> int:
     answer_keys = answer_keys or {}
     classifications = classifications or {}
+    rubrics = _load_rubrics()
     inserted = 0
     conn = sqlite3.connect(db_path, timeout=15)
     try:
@@ -460,7 +548,7 @@ def _save_tasks(
             # Only a reviewed qid mapping may assign an EGE task number.
             exam_number = classification.get("exam_number")
             topic = classification.get("topic") or (f"КЭС: {kes}" if kes else "Без тематической классификации")
-            task_type, checking, answer = _checking_for_task(task, answer_keys, project)
+            task_type, checking, answer = _checking_for_task(\n                task, answer_keys, project, subject_code, exam_number, rubrics\n            )
             existing = conn.execute(
                 "SELECT id FROM tasks WHERE subject_code=? AND source=?",
                 (subject_code, source),
