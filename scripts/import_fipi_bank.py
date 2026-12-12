@@ -270,6 +270,8 @@ def _load_rubrics(path: Path | None = None) -> dict[str, dict[str, dict]]:
     if not rubric_path.exists():
         return {}
     payload = json.loads(rubric_path.read_text(encoding="utf-8"))
+    if payload.get("exam_year") != 2027:
+        return {}
     subjects = payload.get("subjects", {})
     if not isinstance(subjects, dict):
         raise ValueError("Файл критериев ФИПИ должен содержать объект subjects.")
