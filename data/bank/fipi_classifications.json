@@ -3967,6 +3967,488 @@
         "topic": "2.15 Налоговая система Российской Федерации. Налоги. Виды налогов. Принципы налогообложения в Российской Федерации. Функции налогов. Система налогов и сборов в Российской Федерации. Налоговые льготы и вычеты. Налогообложение и субсидирование. Фискальная политика государства.",
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       }
+    },
+    "literature": {
+      "156944": {
+        "exam_number": 11,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "387406": {
+        "exam_number": 4,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "505431": {
+        "exam_number": 4,
+        "topic": "3 И.С. Тургенев. Роман «Отцы и дети»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "574905": {
+        "exam_number": 4,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "582344": {
+        "exam_number": 9,
+        "topic": "30 А.А. Ахматова. Стихотворения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "696544": {
+        "exam_number": 9,
+        "topic": "42 Б.Л. Пастернак. Стихотворения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "DF9544": {
+        "exam_number": 10,
+        "topic": "40 Поэзия о Великой Отечественной войне. Ю.В. Друнина, М.В. Исаковский, Ю.Д. Левитанский, С.С. Орлов, Д.С. Самойлов, К.М. Симонов, Б.А. Слуцкий и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D97845": {
+        "exam_number": 4,
+        "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др. 54 Литература народов России. Г. Айги, Р. Гамзатов, М. Джалиль, М. Карим, Д. Кугультинов, К. Кулиев, Ю. Рытхэу, Г. Тукай, К. Хетагуров, Ю. Шесталов и др. 55 Зарубежная литература второй половины XIX – XX в. (эпос, драма). Романы, повести, рассказы. Ч. Диккенс, Э. Золя, Г. де Мопассан, Г. Флобер, Р. Брэдбери, У. Голдинг, Э.М. Ремарк, Дж. Сэлинджер, Г. Уэллс, Э. Хемингуэй, А. Франк и др. Пьесы. Г. Ибсен; Б. Брехт, ФМ. Метерлинк, Д. Пристли, О. Уайльд, Т. Уильямс, Б. Шоу и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "821DF8": {
+        "exam_number": 5,
+        "topic": "10 Ф.М. Достоевский. Роман «Преступление и наказание»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "CC6C01": {
+        "exam_number": 9,
+        "topic": "53 Авторы стихотворных произведений (лирика, лироэпос) XX–XXI в. Б.А. Ахмадулина, О.Ф. Берггольц, Ю.И. Визбор, А.А. Вознесенский, Е.А. Евтушенко, Н.А. Заболоцкий, Ю.П. Кузнецов, А.С. Кушнер, Л.Н. Мартынов, О.А. Николаева, Б.Ш. Окуджава, Р.И. Рождественский, В.Н. Соколов, А.А. Тарковский, О.Г. Чухонцев и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C50905": {
+        "exam_number": 4,
+        "topic": "1 А.Н. Островский. Драма «Гроза»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0FB770": {
+        "exam_number": 11,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "3D8777": {
+        "exam_number": 4,
+        "topic": "2 И.А. Гончаров. Роман «Обломов»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FB9DB4": {
+        "exam_number": 4,
+        "topic": "23 А.А. Блок. Поэма «Двенадцать»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C792B1": {
+        "exam_number": 4,
+        "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др. 54 Литература народов России. Г. Айги, Р. Гамзатов, М. Джалиль, М. Карим, Д. Кугультинов, К. Кулиев, Ю. Рытхэу, Г. Тукай, К. Хетагуров, Ю. Шесталов и др. 55 Зарубежная литература второй половины XIX – XX в. (эпос, драма). Романы, повести, рассказы. Ч. Диккенс, Э. Золя, Г. де Мопассан, Г. Флобер, Р. Брэдбери, У. Голдинг, Э.М. Ремарк, Дж. Сэлинджер, Г. Уэллс, Э. Хемингуэй, А. Франк и др. Пьесы. Г. Ибсен; Б. Брехт, ФМ. Метерлинк, Д. Пристли, О. Уайльд, Т. Уильямс, Б. Шоу и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1E3217": {
+        "exam_number": 4,
+        "topic": "3 И.С. Тургенев. Роман «Отцы и дети»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A45A16": {
+        "exam_number": 4,
+        "topic": "12 Л.Н. Толстой. Роман-эпопея «Война и мир»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "185B21": {
+        "exam_number": 5,
+        "topic": "3 И.С. Тургенев. Роман «Отцы и дети»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "898D2B": {
+        "exam_number": 4,
+        "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др. 54 Литература народов России. Г. Айги, Р. Гамзатов, М. Джалиль, М. Карим, Д. Кугультинов, К. Кулиев, Ю. Рытхэу, Г. Тукай, К. Хетагуров, Ю. Шесталов и др. 55 Зарубежная литература второй половины XIX – XX в. (эпос, драма). Романы, повести, рассказы. Ч. Диккенс, Э. Золя, Г. де Мопассан, Г. Флобер, Р. Брэдбери, У. Голдинг, Э.М. Ремарк, Дж. Сэлинджер, Г. Уэллс, Э. Хемингуэй, А. Франк и др. Пьесы. Г. Ибсен; Б. Брехт, ФМ. Метерлинк, Д. Пристли, О. Уайльд, Т. Уильямс, Б. Шоу и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FE7BD4": {
+        "exam_number": 10,
+        "topic": "4 Ф.И. Тютчев. Стихотворения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "259DDB": {
+        "exam_number": 4,
+        "topic": "3 И.С. Тургенев. Роман «Отцы и дети»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B20954": {
+        "exam_number": 11,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6DA85D": {
+        "exam_number": 4,
+        "topic": "19 М. Горький. Пьеса «На дне»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A630AC": {
+        "exam_number": 4,
+        "topic": "12 Л.Н. Толстой. Роман-эпопея «Война и мир»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "3762CD": {
+        "exam_number": 4,
+        "topic": "1 А.Н. Островский. Драма «Гроза»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1E3C99": {
+        "exam_number": 4,
+        "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др. 54 Литература народов России. Г. Айги, Р. Гамзатов, М. Джалиль, М. Карим, Д. Кугультинов, К. Кулиев, Ю. Рытхэу, Г. Тукай, К. Хетагуров, Ю. Шесталов и др. 55 Зарубежная литература второй половины XIX – XX в. (эпос, драма). Романы, повести, рассказы. Ч. Диккенс, Э. Золя, Г. де Мопассан, Г. Флобер, Р. Брэдбери, У. Голдинг, Э.М. Ремарк, Дж. Сэлинджер, Г. Уэллс, Э. Хемингуэй, А. Франк и др. Пьесы. Г. Ибсен; Б. Брехт, ФМ. Метерлинк, Д. Пристли, О. Уайльд, Т. Уильямс, Б. Шоу и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4403E4": {
+        "exam_number": 4,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "DA22E8": {
+        "exam_number": 4,
+        "topic": "1 А.Н. Островский. Драма «Гроза»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "262A8D": {
+        "exam_number": 4,
+        "topic": "1 А.Н. Островский. Драма «Гроза»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D2FD82": {
+        "exam_number": 4,
+        "topic": "2 И.А. Гончаров. Роман «Обломов»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "70E40B": {
+        "exam_number": 6,
+        "topic": "5 А.А. Фет. Стихотворения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "171E2A": {
+        "exam_number": 1,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "28982E": {
+        "exam_number": 6,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "3817E5": {
+        "exam_number": 6,
+        "topic": "38 А.Т. Твардовский. Стихотворения. Поэма «По праву памяти»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F8DB3F": {
+        "exam_number": 6,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F61980": {
+        "exam_number": 1,
+        "topic": "14 А.П. Чехов. Рассказы «Студент», «Ионыч», «Человек в футляре» и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "719C44": {
+        "exam_number": 4,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7DED46": {
+        "exam_number": 4,
+        "topic": "2 И.А. Гончаров. Роман «Обломов»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B30D4F": {
+        "exam_number": 9,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BFF44B": {
+        "exam_number": 4,
+        "topic": "35 М.А. Булгаков. Романы «Белая гвардия» или «Мастер и Маргарита». Рассказы, повести, пьесы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1F6C43": {
+        "exam_number": 11,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2e6942": {
+        "exam_number": 4,
+        "topic": "34 М.А. Шолохов. Роман-эпопея «Тихий Дон»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D67B40": {
+        "exam_number": 9,
+        "topic": "5 А.А. Фет. Стихотворения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "DB7c45": {
+        "exam_number": 4,
+        "topic": "31 А.А. Ахматова. Поэма «Реквием»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "58cc44": {
+        "exam_number": 11,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "909C4F": {
+        "exam_number": 4,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9F3043": {
+        "exam_number": 4,
+        "topic": "18 М. Горький. Рассказы «Старуха Изергиль» и др., повести, романы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E26245": {
+        "exam_number": 9,
+        "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др. 53 Авторы стихотворных произведений (лирика, лироэпос) XX–XXI в. Б.А. Ахмадулина, О.Ф. Берггольц, Ю.И. Визбор, А.А. Вознесенский, Е.А. Евтушенко, Н.А. Заболоцкий, Ю.П. Кузнецов, А.С. Кушнер, Л.Н. Мартынов, О.А. Николаева, Б.Ш. Окуджава, Р.И. Рождественский, В.Н. Соколов, А.А. Тарковский, О.Г. Чухонцев и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E67749": {
+        "exam_number": 9,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6F3F41": {
+        "exam_number": 11,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6D0642": {
+        "exam_number": 4,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6D8843": {
+        "exam_number": 4,
+        "topic": "2 И.А. Гончаров. Роман «Обломов»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "3D004D": {
+        "exam_number": 4,
+        "topic": "13 Н.С. Лесков. Рассказы и повести",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "3E814A": {
+        "exam_number": 9,
+        "topic": "4 Ф.И. Тютчев. Стихотворения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4F9AF5": {
+        "exam_number": 4,
+        "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0509F0": {
+        "exam_number": 9,
+        "topic": "ОШ4 Поэзия первой половины XIX в.: В.А. Жуковский, А.С. Пушкин, М.Ю. Лермонтов 6 А.К. Толстой. Стихотворения 22 2014 г.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B3D1F0": {
+        "exam_number": 4,
+        "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B86BF0": {
+        "exam_number": 4,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B0BFFA": {
+        "exam_number": 4,
+        "topic": "ОШ3 Д.И. Фонвизин. Комедия «Недоросль»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2915F1": {
+        "exam_number": 4,
+        "topic": "19 М. Горький. Пьеса «На дне»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2F85F1": {
+        "exam_number": 4,
+        "topic": "18 М. Горький. Рассказы «Старуха Изергиль» и др., повести, романы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "5F0DF3": {
+        "exam_number": 4,
+        "topic": "3 И.С. Тургенев. Роман «Отцы и дети»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "AB20Fe": {
+        "exam_number": 9,
+        "topic": "ОШ4 Поэзия первой половины XIX в.: В.А. Жуковский, А.С. Пушкин, М.Ю. Лермонтов 6 А.К. Толстой. Стихотворения 22 2014 г.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "ccc7F7": {
+        "exam_number": 11,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9439FA": {
+        "exam_number": 9,
+        "topic": "48 Н.М. Рубцов. Стихотворения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9731FC": {
+        "exam_number": 11,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E9C9FA": {
+        "exam_number": 9,
+        "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др. 53 Авторы стихотворных произведений (лирика, лироэпос) XX–XXI в. Б.А. Ахмадулина, О.Ф. Берггольц, Ю.И. Визбор, А.А. Вознесенский, Е.А. Евтушенко, Н.А. Заболоцкий, Ю.П. Кузнецов, А.С. Кушнер, Л.Н. Мартынов, О.А. Николаева, Б.Ш. Окуджава, Р.И. Рождественский, В.Н. Соколов, А.А. Тарковский, О.Г. Чухонцев и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E33EF9": {
+        "exam_number": 9,
+        "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др. 53 Авторы стихотворных произведений (лирика, лироэпос) XX–XXI в. Б.А. Ахмадулина, О.Ф. Берггольц, Ю.И. Визбор, А.А. Вознесенский, Е.А. Евтушенко, Н.А. Заболоцкий, Ю.П. Кузнецов, А.С. Кушнер, Л.Н. Мартынов, О.А. Николаева, Б.Ш. Окуджава, Р.И. Рождественский, В.Н. Соколов, А.А. Тарковский, О.Г. Чухонцев и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "e7D9F8": {
+        "exam_number": 9,
+        "topic": "6 А.К. Толстой. Стихотворения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "3822F7": {
+        "exam_number": 11,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "34CEFE": {
+        "exam_number": 11,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "3393F8": {
+        "exam_number": 4,
+        "topic": "21 И.А. Бунин. Рассказы «Чистый понедельник», «Господин из Сан-Франциско» и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "075D09": {
+        "exam_number": 4,
+        "topic": "1 А.Н. Островский. Драма «Гроза»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7BF307": {
+        "exam_number": 4,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7A9B0E": {
+        "exam_number": 9,
+        "topic": "48 Н.М. Рубцов. Стихотворения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B18409": {
+        "exam_number": 4,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2e4D0D": {
+        "exam_number": 4,
+        "topic": "34 М.А. Шолохов. Роман-эпопея «Тихий Дон»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C00E02": {
+        "exam_number": 11,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C62606": {
+        "exam_number": 4,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9D0400": {
+        "exam_number": 4,
+        "topic": "3 И.С. Тургенев. Роман «Отцы и дети»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "90CD05": {
+        "exam_number": 11,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "90A103": {
+        "exam_number": 4,
+        "topic": "ОШ7 А.С. Пушкин. Роман «Капитанская дочка»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "e53607": {
+        "exam_number": 4,
+        "topic": "ОШ8 М.Ю. Лермонтов. Роман «Герой нашего времени»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "EC2A06": {
+        "exam_number": 4,
+        "topic": "Анализ и интерпретация литературного произведения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6D6300": {
+        "exam_number": 4,
+        "topic": "14 А.П. Чехов. Рассказы «Студент», «Ионыч», «Человек в футляре» и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "32F00F": {
+        "exam_number": 4,
+        "topic": "34 М.А. Шолохов. Роман-эпопея «Тихий Дон»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4EB97C": {
+        "exam_number": 4,
+        "topic": "12 Л.Н. Толстой. Роман-эпопея «Война и мир» 34 М.А. Шолохов. Роман-эпопея «Тихий Дон»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F06570": {
+        "exam_number": 4,
+        "topic": "44 А.И. Солженицын. Повесть «Один день Ивана Денисовича»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F7B577": {
+        "exam_number": 4,
+        "topic": "34 М.А. Шолохов. Роман-эпопея «Тихий Дон»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F29B7c": {
+        "exam_number": 4,
+        "topic": "14 А.П. Чехов. Рассказы «Студент», «Ионыч», «Человек в футляре» и др. 15 А.П. Чехов. Пьеса «Вишнёвый сад»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "02E27A": {
+        "exam_number": 9,
+        "topic": "42 Б.Л. Пастернак. Стихотворения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "161F7C": {
+        "exam_number": 4,
+        "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др. 54 Литература народов России. Г. Айги, Р. Гамзатов, М. Джалиль, М. Карим, Д. Кугультинов, К. Кулиев, Ю. Рытхэу, Г. Тукай, К. Хетагуров, Ю. Шесталов и др. 55 Зарубежная литература второй половины XIX – XX в. (эпос, драма). Романы, повести, рассказы. Ч. Диккенс, Э. Золя, Г. де Мопассан, Г. Флобер, Р. Брэдбери, У. Голдинг, Э.М. Ремарк, Дж. Сэлинджер, Г. Уэллс, Э. Хемингуэй, А. Франк и др. Пьесы. Г. Ибсен; Б. Брехт, ФМ. Метерлинк, Д. Пристли, О. Уайльд, Т. Уильямс, Б. Шоу и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "22837F": {
+        "exam_number": 4,
+        "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "52377F": {
+        "exam_number": 4,
+        "topic": "10 Ф.М. Достоевский. Роман «Преступление и наказание»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "5e9e7B": {
+        "exam_number": 4,
+        "topic": "1 А.Н. Островский. Драма «Гроза»",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "AEDE7E": {
+        "exam_number": 9,
+        "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др. 53 Авторы стихотворных произведений (лирика, лироэпос) XX–XXI в. Б.А. Ахмадулина, О.Ф. Берггольц, Ю.И. Визбор, А.А. Вознесенский, Е.А. Евтушенко, Н.А. Заболоцкий, Ю.П. Кузнецов, А.С. Кушнер, Л.Н. Мартынов, О.А. Николаева, Б.Ш. Окуджава, Р.И. Рождественский, В.Н. Соколов, А.А. Тарковский, О.Г. Чухонцев и др.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      }
     }
   },
   "classification_status": "partial_provisional",
