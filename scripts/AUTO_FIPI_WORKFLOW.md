@@ -16,7 +16,7 @@ python scripts/import_fipi_bank.py --subjects all --limit 100 --export-review-di
 python scripts/auto_classify_fipi.py --input-dir "$env:TEMP\fipi-review-all" --output data/bank/fipi_auto_classifications.json
 ```
 
-Классификатор принимает только однозначные совпадения КЭС с формулировками тем в официальной структуре ЕГЭ-2027. Неоднозначные задания остаются исключениями. Ответы он не генерирует и не подтверждает.
+Классификатор принимает только однозначные совпадения КЭС с формулировками тем в официальной структуре ЕГЭ-2027. Неоднозначные задания остаются исключениями. Ответы он не генерирует и не подтверждает. Старые классификации без доказуемого происхождения в новый файл не переносятся.
 
 ## 3. Проверить результат
 
@@ -24,13 +24,13 @@ python scripts/auto_classify_fipi.py --input-dir "$env:TEMP\fipi-review-all" --o
 
 ## 4. Импорт в SQLite — отдельный этап
 
-Только после проверки отчёта и при отдельном решении запускайте импорт с параметром:
+Перед импортом проверьте, что в JSON у каждой записи есть `validation_status: auto_verified` и `classification_method: exact_official_kes_topic_match`. Старые записи без provenance импортёр намеренно отклонит. Только после проверки отчёта и при отдельном решении запускайте импорт с параметром:
 
 ```powershell
 --classification data/bank/fipi_auto_classifications.json --confirm-import
 ```
 
-До этого этапа база не изменяется. Существующие тестовые данные и SQLite-файлы не очищаются.
+До этого этапа база не изменяется. Существующие тестовые данные и SQLite-файлы не очищаются. Тесты защитных правил: `pytest tests/test_fipi_auto_classification.py`.
 
 ## Ограничения
 
