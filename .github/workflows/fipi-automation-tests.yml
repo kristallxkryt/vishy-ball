@@ -6,14 +6,14 @@ on:
     paths:
       - "scripts/auto_classify_fipi.py"
       - "scripts/import_fipi_bank.py"
+      - "scripts/validate_fipi_quality.py"
+      - "scripts/retry_fipi_pending.py"
+      - "scripts/ai_rubric_advisory.py"
       - "tests/test_fipi_auto_classification.py"
       - "tests/test_fipi_importer.py"
       - "tests/test_fipi_remote_check.py"
-      - "tests/test_fipi_quality_gate.py tests/test_retry_fipi_pending.py tests/test_ai_rubric_advisory.py"
-      - "scripts/validate_fipi_quality.py"
-      - "scripts/retry_fipi_pending.py"
+      - "tests/test_fipi_quality_gate.py"
       - "tests/test_retry_fipi_pending.py"
-      - "scripts/ai_rubric_advisory.py"
       - "tests/test_ai_rubric_advisory.py"
       - ".github/workflows/fipi-automation-tests.yml"
   pull_request:
@@ -21,12 +21,16 @@ on:
     paths:
       - "scripts/auto_classify_fipi.py"
       - "scripts/import_fipi_bank.py"
+      - "scripts/validate_fipi_quality.py"
+      - "scripts/retry_fipi_pending.py"
+      - "scripts/ai_rubric_advisory.py"
       - "tests/test_fipi_auto_classification.py"
       - "tests/test_fipi_importer.py"
       - "tests/test_fipi_remote_check.py"
-      - ".github/workflows/fipi-automation-tests.yml"
       - "tests/test_fipi_quality_gate.py"
-      - "scripts/validate_fipi_quality.py"
+      - "tests/test_retry_fipi_pending.py"
+      - "tests/test_ai_rubric_advisory.py"
+      - ".github/workflows/fipi-automation-tests.yml"
 
 permissions:
   contents: read
@@ -53,7 +57,7 @@ jobs:
           path: review-data
 
       - name: Run FIPI automation tests
-        run: python -m pytest -q tests/test_fipi_auto_classification.py tests/test_fipi_importer.py tests/test_fipi_remote_check.py tests/test_fipi_quality_gate.py
+        run: python -m pytest -q tests/test_fipi_auto_classification.py tests/test_fipi_importer.py tests/test_fipi_remote_check.py tests/test_fipi_quality_gate.py tests/test_retry_fipi_pending.py tests/test_ai_rubric_advisory.py
 
       - name: Dry-run classifier against all 16 subject queues
         run: |
@@ -64,15 +68,16 @@ jobs:
 
           report = json.loads(Path("fipi-auto-dry-run.json").read_text(encoding="utf-8"))
           lines = ["## FIPI classification dry-run", "", "| Subject | Queue | Auto-classified | Exceptions | Suggested |", "|---|---:|---:|---:|---:|"]
-          total = auto = 0
+          total = auto = suggested_total = 0
           for subject, stats in sorted(report["statistics"].items()):
               count = int(stats.get("queue", 0))
               accepted = int(stats.get("auto_classified", 0))
+              suggested = int(stats.get("suggestions", 0))
               total += count
               auto += accepted
-              suggested = int(stats.get("suggestions", 0)) 
+              suggested_total += suggested
               lines.append(f"| {subject} | {count} | {accepted} | {count - accepted} | {suggested} |")
-          lines.extend(["", f"**Total:** {auto}/{total} auto-classified. This is classification only; it does not verify answer keys or modify SQLite."])
+          lines.extend(["", f"**Total:** {auto}/{total} auto-classified; {suggested_total} exceptions have ranked suggestions. Suggestions are not auto-approved."])
           Path("fipi-dry-run-summary.md").write_text("\n".join(lines), encoding="utf-8")
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("\n".join(lines) + "\n")
@@ -81,6 +86,7 @@ jobs:
       - name: Validate full FIPI dry-run output and source queues
         run: |
           python scripts/validate_fipi_quality.py --structure data/bank/exam_structure_2027.json --classifications fipi-auto-dry-run.json --queues-dir review-data --report fipi-quality-gate.json
+
       - name: Upload dry-run report
         uses: actions/upload-artifact@v4
         with:
