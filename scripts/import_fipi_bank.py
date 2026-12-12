@@ -354,7 +354,7 @@ def _load_classifications(
         verified_by = str(entry.get("verified_by", "")).strip()
         provenance_is_valid = (
             validation_status == "auto_accepted_by_rule"
-            and method == "exact_official_kes_topic_match"
+            and method == "unique_official_kes_code_position"
         ) or (
             review_status == "human_verified"
             and bool(verified_by)
