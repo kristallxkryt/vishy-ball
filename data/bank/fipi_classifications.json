@@ -7009,6 +7009,508 @@
         "topic": "52 Авторы прозаических произведений (эпос, драма) XX–XXI в. Рассказы, повести, романы. Ф.А. Абрамов, Ч.Т. Айтматов, В.П. Астафьев, В.И. Белов, А.Г. Битов, А.Н. Варламов, С.Д. Довлатов, Ф.А. Искандер, Ю.П. Казаков, З. Прилепин, В.А. Солоухин, А.Н. и Б.Н. Стругацкие, В.Ф. Тендряков, Ю.В. Трифонов, и др. Пьесы. А.Н. Арбузов, А.В. Вампилов, А.М. Володин, В.С. Розов, М.М. Рощин и др. 53 Авторы стихотворных произведений (лирика, лироэпос) XX–XXI в. Б.А. Ахмадулина, О.Ф. Берггольц, Ю.И. Визбор, А.А. Вознесенский, Е.А. Евтушенко, Н.А. Заболоцкий, Ю.П. Кузнецов, А.С. Кушнер, Л.Н. Мартынов, О.А. Николаева, Б.Ш. Окуджава, Р.И. Рождественский, В.Н. Соколов, А.А. Тарковский, О.Г. Чухонцев и др.",
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       }
+    },
+    "math-profile": {
+      "133372": {
+        "exam_number": 7,
+        "topic": "Степени и логарифмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "166200": {
+        "exam_number": 2,
+        "topic": "Скалярное произведение и угол между векторами",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "517970": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "617476": {
+        "exam_number": 18,
+        "topic": "Уравнения и неравенства с параметрами",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "638272": {
+        "exam_number": 15,
+        "topic": "Сложные уравнения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "40B442": {
+        "exam_number": 2,
+        "topic": "Скалярное произведение и угол между векторами",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4CBD4E": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FDA042": {
+        "exam_number": 15,
+        "topic": "Сложные уравнения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0A394E": {
+        "exam_number": 2,
+        "topic": "Скалярное произведение и угол между векторами",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "75244F": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "71A34E": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "71BC43": {
+        "exam_number": 11,
+        "topic": "Графики функций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B5214D": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1FE24C": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2D494A": {
+        "exam_number": 7,
+        "topic": "Степени и логарифмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D13540": {
+        "exam_number": 12,
+        "topic": "Экстремумы функции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D9AF4A": {
+        "exam_number": 16,
+        "topic": "Финансовая математика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A33A46": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C9C646": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "91Be4D": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "91CD43": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E02843": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "37164B": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "80A34C": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4C69F7": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F1BDF1": {
+        "exam_number": 11,
+        "topic": "Графики функций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7FA4FB": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "76A1FD": {
+        "exam_number": 7,
+        "topic": "Степени и логарифмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BE03FA": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BBFFF9": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BFC1FE": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1E76F6": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2933FB": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2D68F1": {
+        "exam_number": 7,
+        "topic": "Степени и логарифмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D891F7": {
+        "exam_number": 2,
+        "topic": "Скалярное произведение и угол между векторами",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "586EF2": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A203F4": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "AA7FF7": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "ADF4FE": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A558Fe": {
+        "exam_number": 12,
+        "topic": "Экстремумы функции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "ED19F5": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6D5AF2": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6A95F2": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6F97FE": {
+        "exam_number": 15,
+        "topic": "Сложные неравенства",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "84E9F2": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "80AEFA": {
+        "exam_number": 15,
+        "topic": "Сложные неравенства",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "44700A": {
+        "exam_number": 2,
+        "topic": "Скалярное произведение и угол между векторами",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FFBD0F": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "05E30D": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B45F0C": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B77903": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "110B03": {
+        "exam_number": 7,
+        "topic": "Степени и логарифмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2D920F": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "28FA05": {
+        "exam_number": 11,
+        "topic": "Графики функций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "29FE0E": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "Dc980A": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D5AC0C": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "5CBC00": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "57C40E": {
+        "exam_number": 12,
+        "topic": "Экстремумы функции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "55eA0e": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C7D60A": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "941D07": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E4F70F": {
+        "exam_number": 6,
+        "topic": "Решение уравнений",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "e21e0B": {
+        "exam_number": 2,
+        "topic": "Скалярное произведение и угол между векторами",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "30ED04": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "3CF402": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "847B0B": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "8D6C09": {
+        "exam_number": 18,
+        "topic": "Уравнения и неравенства с параметрами",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "8CB50E": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "47447E": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FC0F78": {
+        "exam_number": 2,
+        "topic": "Скалярное произведение и угол между векторами",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0ED279": {
+        "exam_number": 11,
+        "topic": "Графики функций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1DD37A": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "579B74": {
+        "exam_number": 2,
+        "topic": "Скалярное произведение и угол между векторами",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "56097B": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "5C9973": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C9EE7C": {
+        "exam_number": 2,
+        "topic": "Скалярное произведение и угол между векторами",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C97E7E": {
+        "exam_number": 11,
+        "topic": "Графики функций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "95A978": {
+        "exam_number": 11,
+        "topic": "Графики функций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "626B77": {
+        "exam_number": 11,
+        "topic": "Графики функций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6A487C": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "817F71": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "8B6F73": {
+        "exam_number": 5,
+        "topic": "Формулы сложения и умножения вероятностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F277BE": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0762B2": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "79D7B4": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "732EBF": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B537B2": {
+        "exam_number": 11,
+        "topic": "Графики функций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B28DB5": {
+        "exam_number": 14,
+        "topic": "Сечения, площади и объёмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BA4FBA": {
+        "exam_number": 12,
+        "topic": "Экстремумы функции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B384BC": {
+        "exam_number": 18,
+        "topic": "Уравнения и неравенства с параметрами",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BC72B9": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2EBDBF": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "23C8BB": {
+        "exam_number": 7,
+        "topic": "Степени и логарифмы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D143BD": {
+        "exam_number": 11,
+        "topic": "Графики функций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D57CB9": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "57A7B1": {
+        "exam_number": 12,
+        "topic": "Наибольшее и наименьшее значения функции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "51B8B6": {
+        "exam_number": 12,
+        "topic": "Экстремумы функции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "AAB5B7": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9C6FBB": {
+        "exam_number": 1,
+        "topic": "Геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      }
     }
   },
   "classification_status": "partial_provisional",
