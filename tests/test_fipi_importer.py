@@ -539,3 +539,29 @@ def test_review_queue_exports_oral_tasks_to_separate_file(tmp_path):
     assert [item["qid"] for item in oral_payload["items"]] == ["ORAL-1"]
     assert oral_payload["items"][0]["oral_task_number"] == 3
     assert oral_payload["classification_status"] == "separate_oral_part"
+
+
+
+def test_official_social_studies_task_25_rubric_is_attached():
+    from scripts.import_fipi_bank import _checking_for_task, _load_rubrics
+
+    rubrics = _load_rubrics()
+    rubric = rubrics["social-studies"]["25"]
+    assert rubric["max_score"] == 6
+    assert len(rubric["criteria"]) == 3
+    task_type, config, _ = _checking_for_task(
+        {
+            "qid": "SOC-25",
+            "guid": "GUID-SOC",
+            "answer_type": "Развернутый ответ",
+            "question": "Обоснуйте положение, ответьте на вопрос и приведите примеры.",
+        },
+        {},
+        "PROJECT",
+        "social-studies",
+        25,
+        rubrics,
+    )
+    assert task_type == "long_text"
+    assert config["grading"]["max_score"] == 6
+    assert config["rubric_id"] == "fipi_social_studies_2027_task_25"
