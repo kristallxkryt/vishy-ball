@@ -411,7 +411,7 @@ def main() -> None:
     parser.add_argument(
         "--subjects",
         default="russian,math-basic,math-profile",
-        help="Коды предметов через запятую. По умолчанию русский и оба уровня математики.",
+        help="Коды предметов через запятую или all для всех 16 предметов. По умолчанию русский и оба уровня математики.",
     )
     parser.add_argument(
         "--limit",
@@ -453,6 +453,8 @@ def main() -> None:
         parser.error("--delay не может быть меньше 1 секунды.")
 
     selected = [item.strip() for item in args.subjects.split(",") if item.strip()]
+    if selected == ["all"]:
+        selected = list(SUBJECTS)
     unknown = [item for item in selected if item not in SUBJECTS]
     if unknown:
         parser.error(f"Неизвестные коды предметов: {', '.join(unknown)}")
