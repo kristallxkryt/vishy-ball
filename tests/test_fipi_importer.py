@@ -500,3 +500,42 @@ def test_importer_accepts_explicit_human_verified_classification(tmp_path):
     loaded = _load_classifications(mappings_path, "russian", structure_path)
     assert loaded["Q-HUMAN"]["exam_number"] == 15
     assert loaded["Q-HUMAN"]["validation_status"] == "human_verified"
+
+
+
+def test_split_oral_tasks_keeps_oral_qids_out_of_written_list():
+    from scripts.import_fipi_bank import split_oral_tasks
+
+    tasks = [
+        {"qid": "WRITTEN-1"},
+        {"qid": "ORAL-1"},
+        {"qid": "WRITTEN-2"},
+    ]
+    written, oral = split_oral_tasks(tasks, {"ORAL-1"})
+    assert [item["qid"] for item in written] == ["WRITTEN-1", "WRITTEN-2"]
+    assert [item["qid"] for item in oral] == ["ORAL-1"]
+
+
+def test_review_queue_exports_oral_tasks_to_separate_file(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _write_review_queue
+
+    tasks = [
+        {"qid": "WRITTEN-1", "guid": "GW", "question": "Written task", "kes": []},
+        {"qid": "ORAL-1", "guid": "GO", "question": "Speaking task", "kes": []},
+    ]
+    written = [tasks[0]]
+    oral = [tasks[1]]
+    written_path = _write_review_queue(
+        tmp_path,
+        "english",
+        written,
+        oral,
+        {"ORAL-1": {"oral_task_number": 3, "topic": "Монолог"}},
+    )
+    written_payload = json.loads(written_path.read_text(encoding="utf-8"))
+    oral_payload = json.loads((tmp_path / "english_oral_review_queue.json").read_text(encoding="utf-8"))
+    assert [item["qid"] for item in written_payload["items"]] == ["WRITTEN-1"]
+    assert [item["qid"] for item in oral_payload["items"]] == ["ORAL-1"]
+    assert oral_payload["items"][0]["oral_task_number"] == 3
+    assert oral_payload["classification_status"] == "separate_oral_part"
