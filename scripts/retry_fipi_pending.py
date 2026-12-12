@@ -157,7 +157,8 @@ def retry_pending(
         "attempts": [],
     }
     for index, attempt in enumerate(pending):
-        # FIPI remote mode is text-only; preserve numeric-looking answers as strings.\n        submitted = str(attempt["submitted_answer"])
+        # FIPI remote mode is text-only; preserve numeric-looking answers as strings.
+        submitted = str(attempt["submitted_answer"])
         status = checker(attempt["config"], submitted)
         if status is None:
             result["still_pending"] += 1
