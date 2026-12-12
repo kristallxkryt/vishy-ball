@@ -121,3 +121,22 @@ python scripts/calibrate_ai_rubric.py --input data/bank/ai_rubric_validation.jso
 ```
 
 Калибровка не снимает требование подтверждения преподавателем автоматически.
+
+
+## 7. Быстрое подтверждение исключений
+
+Для оставшихся неоднозначных заданий есть CSV-процесс, чтобы проверяющему не искать темы вручную.
+
+Сформировать таблицу с тремя кандидатами и официальными темами каждой позиции:
+
+```powershell
+python scripts/review_fipi_exceptions.py --input data/bank/fipi_auto_classifications.json --export-csv "$env:TEMP\fipi-decisions.csv"
+```
+
+В CSV заполняются только три поля: `approved_exam_number`, `approved_topic` (точная формулировка из списка официальных тем) и `verified_by`. Затем решения объединяются с автоматическими классификациями:
+
+```powershell
+python scripts/review_fipi_exceptions.py --input data/bank/fipi_auto_classifications.json --structure data/bank/exam_structure_2027.json --decisions-csv "$env:TEMP\fipi-decisions.csv" --output data/bank/fipi_classifications_final.json
+```
+
+Скрипт принимает только QID из очереди исключений, проверяет номер и точное название темы по структуре ФИПИ, требует отметку проверяющего. Неверные строки записываются в список отклонённых решений. SQLite не меняется.
