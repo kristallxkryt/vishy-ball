@@ -503,8 +503,250 @@
         "topic": null,
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       }
+    },
+    "physics": {
+      "277542": {
+        "exam_number": 1,
+        "topic": "1.1.6 Равноускоренное прямолинейное движение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4EF342": {
+        "exam_number": 8,
+        "topic": "2.2.9 Принципы действия тепловых машин. КПД",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "48EC42": {
+        "exam_number": 8,
+        "topic": "2.2.9 Принципы действия тепловых машин. КПД",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "437C4A": {
+        "exam_number": 8,
+        "topic": "2.2.9 Принципы действия тепловых машин. КПД",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4C2E4A": {
+        "exam_number": 16,
+        "topic": "4.3.3 Закон радиоактивного распада",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F5A444": {
+        "exam_number": 7,
+        "topic": "2.1.12 Изопроцессы в разреженном газе с постоянным числом молекул N (с постоянным количеством вещества ν)",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F23045": {
+        "exam_number": 8,
+        "topic": "2.2.6 Элементарная работа в термодинамике. Вычисление работы по графику процесса на pV-диаграмме",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B02B49": {
+        "exam_number": 3,
+        "topic": "1.4.3 Закон изменения и сохранения импульса",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BD7F43": {
+        "exam_number": 16,
+        "topic": "4.3.2 Радиоактивность. Альфа-распад. Бета-распад. Электронный β-распад. Позитронный β-распад. Гамма-излучение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B00348": {
+        "exam_number": 16,
+        "topic": "4.3.1 Нуклонная модель ядра Гейзенберга – Иваненко. Заряд ядра. Массовое число ядра. Изотопы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "11254B": {
+        "exam_number": 1,
+        "topic": "1.1.6 Равноускоренное прямолинейное движение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1ccc46": {
+        "exam_number": 2,
+        "topic": "1.2.7 Сила упругости. Закон Гука",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2cB64F": {
+        "exam_number": 2,
+        "topic": "1.2.4 Второй закон Ньютона: для материальной точки в ИСО",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "288E45": {
+        "exam_number": 1,
+        "topic": "1.1.6 Равноускоренное прямолинейное движение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "25664A": {
+        "exam_number": 8,
+        "topic": "2.2.7 Первый закон термодинамики",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "29eB4c": {
+        "exam_number": 16,
+        "topic": "4.3.3 Закон радиоактивного распада",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2B1449": {
+        "exam_number": 16,
+        "topic": "4.3.1 Нуклонная модель ядра Гейзенберга – Иваненко. Заряд ядра. Массовое число ядра. Изотопы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "DC7C46": {
+        "exam_number": 7,
+        "topic": "2.1.8 Связь температуры газа со средней кинетической энергией поступательного теплового движения его молекул",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "5D804A": {
+        "exam_number": 8,
+        "topic": "2.2.5 Удельная теплота парообразования. Удельная теплота плавления.  Удельная теплота сгорания топлива",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "51A14C": {
+        "exam_number": 16,
+        "topic": "4.3.4 Ядерные реакции. Деление и синтез ядер",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "AD774B": {
+        "exam_number": 7,
+        "topic": "2.1.9 Уравнение p=nkT",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A15641": {
+        "exam_number": 7,
+        "topic": "2.1.8 Связь температуры газа со средней кинетической энергией поступательного теплового движения его молекул",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A53641": {
+        "exam_number": 8,
+        "topic": "2.2.4 Количество теплоты. Удельная теплоемкость вещества 2.2.5 Удельная теплота парообразования. Удельная теплота плавления.  Удельная теплота сгорания топлива",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "ADA046": {
+        "exam_number": 3,
+        "topic": "1.4.7 Потенциальная энергия для потенциальных сил. Потенциальная энергия материальной точки в однородном поле тяжести. Потенциальная энергия упруго деформированного тела",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "c0DF4F": {
+        "exam_number": 12,
+        "topic": "3.3.4 Сила Лоренца, её направление и величина. Движение заряженной частицы в однородном магнитном поле",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C49040": {
+        "exam_number": 16,
+        "topic": "4.3.1 Нуклонная модель ядра Гейзенберга – Иваненко. Заряд ядра. Массовое число ядра. Изотопы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C36A4C": {
+        "exam_number": 4,
+        "topic": "1.5.2 Период и частота колебаний. Период малых свободных колебаний математического маятника. Период свободных колебаний пружинного маятника",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C2BD49": {
+        "exam_number": 8,
+        "topic": "2.2.9 Принципы действия тепловых машин. КПД",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9D4F49": {
+        "exam_number": 7,
+        "topic": "2.1.9 Уравнение p=nkT",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9F5549": {
+        "exam_number": 2,
+        "topic": "1.2.6 Закон всемирного тяготения. Сила тяжести. Центр тяжести тела.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E42042": {
+        "exam_number": 16,
+        "topic": "4.3.3 Закон радиоактивного распада",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E9E545": {
+        "exam_number": 3,
+        "topic": "1.4.8 Закон изменения и сохранения механической энергии",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "e4eF4A": {
+        "exam_number": 12,
+        "topic": "3.4.3 Закон электромагнитной индукции Фарадея",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6EC247": {
+        "exam_number": 1,
+        "topic": "1.1.5 Равномерное прямолинейное движение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "65444B": {
+        "exam_number": 1,
+        "topic": "1.1.6 Равноускоренное прямолинейное движение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "67AB41": {
+        "exam_number": 8,
+        "topic": "2.2.5 Удельная теплота парообразования. Удельная теплота плавления.  Удельная теплота сгорания топлива",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6BF448": {
+        "exam_number": 8,
+        "topic": "2.2.9 Принципы действия тепловых машин. КПД",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "30BB4c": {
+        "exam_number": 11,
+        "topic": "3.2.1 Сила тока. Постоянный ток",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "30094E": {
+        "exam_number": 11,
+        "topic": "3.2.9 Мощность электрического тока. Тепловая мощность, выделяемая на резисторе. Мощность источника тока",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "468FFB": {
+        "exam_number": 13,
+        "topic": "3.5.1 Колебательный контур. Свободные электромагнитные колебания в идеальном колебательном контуре. Формула Томсона. Связь амплитуды заряда конденсатора с амплитудой силы тока при свободных электромагнитных колебаниях в идеальном колебательном контуре",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "453BF5": {
+        "exam_number": 16,
+        "topic": "4.3.3 Закон радиоактивного распада",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "41FCF3": {
+        "exam_number": 1,
+        "topic": "1.1.6 Равноускоренное прямолинейное движение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F45AFF": {
+        "exam_number": 8,
+        "topic": "2.2.4 Количество теплоты. Удельная теплоемкость вещества",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F1e9FF": {
+        "exam_number": 12,
+        "topic": "3.4.3 Закон электромагнитной индукции Фарадея",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F579FA": {
+        "exam_number": 3,
+        "topic": "1.4.1 Импульс материальной точки",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F120FE": {
+        "exam_number": 4,
+        "topic": "1.3.1 Момент силы относительно оси вращения 1.3.2 Центр масс тела. Центр масс системы материальных точек 1.3.3 Условия равновесия твёрдого тела в ИСО 1.3.4 Закон Паскаля 1.3.5 Давление в жидкости, покоящейся в ИСО 1.3.6 Закон Архимеда. Условия плавания тел",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FA9CF6": {
+        "exam_number": 4,
+        "topic": "1.5.2 Период и частота колебаний. Период малых свободных колебаний математического маятника. Период свободных колебаний пружинного маятника",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0F98F4": {
+        "exam_number": 7,
+        "topic": "2.1.9 Уравнение p=nkT",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      }
     }
   },
-  "classification_status": "provisional_rules_based_requires_manual_validation",
-  "classification_notes": "Draft mapping derived from FIPI KES codes and task wording. Entries with null topic are intentionally excluded from import until a reviewer selects a topic. This is not a verified answer key."
+  "classification_status": "partial_provisional",
+  "classification_notes": "Mappings require unique KES-to-task correspondence in the 2027 FIPI specification plan. Ambiguous/multi-position and uncoded items are intentionally left unclassified."
 }
