@@ -1,0 +1,346 @@
+"""Import a small, attributed sample from the official FIPI EGE open bank.
+
+The bank does not expose correct answers in its task listing. Imported tasks
+are therefore marked for manual review instead of receiving guessed answers.
+This importer is deliberately limited, rate-limited, and does not bypass
+CAPTCHA, access controls, or HTTP errors.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sqlite3
+import sys
+import time
+from pathlib import Path
+from urllib.parse import urljoin
+
+import httpx
+from bs4 import BeautifulSoup, NavigableString, Tag
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE_URL = "https://ege.fipi.ru/bank/"
+PAGE_SIZE = 10
+
+# Official FIPI project identifiers. Subject codes match tasks_routes.SUBJECTS.
+SUBJECTS: dict[str, tuple[str, str]] = {
+    "russian": ("Русский язык", "AF0ED3F2557F8FFC4C06F80B6803FD26"),
+    "math-basic": ("Математика (базовая)", "E040A72A1A3DABA14C90C97E0B6EE7DC"),
+    "math-profile": ("Математика (профильная)", "AC437B34557F88EA4115D2F374B0A07B"),
+    "informatics": ("Информатика", "B9ACA5BBB2E19E434CD6BEC25284C67F"),
+    "physics": ("Физика", "BA1F39653304A5B041B656915DC36B38"),
+    "chemistry": ("Химия", "EA45D8517ABEB35140D0D83E76F14A41"),
+    "biology": ("Биология", "CA9D848A31849ED149D382C32A7A2BE4"),
+    "history": ("История", "068A227D253BA6C04D0C832387FD0D89"),
+    "social-studies": ("Обществознание", "756DF168F63F9A6341711C61AA5EC578"),
+    "literature": ("Литература", "4F431E63B9C9B25246F00AD7B5253996"),
+    "geography": ("География", "20E79180061DB32845C11FC7BD87C7C8"),
+    "english": ("Английский язык", "4B53A6CB75B0B5E1427E596EB4931A2A"),
+    "german": ("Немецкий язык", "B5963A8D84CF9020461EAE42F37F541F"),
+    "french": ("Французский язык", "5BAC840990A3AF0A4EE80D1B5A1F9527"),
+    "spanish": ("Испанский язык", "8C65A335D93D9DA047C42613F61416F3"),
+    "chinese": ("Китайский язык", "F6298F3470D898D043E18BC680F60434"),
+}
+
+
+def _math_text(node: Tag) -> str:
+    """Convert common MathML elements into readable linear notation."""
+    name = (node.name or "").lower().split(":")[-1]
+    children = [
+        _math_text(child) if isinstance(child, Tag) else str(child).strip()
+        for child in node.children
+    ]
+    value = "".join(children).strip()
+    if name == "mfrac" and len(children) >= 2:
+        return f"({children[0]})/({children[1]})"
+    if name == "msup" and len(children) >= 2:
+        return f"{children[0]}^{children[1]}"
+    if name == "msub" and len(children) >= 2:
+        return f"{children[0]}_{children[1]}"
+    if name == "msqrt":
+        return f"sqrt({value})"
+    if name == "mroot" and len(children) >= 2:
+        return f"root({children[0]}, {children[1]})"
+    if name in {"math", "mrow", "mstyle", "semantics", "mtd", "mtr"}:
+        return value
+    return value
+
+
+def _condition_text(cell: Tag) -> tuple[str, list[dict[str, str]]]:
+    copied = BeautifulSoup(str(cell), "html.parser")
+    root = copied.find("td", class_="cell_0") or copied
+    for math in list(root.find_all("math")):
+        math.replace_with(_math_text(math))
+    media: list[dict[str, str]] = []
+    for index, img in enumerate(root.find_all("img"), start=1):
+        src = str(img.get("src", "")).strip()
+        if not src:
+            continue
+        absolute = urljoin(BASE_URL, src)
+        media.append({
+            "url": absolute,
+            "alt": str(img.get("alt", "")).strip() or f"Иллюстрация ФИПИ {index}",
+        })
+        img.replace_with(f" [Иллюстрация {index}] ")
+    for br in root.find_all("br"):
+        br.replace_with("\n")
+    text = root.get_text(" ", strip=True)
+    text = re.sub(r"[ \t\r\f\v]+", " ", text)
+    text = re.sub(r" *\n *", "\n", text)
+    return text.strip(), media
+
+
+def _parse_page(html: str) -> list[dict]:
+    soup = BeautifulSoup(html, "html.parser")
+    tasks: list[dict] = []
+    for block in soup.select("div.qblock"):
+        block_id = str(block.get("id", ""))
+        if not block_id.startswith("q"):
+            continue
+        qid = block_id[1:]
+        guid_input = block.find("input", attrs={"name": "guid"})
+        guid = str(guid_input.get("value", "")).strip() if isinstance(guid_input, Tag) else ""
+        cell = block.find("td", class_="cell_0")
+        if not isinstance(cell, Tag):
+            continue
+        condition, media = _condition_text(cell)
+        if not condition or not guid:
+            continue
+
+        answer_type = ""
+        kes: list[str] = []
+        info = soup.find("div", id=f"i{qid}")
+        if isinstance(info, Tag):
+            for row in info.select("table tr"):
+                cells = row.find_all("td")
+                if len(cells) < 2:
+                    continue
+                label = cells[0].get_text(" ", strip=True).lower().rstrip(":")
+                value = cells[1].get_text(" ", strip=True)
+                if "тип ответа" in label:
+                    answer_type = value
+                elif "кэс" in label:
+                    kes.append(value)
+
+        tasks.append({
+            "qid": qid,
+            "guid": guid,
+            "question": condition,
+            "media": media,
+            "answer_type": answer_type,
+            "kes": kes,
+        })
+    return tasks
+
+
+def _fetch_subject(client: httpx.Client, project: str, limit: int, delay: float) -> list[dict]:
+    found: list[dict] = []
+    page = 0
+    while len(found) < limit:
+        response = client.get(
+            "questions.php",
+            params={
+                "proj": project,
+                "page": page,
+                "pagesize": PAGE_SIZE,
+                "init_filter_themes": 1 if page == 0 else None,
+            },
+        )
+        if response.status_code in (403, 429):
+            raise RuntimeError(
+                f"ФИПИ вернул HTTP {response.status_code}. Импорт остановлен; "
+                "скрипт не пытается обходить ограничения доступа."
+            )
+        response.raise_for_status()
+        html = response.content.decode("windows-1251", errors="replace")
+        page_tasks = _parse_page(html)
+        if not page_tasks:
+            if page == 0:
+                raise RuntimeError(
+                    "Не удалось распознать задания ФИПИ. Возможно, сайт недоступен "
+                    "из вашей сети или изменил разметку."
+                )
+            break
+        found.extend(page_tasks)
+        page += 1
+        if len(found) < limit:
+            time.sleep(delay)
+    return found[:limit]
+
+
+def _init_db(db_path: Path) -> None:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    import tasks_routes
+
+    previous = tasks_routes.DB_PATH
+    try:
+        tasks_routes.DB_PATH = db_path
+        tasks_routes.init_tasks_db()
+    finally:
+        tasks_routes.DB_PATH = previous
+
+
+def _save_tasks(db_path: Path, subject_code: str, project: str, tasks: list[dict]) -> int:
+    inserted = 0
+    conn = sqlite3.connect(db_path, timeout=15)
+    try:
+        conn.execute("PRAGMA foreign_keys = ON")
+        for task in tasks:
+            qid = task["qid"]
+            source = (
+                f"ФИПИ — Открытый банк заданий ЕГЭ; qid={qid}; GUID={task['guid']}; "
+                f"https://ege.fipi.ru/bank/index.php?proj={project}"
+            )
+            kes = ", ".join(task["kes"])
+            topic = f"КЭС: {kes}" if kes else "Задания открытого банка ФИПИ"
+            task_type = "long_text" if "развернут" in task["answer_type"].lower() else "text"
+            checking = {
+                "grading": {"mode": "manual", "max_score": 1},
+                "source": "fipi_open_bank",
+                "fipi_guid": task["guid"],
+                "fipi_qid": qid,
+                "note": "ФИПИ не публикует правильный ответ в карточке открытого банка; требуется ручная проверка.",
+            }
+            existing = conn.execute(
+                "SELECT id FROM tasks WHERE subject_code=? AND source=?",
+                (subject_code, source),
+            ).fetchone()
+            values = (
+                topic,
+                task["question"],
+                "",
+                "Разбери условие и запиши ответ. Правильность будет проверена преподавателем.",
+                None,
+                "medium",
+                source,
+                task_type,
+                json.dumps([], ensure_ascii=False),
+                json.dumps(task["media"], ensure_ascii=False),
+                json.dumps(checking, ensure_ascii=False),
+            )
+            if existing:
+                conn.execute(
+                    """
+                    UPDATE tasks SET topic=?, question=?, answer=?, hint=?,
+                        explanation=?, difficulty=?, source=?, task_type=?,
+                        options_json=?, media_json=?, checking_config_json=?,
+                        is_active=1
+                    WHERE id=?
+                    """,
+                    (*values, existing[0]),
+                )
+            else:
+                conn.execute(
+                    """
+                    INSERT INTO tasks (
+                        subject_code, topic, question, answer, hint, explanation,
+                        difficulty, source, task_type, options_json, media_json,
+                        checking_config_json, exam_number, variant_label, is_active
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, 1)
+                    """,
+                    (subject_code, *values, f"ФИПИ · {qid}"),
+                )
+                inserted += 1
+            conn.execute(
+                "INSERT OR IGNORE INTO topics(subject_code, name) VALUES (?, ?)",
+                (subject_code, topic),
+            )
+        conn.commit()
+        return inserted
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Импортировать небольшую учебную подборку из открытого банка ФИПИ в SQLite."
+    )
+    parser.add_argument(
+        "--subjects",
+        default="russian,math-basic,math-profile",
+        help="Коды предметов через запятую. По умолчанию русский и оба уровня математики.",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=10,
+        help="Максимум новых карточек на предмет за запуск (1–50).",
+    )
+    parser.add_argument(
+        "--delay",
+        type=float,
+        default=2.0,
+        help="Пауза между страницами ФИПИ в секундах (минимум 1).",
+    )
+    parser.add_argument(
+        "--db",
+        default=str(ROOT / "users.db"),
+        help="Путь к SQLite базе.",
+    )
+    parser.add_argument(
+        "--confirm-import",
+        action="store_true",
+        help="Записать полученные задания в SQLite. Без флага выполняется только предварительный просмотр.",
+    )
+    args = parser.parse_args()
+
+    if not 1 <= args.limit <= 50:
+        parser.error("--limit должен быть от 1 до 50 на предмет.")
+    if args.delay < 1:
+        parser.error("--delay не может быть меньше 1 секунды.")
+
+    selected = [item.strip() for item in args.subjects.split(",") if item.strip()]
+    unknown = [item for item in selected if item not in SUBJECTS]
+    if unknown:
+        parser.error(f"Неизвестные коды предметов: {', '.join(unknown)}")
+
+    print(
+        "Внимание: используйте материалы только в рамках условий ФИПИ. "
+        "Коммерческое использование запрещено; не публикуйте выгруженный корпус заданий."
+    )
+    print("Ответы открытого банка не выдаются в карточках; импортируемые задания будут ждать ручной проверки.")
+
+    db_path = Path(args.db).resolve()
+    if args.confirm_import:
+        _init_db(db_path)
+
+    headers = {
+        "User-Agent": "VysshiyBall-EGE-Study/1.0 (educational use)",
+        "Accept-Language": "ru-RU,ru;q=0.9",
+    }
+    total = 0
+    with httpx.Client(
+        base_url=BASE_URL,
+        headers=headers,
+        timeout=30,
+        follow_redirects=True,
+        verify=True,
+    ) as client:
+        for code in selected:
+            name, project = SUBJECTS[code]
+            print(f"\n{name}: запрашиваю до {args.limit} заданий…")
+            tasks = _fetch_subject(client, project, args.limit, args.delay)
+            if args.confirm_import:
+                count = _save_tasks(db_path, code, project, tasks)
+                total += count
+                print(f"Получено: {len(tasks)}; новых записано: {count}; повторные обновлены без дублирования.")
+            else:
+                total += len(tasks)
+                for task in tasks[:3]:
+                    print(f"  qid={task['qid']} · GUID={task['guid']} · {task['question'][:120]}")
+                print(f"Предварительно найдено: {len(tasks)}. Для записи добавьте --confirm-import.")
+
+    if args.confirm_import:
+        print(f"\nИмпорт завершён. Новых карточек: {total}. База: {db_path}")
+    else:
+        print(f"\nПредварительный просмотр завершён. Всего найдено: {total}; база не изменялась.")
+
+
+if __name__ == "__main__":
+    main()
