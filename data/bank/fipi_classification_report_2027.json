@@ -180,7 +180,8 @@
     "Проверены опубликованные ФИПИ изменения КИМ ЕГЭ-2027: для истории структура расширена до 22 заданий с изменениями позиций 15, 20 и 22; в информатике для задания 27 изменён формат записи ответа. Эти особенности должны учитываться при создании вариантов и проверке ответов.",
     "Implemented conservative automated classification pipeline in scripts/auto_classify_fipi.py and hardened scripts/import_fipi_bank.py metadata parsing and fail-closed structure validation. The classifier has not yet been run against a fresh live FIPI export in this commit; its actual automatic-acceptance rate must be measured from that run.",
     "Hardened provenance: legacy classification records without explicit review status are no longer treated as verified. Auto-classifier output contains only newly accepted deterministic matches, with status auto_accepted_by_rule; no uncalibrated numeric confidence is emitted. Invalid detected KIM positions are rejected instead of silently falling back to searching all positions.",
-    "GitHub Actions run 48991433522 completed successfully: FIPI automation safety tests passed. A fresh live FIPI sample has not yet been downloaded and measured, so the real-world automatic classification coverage is still unknown."
+    "GitHub Actions run 48991433522 completed successfully: FIPI automation safety tests passed. A fresh live FIPI sample has not yet been downloaded and measured, so the real-world automatic classification coverage is still unknown.",
+    "First complete GitHub Actions dry-run against all 16 main-branch review queues passed the read-only quality gate: 844/1600 unique KES-code mappings (52.75%), 756 exceptions, zero structural/provenance validation errors. The accepted mappings are rule-based classifications, not verified answer keys or proof of task semantic correctness."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -211,7 +212,7 @@
     "other_subjects": "В официальном документе ФИПИ указано отсутствие изменений структуры и содержания КИМ для остальных перечисленных предметов; отдельные формулировки и инструкции могут корректироваться."
   },
   "automation_pipeline": {
-    "status": "unit_tests_passed_fresh_fipi_sample_pending",
+    "status": "first_full_queue_dry_run_passed_exception_refinement_in_progress",
     "classifier": "scripts/auto_classify_fipi.py (unique KES-code to official exam-position mapping)",
     "importer": "scripts/import_fipi_bank.py",
     "behavior": [
@@ -232,6 +233,102 @@
       "result": "success",
       "job": "test-fipi-automation",
       "test_command": "python -m pytest -q tests/test_fipi_auto_classification.py"
+    },
+    "last_dry_run": {
+      "workflow_run_id": 48992153379,
+      "queue_branch": "main",
+      "structure_branch": "development",
+      "queue_files": 16,
+      "total_items": 1600,
+      "auto_classified": 844,
+      "exceptions": 756,
+      "coverage_percent": 52.75,
+      "quality_gate": "passed",
+      "quality_gate_errors": 0,
+      "sqlite_modified": false,
+      "note": "Actual GitHub Actions dry-run of scripts/auto_classify_fipi.py against all 16 existing review queues. auto_classified means unique official KES-code mapping only; it does not verify answer correctness or semantic suitability of the task."
+    },
+    "per_subject": {
+      "biology": {
+        "total": 100,
+        "auto_classified": 51,
+        "exceptions": 49
+      },
+      "chemistry": {
+        "total": 100,
+        "auto_classified": 71,
+        "exceptions": 29
+      },
+      "chinese": {
+        "total": 100,
+        "auto_classified": 81,
+        "exceptions": 19
+      },
+      "english": {
+        "total": 100,
+        "auto_classified": 87,
+        "exceptions": 13
+      },
+      "french": {
+        "total": 100,
+        "auto_classified": 100,
+        "exceptions": 0
+      },
+      "geography": {
+        "total": 100,
+        "auto_classified": 48,
+        "exceptions": 52
+      },
+      "german": {
+        "total": 100,
+        "auto_classified": 99,
+        "exceptions": 1
+      },
+      "history": {
+        "total": 100,
+        "auto_classified": 5,
+        "exceptions": 95
+      },
+      "informatics": {
+        "total": 100,
+        "auto_classified": 77,
+        "exceptions": 23
+      },
+      "literature": {
+        "total": 100,
+        "auto_classified": 0,
+        "exceptions": 100
+      },
+      "math-basic": {
+        "total": 100,
+        "auto_classified": 0,
+        "exceptions": 100
+      },
+      "math-profile": {
+        "total": 100,
+        "auto_classified": 0,
+        "exceptions": 100
+      },
+      "physics": {
+        "total": 100,
+        "auto_classified": 72,
+        "exceptions": 28
+      },
+      "russian": {
+        "total": 100,
+        "auto_classified": 0,
+        "exceptions": 100
+      },
+      "social-studies": {
+        "total": 100,
+        "auto_classified": 53,
+        "exceptions": 47
+      },
+      "spanish": {
+        "total": 100,
+        "auto_classified": 100,
+        "exceptions": 0
+      }
     }
   }
 }
