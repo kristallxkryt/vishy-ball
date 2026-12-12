@@ -348,11 +348,26 @@ def _load_classifications(
             and number in allowed_topics
             and topic in allowed_topics[number]
         )
+        method = str(entry.get("classification_method", "")).strip()
+        validation_status = str(entry.get("validation_status", "")).strip()
+        review_status = str(entry.get("review_status", "")).strip()
+        verified_by = str(entry.get("verified_by", "")).strip()
+        provenance_is_valid = (
+            validation_status == "auto_verified"
+            and method == "exact_official_kes_topic_match"
+        ) or (
+            review_status == "human_verified"
+            and bool(verified_by)
+        )
         if (isinstance(number, int) and not isinstance(number, bool)
                 and 1 <= number <= 99 and topic and trusted_source
-                and topic_is_in_structure):
+                and topic_is_in_structure and provenance_is_valid):
             result[str(qid)] = {
-                "exam_number": number, "topic": topic, "source_url": source_url
+                "exam_number": number,
+                "topic": topic,
+                "source_url": source_url,
+                "classification_method": method or "human_verified",
+                "validation_status": validation_status or review_status,
             }
     return result
 
