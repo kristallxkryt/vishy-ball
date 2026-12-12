@@ -21,9 +21,9 @@ def read_json(path: Path) -> dict:
 def export_suggestions(payload: dict, output: Path, structure: dict) -> int:
     fields = [
         "subject_code", "qid", "exception_reason", "review_priority",
-        "candidate_1_exam_number", "candidate_1_title", "candidate_1_official_topics", "candidate_1_score", "candidate_1_terms",
-        "candidate_2_exam_number", "candidate_2_title", "candidate_2_official_topics", "candidate_2_score", "candidate_2_terms",
-        "candidate_3_exam_number", "candidate_3_title", "candidate_3_official_topics", "candidate_3_score", "candidate_3_terms",
+        "candidate_1_exam_number", "candidate_1_title", "candidate_1_official_topics", "candidate_1_evidence_source", "candidate_1_score", "candidate_1_terms",
+        "candidate_2_exam_number", "candidate_2_title", "candidate_2_official_topics", "candidate_2_evidence_source", "candidate_2_score", "candidate_2_terms",
+        "candidate_3_exam_number", "candidate_3_title", "candidate_3_official_topics", "candidate_3_evidence_source", "candidate_3_score", "candidate_3_terms",
         "approved_exam_number", "approved_topic", "verified_by",
     ]
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -48,7 +48,7 @@ def export_suggestions(payload: dict, output: Path, structure: dict) -> int:
                         {},
                     )
                     row[f"candidate_{index}_official_topics"] = " | ".join(matching_group.get("topics", []))
-                    row[f"candidate_{index}_score"] = candidate.get("token_overlap_score", "")
+                    row[f"candidate_{index}_evidence_source"] = candidate.get("evidence_source", "kes")\n                    row[f"candidate_{index}_score"] = candidate.get("token_overlap_score", "")
                     row[f"candidate_{index}_terms"] = ", ".join(candidate.get("matched_terms", []))
                 writer.writerow(row)
                 count += 1
