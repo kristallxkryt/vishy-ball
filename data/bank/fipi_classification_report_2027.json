@@ -182,7 +182,8 @@
     "Hardened provenance: legacy classification records without explicit review status are no longer treated as verified. Auto-classifier output contains only newly accepted deterministic matches, with status auto_accepted_by_rule; no uncalibrated numeric confidence is emitted. Invalid detected KIM positions are rejected instead of silently falling back to searching all positions.",
     "GitHub Actions run 48991433522 completed successfully: FIPI automation safety tests passed. A fresh live FIPI sample has not yet been downloaded and measured, so the real-world automatic classification coverage is still unknown.",
     "First complete GitHub Actions dry-run against all 16 main-branch review queues passed the read-only quality gate: 844/1600 unique KES-code mappings (52.75%), 756 exceptions, zero structural/provenance validation errors. The accepted mappings are rule-based classifications, not verified answer keys or proof of task semantic correctness.",
-    "Added a read-only retry worker for FIPI pending attempts, including transactional progress updates and assignment finalization; default mode does not modify SQLite. Added optional AI rubric advisory using the OpenAI Responses API, with explicit opt-in before transmitting student answers and strict evidence/score validation; it remains advisory-only and requires official rubrics and calibration."
+    "Added a read-only retry worker for FIPI pending attempts, including transactional progress updates and assignment finalization; default mode does not modify SQLite. Added optional AI rubric advisory using the OpenAI Responses API, with explicit opt-in before transmitting student answers and strict evidence/score validation; it remains advisory-only and requires official rubrics and calibration.",
+    "Latest FIPI CI run 48993093961 passed the full parser/importer, answer-key provenance, remote checker, classification, quality-gate, retry-worker and AI-advisory test suite. Full backend CI run 48993093986 also passed."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -230,10 +231,19 @@
     "tests": "tests/test_fipi_auto_classification.py covers exact KES matches, missing/ambiguous KES, invalid KIM positions, structure mismatches, missing provenance, and explicit auto-accepted provenance.",
     "ci": {
       "workflow": "FIPI automation tests",
-      "run_id": 48991433522,
+      "run_id": 48993093961,
       "result": "success",
       "job": "test-fipi-automation",
-      "test_command": "python -m pytest -q tests/test_fipi_auto_classification.py"
+      "covered_tests": [
+        "tests/test_fipi_auto_classification.py",
+        "tests/test_fipi_importer.py",
+        "tests/test_fipi_remote_check.py",
+        "tests/test_fipi_quality_gate.py",
+        "tests/test_retry_fipi_pending.py",
+        "tests/test_ai_rubric_advisory.py"
+      ],
+      "full_queue_dry_run": "success",
+      "quality_gate": "passed"
     },
     "last_dry_run": {
       "workflow_run_id": 48993050077,
@@ -366,6 +376,11 @@
         "behavior": "Validates 16-subject exam structure, provenance, topic/position membership, queue integrity, and non-final suggestion safety.",
         "tests": "tests/test_fipi_quality_gate.py"
       }
+    },
+    "backend_ci": {
+      "run_id": 48993093986,
+      "result": "success",
+      "note": "Full backend compile, route, SQLite audit/migration and integration test workflow passed."
     }
   }
 }
