@@ -615,6 +615,8 @@ def get_tasks(
     subject_code: str | None = None,
     topic: str | None = None,
     difficulty: str | None = None,
+    exam_number: int | None = Query(default=None, ge=1, le=99),
+    include_unclassified: bool = False,
     limit: int = Query(default=20, ge=1, le=50),
     offset: int = Query(default=0, ge=0)
 ):
@@ -652,6 +654,12 @@ def get_tasks(
     if difficulty:
         query += " AND difficulty = ?"
         params.append(difficulty)
+
+    if include_unclassified:
+        query += " AND exam_number IS NULL"
+    elif exam_number is not None:
+        query += " AND exam_number = ?"
+        params.append(exam_number)
 
     query += " ORDER BY id LIMIT ? OFFSET ?"
 
