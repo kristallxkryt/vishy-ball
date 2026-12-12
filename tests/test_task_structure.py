@@ -117,3 +117,56 @@ def test_task_list_can_filter_by_exam_number_and_unclassified_group(tmp_path, mo
 
     assert [task["id"] for task in numbered] == [1]
     assert [task["id"] for task in unclassified] == [3]
+
+
+def test_exam_structure_includes_official_empty_topics(tmp_path, monkeypatch):
+    import json
+
+    database = tmp_path / "empty-catalog.db"
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            "CREATE TABLE subjects (subject_code TEXT, name TEXT, is_active INTEGER)"
+        )
+        connection.execute(
+            """CREATE TABLE tasks (
+                subject_code TEXT,
+                topic TEXT,
+                exam_number INTEGER,
+                is_active INTEGER
+            )"""
+        )
+        connection.execute(
+            "INSERT INTO subjects VALUES ('russian', 'Русский язык', 1)"
+        )
+
+    structure_file = tmp_path / "exam-structure.json"
+    structure_file.write_text(json.dumps({
+        "subjects": {
+            "russian": {
+                "exam_numbers": [
+                    {
+                        "exam_number": 16,
+                        "title": "Пунктуация: однородные члены и сложные предложения",
+                        "topics": ["Однородные члены предложения", "Сложное предложение"],
+                    },
+                    {
+                        "exam_number": 17,
+                        "title": "Обособление",
+                        "topics": ["Причастные обороты"],
+                    },
+                ]
+            }
+        }
+    }), encoding="utf-8")
+
+    monkeypatch.setattr(tasks_routes, "DB_PATH", database)
+    monkeypatch.setattr(tasks_routes, "EXAM_STRUCTURE_PATH", structure_file)
+    result = tasks_routes.get_exam_structure("russian")
+
+    assert result["total_tasks"] == 0
+    assert result["total_exam_numbers"] == 2
+    assert result["exam_numbers"][0]["title"].startswith("Пунктуация")
+    assert result["exam_numbers"][0]["topics"] == [
+        {"topic": "Однородные члены предложения", "task_count": 0, "is_catalog_topic": True},
+        {"topic": "Сложное предложение", "task_count": 0, "is_catalog_topic": True},
+    ]
