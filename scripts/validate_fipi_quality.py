@@ -103,6 +103,10 @@ def validate_classifications(payload: dict, structure: dict) -> tuple[list[str],
                 errors.append(f"{subject}/{qid}: missing or invalid provenance")
             elif is_auto:
                 counts["accepted_by_rule"] += 1
+                if entry.get("answer_key_verified") is not False:
+                    errors.append(f"{subject}/{qid}: classification must not imply answer-key verification")
+                if entry.get("task_semantic_validation") != "not_performed":
+                    errors.append(f"{subject}/{qid}: task semantic validation state must be explicit")
             else:
                 counts["human_verified"] += 1
             if not isinstance(number, int) or isinstance(number, bool) or number not in allowed:
