@@ -236,8 +236,16 @@ def main() -> int:
             else:
                 ranked = suggest_candidates(item, structure, subject)
                 if ranked:
+                    top_score = ranked[0]["token_overlap_score"]
+                    margin = top_score - ranked[1]["token_overlap_score"] if len(ranked) > 1 else top_score
+                    priority = (
+                        "strong_candidate" if top_score >= 0.6 and margin >= 0.2
+                        else "medium_candidate" if top_score >= 0.35
+                        else "low_signal"
+                    )
                     suggestions.setdefault(subject, {})[qid] = {
                         "exception_reason": status,
+                        "review_priority": priority,
                         "candidates": ranked,
                         "requires_human_confirmation": True,
                     }
