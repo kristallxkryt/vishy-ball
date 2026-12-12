@@ -164,3 +164,57 @@ def test_fipi_classification_requires_number_topic_and_https_source(tmp_path):
     result = _load_classifications(path, "russian")
     assert list(result) == ["good-qid"]
     assert result["good-qid"]["exam_number"] == 16
+
+
+
+def test_save_tasks_persists_explicit_exam_number_and_topic(tmp_path):
+    import sqlite3
+    from scripts.import_fipi_bank import _save_tasks
+
+    database = tmp_path / "import-test.db"
+    with sqlite3.connect(database) as connection:
+        connection.execute("""
+            CREATE TABLE tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                subject_code TEXT NOT NULL, topic TEXT NOT NULL,
+                question TEXT NOT NULL, answer TEXT NOT NULL, hint TEXT,
+                explanation TEXT, difficulty TEXT, source TEXT,
+                task_type TEXT, options_json TEXT, media_json TEXT,
+                checking_config_json TEXT, exam_number INTEGER,
+                variant_label TEXT, is_active INTEGER
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE topics (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                subject_code TEXT NOT NULL, name TEXT NOT NULL,
+                UNIQUE(subject_code, name)
+            )
+        """)
+
+    task = {
+        "qid": "q-16", "guid": "GUID16", "question": "Вставьте букву.",
+        "media": [], "answer_type": "Краткий ответ", "exam_number": None,
+        "kes": ["6.2"],
+    }
+    count = _save_tasks(
+        database, "russian", "PROJECT", [task], {},
+        {"q-16": {
+            "exam_number": 16,
+            "topic": "Орфография — правописание Н/НН",
+            "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        }},
+    )
+    assert count == 1
+    with sqlite3.connect(database) as connection:
+        row = connection.execute(
+            "SELECT topic, exam_number FROM tasks WHERE subject_code='russian'"
+        ).fetchone()
+    assert row == ("Орфография — правописание Н/НН", 16)
+
+
+def test_all_subjects_selector_covers_every_supported_fipi_subject():
+    from scripts.import_fipi_bank import SUBJECTS
+    assert len(SUBJECTS) == 16
+    assert "chinese" in SUBJECTS
+    assert "russian" in SUBJECTS
