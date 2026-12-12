@@ -1,6 +1,5 @@
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  "http://127.0.0.1:8000";
+// Browser requests stay same-origin. next.config.ts proxies /api/* to BACKEND_URL.
+export const API_URL = "";
 
 export type ApiUser = {
   id: number;
