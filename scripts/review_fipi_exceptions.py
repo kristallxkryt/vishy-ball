@@ -21,9 +21,9 @@ def read_json(path: Path) -> dict:
 def export_suggestions(payload: dict, output: Path, structure: dict) -> int:
     fields = [
         "subject_code", "qid", "exception_reason",
-        "candidate_1_exam_number", "candidate_1_title", "candidate_1_score", "candidate_1_terms",
-        "candidate_2_exam_number", "candidate_2_title", "candidate_2_score", "candidate_2_terms",
-        "candidate_3_exam_number", "candidate_3_title", "candidate_3_score", "candidate_3_terms",
+        "candidate_1_exam_number", "candidate_1_title", "candidate_1_official_topics", "candidate_1_score", "candidate_1_terms",
+        "candidate_2_exam_number", "candidate_2_title", "candidate_2_official_topics", "candidate_2_score", "candidate_2_terms",
+        "candidate_3_exam_number", "candidate_3_title", "candidate_3_official_topics", "candidate_3_score", "candidate_3_terms",
         "approved_exam_number", "approved_topic", "verified_by",
     ]
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -41,6 +41,12 @@ def export_suggestions(payload: dict, output: Path, structure: dict) -> int:
                 for index, candidate in enumerate(suggestion.get("candidates", [])[:3], start=1):
                     row[f"candidate_{index}_exam_number"] = candidate.get("exam_number", "")
                     row[f"candidate_{index}_title"] = candidate.get("title", "")
+                    groups = structure.get("subjects", {}).get(subject, {}).get("exam_numbers", [])
+                    matching_group = next(
+                        (group for group in groups if group.get("exam_number") == candidate.get("exam_number")),
+                        {},
+                    )
+                    row[f"candidate_{index}_official_topics"] = " | ".join(matching_group.get("topics", []))
                     row[f"candidate_{index}_score"] = candidate.get("token_overlap_score", "")
                     row[f"candidate_{index}_terms"] = ", ".join(candidate.get("matched_terms", []))
                 writer.writerow(row)
@@ -66,6 +72,9 @@ def import_decisions(payload: dict, decisions_csv: Path, structure: dict) -> dic
             subject = str(row.get("subject_code") or "").strip()
             qid = str(row.get("qid") or "").strip()
             if not (exam_number_raw and topic and verified_by and subject and qid):
+                continue
+            if qid not in payload.get("suggestions", {}).get(subject, {}):
+                rejected.append({"line": line_number, "reason": "qid_not_in_exception_queue"})
                 continue
             try:
                 exam_number = int(exam_number_raw)
