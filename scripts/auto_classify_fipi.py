@@ -53,9 +53,14 @@ def classify_item(item: dict, allowed: dict[int, list[str]]) -> tuple[dict | Non
         return None, "missing_kes"
 
     detected = item.get("parser_detected_exam_number")
-    if not isinstance(detected, int) or isinstance(detected, bool):
+    if detected is None:
         detected = item.get("exam_number")
-    numbers = [detected] if isinstance(detected, int) and detected in allowed else list(allowed)
+    if detected is not None:
+        if not isinstance(detected, int) or isinstance(detected, bool) or detected not in allowed:
+            return None, "invalid_detected_exam_number"
+        numbers = [detected]
+    else:
+        numbers = list(allowed)
 
     matches: list[tuple[int, str, int]] = []
     for number in numbers:
@@ -79,10 +84,9 @@ def classify_item(item: dict, allowed: dict[int, list[str]]) -> tuple[dict | Non
         "topic": topic,
         "source_url": OFFICIAL_INDEX,
         "classification_method": "exact_official_kes_topic_match",
-        "classification_confidence": 1.0,
         "classification_evidence": "KES contains the official 2027 structure topic verbatim",
         "requires_human_review": False,
-        "validation_status": "auto_verified",
+        "validation_status": "auto_accepted_by_rule",
     }, "auto_classified"
 
 
@@ -123,7 +127,7 @@ def main() -> int:
         "schema_version": 1,
         "source": OFFICIAL_INDEX,
         "status": "provisional_automated_classification",
-        "policy": "Only unambiguous exact matches to official 2027 KES/topic wording are auto-accepted; all other items are omitted for exception handling. Legacy mappings are never copied into this output because their review provenance is unknown.",
+        "policy": "Only unambiguous exact matches to official 2027 KES/topic wording are accepted by this deterministic rule; this is not a probability score or a claim that the answer is verified. All other items are omitted for exception handling. Legacy mappings are never copied into this output because their review provenance is unknown.",
         "subjects": merged,
         "statistics": stats,
         "answer_keys_verified": False,
