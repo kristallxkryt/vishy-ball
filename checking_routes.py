@@ -513,20 +513,23 @@ def check_structured_answer(
                 detail="Для этого задания необходимо отправить текст."
             )
 
-        expected = config.get(
-            "correct_answer",
-            task_answer
-        )
-
-        if expected is None:
+        expected_answers = config.get("correct_answers")
+        if expected_answers is None:
+            expected_answers = [config.get("correct_answer", task_answer)]
+        if (
+            not isinstance(expected_answers, list)
+            or not expected_answers
+            or any(value is None for value in expected_answers)
+        ):
             raise HTTPException(
                 status_code=500,
                 detail="Не настроен правильный ответ."
             )
 
-        return (
-            normalize_answer(submitted)
-            == normalize_answer(str(expected))
+        normalized = normalize_answer(submitted)
+        return any(
+            normalized == normalize_answer(str(expected))
+            for expected in expected_answers
         )
 
     if task_type == "single_choice":
