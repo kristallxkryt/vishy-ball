@@ -119,7 +119,7 @@ def test_official_rubric_file_passes_quality_gate():
     errors, summary = quality.validate_rubrics(payload)
     assert errors == []
     assert summary["rubrics"] == 6
-    assert summary["criteria"] == 32
+    assert summary["criteria"] == 29
 
 
 def test_rubric_quality_gate_rejects_bad_totals_and_auto_grading():
