@@ -17,7 +17,6 @@ from typing import Callable
 from checking_routes import (
     DB_PATH,
     check_fipi_remote,
-    decode_assignment_answer,
     finalize_assignment_attempt,
     update_progress,
 )
@@ -158,7 +157,7 @@ def retry_pending(
         "attempts": [],
     }
     for index, attempt in enumerate(pending):
-        submitted = decode_assignment_answer(attempt["submitted_answer"])
+        # FIPI remote mode is text-only; preserve numeric-looking answers as strings.\n        submitted = str(attempt["submitted_answer"])
         status = checker(attempt["config"], submitted)
         if status is None:
             result["still_pending"] += 1
