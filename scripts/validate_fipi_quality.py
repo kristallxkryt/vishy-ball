@@ -118,6 +118,49 @@ def validate_classifications(payload: dict, structure: dict) -> tuple[list[str],
     return errors, counts
 
 
+def validate_suggestions(payload: dict, structure: dict) -> tuple[list[str], int]:
+    errors: list[str] = []
+    count = 0
+    suggestions = payload.get("suggestions", {})
+    accepted = payload.get("subjects", {})
+    if not isinstance(suggestions, dict):
+        return ["suggestions must be an object"], 0
+    for subject, entries in suggestions.items():
+        if not isinstance(entries, dict):
+            errors.append(f"{subject}: suggestions must be an object")
+            continue
+        groups = structure.get("subjects", {}).get(subject, {}).get("exam_numbers", [])
+        allowed_numbers = {
+            group.get("exam_number") for group in groups if isinstance(group, dict)
+        }
+        accepted_qids = set(accepted.get(subject, {})) if isinstance(accepted.get(subject, {}), dict) else set()
+        for qid, suggestion in entries.items():
+            count += 1
+            if qid in accepted_qids:
+                errors.append(f"{subject}/{qid}: cannot be both accepted and suggested")
+            if not isinstance(suggestion, dict) or suggestion.get("requires_human_confirmation") is not True:
+                errors.append(f"{subject}/{qid}: candidate suggestions must require human confirmation")
+                continue
+            candidates = suggestion.get("candidates")
+            if not isinstance(candidates, list) or not candidates:
+                errors.append(f"{subject}/{qid}: candidates must be a non-empty list")
+                continue
+            for candidate in candidates:
+                if not isinstance(candidate, dict):
+                    errors.append(f"{subject}/{qid}: candidate must be an object")
+                    continue
+                number = candidate.get("exam_number")
+                score = candidate.get("token_overlap_score")
+                terms = candidate.get("matched_terms")
+                if not isinstance(number, int) or isinstance(number, bool) or number not in allowed_numbers:
+                    errors.append(f"{subject}/{qid}: suggestion points outside official exam structure")
+                if not isinstance(score, (int, float)) or isinstance(score, bool) or not 0 <= score <= 1:
+                    errors.append(f"{subject}/{qid}: invalid token overlap score")
+                if not isinstance(terms, list) or len(terms) < 2 or not all(isinstance(term, str) for term in terms):
+                    errors.append(f"{subject}/{qid}: candidate must provide at least two matched terms")
+    return errors, count
+
+
 def validate_queues(queue_dir: Path) -> tuple[list[str], list[str], dict]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -183,9 +226,13 @@ def main() -> int:
         "warnings": warnings,
     }
     if args.classifications and args.classifications.exists():
-        class_errors, counts = validate_classifications(read_json(args.classifications), structure)
+        classification_payload = read_json(args.classifications)
+        class_errors, counts = validate_classifications(classification_payload, structure)
+        suggestion_errors, suggestion_count = validate_suggestions(classification_payload, structure)
         report["errors"].extend(class_errors)
+        report["errors"].extend(suggestion_errors)
         report["classifications"] = counts
+        report["suggestions"] = {"human_confirmation_required": suggestion_count}
     if args.queues_dir:
         queue_errors, queue_warnings, queue_summary = validate_queues(args.queues_dir)
         report["errors"].extend(queue_errors)
