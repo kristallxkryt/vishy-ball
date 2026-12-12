@@ -116,7 +116,16 @@ def _parse_page(html: str) -> list[dict]:
         answer_type = ""
         exam_number = None
         kes: list[str] = []
-        info = soup.find("div", id=f"i{qid}")
+
+        # FIPI page revisions may expose the KIM position in data attributes.
+        for attr_name in ("data-exam-number", "data-task-number", "data-kim-number", "data-position"):
+            raw_number = block.get(attr_name)
+            match = re.fullmatch(r"\\s*(\\d{1,2})\\s*", str(raw_number or ""))
+            if match:
+                exam_number = int(match.group(1))
+                break
+
+        info = soup.find(id=f"i{qid}")
         if isinstance(info, Tag):
             for row in info.select("table tr"):
                 cells = row.find_all("td")
@@ -126,12 +135,16 @@ def _parse_page(html: str) -> list[dict]:
                 value = cells[1].get_text(" ", strip=True)
                 if "тип ответа" in label:
                     answer_type = value
-                elif "номер задания" in label or "позиция в ким" in label or "номер в ким" in label:
-                    match = re.search(r"\b(\d{1,2})\b", value)
+                elif any(marker in label for marker in (
+                    "номер задания", "позиция в ким", "номер в ким",
+                    "номер задания в ким", "позиция задания"
+                )):
+                    match = re.fullmatch(r"\\s*(\\d{1,2})\\s*", value)
                     if match:
                         exam_number = int(match.group(1))
                 elif "кэс" in label:
                     kes.append(value)
+
 
         tasks.append({
             "qid": qid,
@@ -328,13 +341,16 @@ def _load_classifications(
             parsed_source.scheme == "https"
             and parsed_source.hostname in {"fipi.ru", "www.fipi.ru", "ege.fipi.ru", "doc.fipi.ru"}
         )
+        # Fail closed: both KIM position and topic must exist in the official structure.
         topic_is_in_structure = (
-            not isinstance(number, int)
-            or number not in allowed_topics
-            or topic in allowed_topics[number]
+            isinstance(number, int)
+            and not isinstance(number, bool)
+            and number in allowed_topics
+            and topic in allowed_topics[number]
         )
-        if (isinstance(number, int) and 1 <= number <= 99 and topic
-                and trusted_source and topic_is_in_structure):
+        if (isinstance(number, int) and not isinstance(number, bool)
+                and 1 <= number <= 99 and topic and trusted_source
+                and topic_is_in_structure):
             result[str(qid)] = {
                 "exam_number": number, "topic": topic, "source_url": source_url
             }
