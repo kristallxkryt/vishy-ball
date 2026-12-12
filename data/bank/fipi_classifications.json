@@ -5082,6 +5082,151 @@
         "exam_number": 25,
         "topic": "3.2 Оценка сложности вычислений. Время работы и объём используемой памяти, их зависимость от размера исходных данных. Оценка асимптотической сложности алгоритмов. Алгоритмы полиномиальной сложности. Переборные алгоритмы. Примеры различных алгоритмов решения одной задачи, которые имеют различную сложность 3.3 Определение возможных результатов работы простейших алгоритмов управления исполнителями и вычислительных алгоритмов. Определение исходных данных, при которых алгоритм может дать требуемый результат 3.4 Алгоритмы обработки натуральных чисел, записанных в позиционных системах счисления: разбиение записи числа на отдельные цифры, нахождение суммы и произведения цифр, нахождение максимальной (минимальной) цифры. Представление числа в виде набора простых сомножителей. Алгоритм быстрого возведения в степень. Поиск простых чисел в заданном диапазоне с помощью алгоритма «решето Эратосфена» 3.5 Многоразрядные целые числа, задачи длинной арифметики",
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F47F49": {
+        "exam_number": 8,
+        "topic": "Количество информации и комбинаторика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "00AE47": {
+        "exam_number": 8,
+        "topic": "Количество информации и комбинаторика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "734D40": {
+        "exam_number": 4,
+        "topic": "Двоичное кодирование и декодирование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7B7249": {
+        "exam_number": 24,
+        "topic": "Программирование обработки символьной информации",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7C6443": {
+        "exam_number": 8,
+        "topic": "Количество информации и комбинаторика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "566A47": {
+        "exam_number": 4,
+        "topic": "Двоичное кодирование и декодирование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A77A4F": {
+        "exam_number": 25,
+        "topic": "Программирование обработки целочисленной информации",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "ADDC40": {
+        "exam_number": 14,
+        "topic": "Позиционные системы счисления",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "99A44F": {
+        "exam_number": 25,
+        "topic": "Программирование обработки целочисленной информации",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9F1045": {
+        "exam_number": 8,
+        "topic": "Количество информации и комбинаторика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9CD54C": {
+        "exam_number": 8,
+        "topic": "Количество информации и комбинаторика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "921F48": {
+        "exam_number": 8,
+        "topic": "Количество информации и комбинаторика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "EAAB4F": {
+        "exam_number": 23,
+        "topic": "Анализ графов: пути и маршруты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E3554C": {
+        "exam_number": 3,
+        "topic": "Реляционные базы данных: поиск информации",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "858F4B": {
+        "exam_number": 4,
+        "topic": "Двоичное кодирование и декодирование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "89D841": {
+        "exam_number": 8,
+        "topic": "Количество информации и комбинаторика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "84794c": {
+        "exam_number": 3,
+        "topic": "Реляционные базы данных: поиск информации",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "403FFC": {
+        "exam_number": 10,
+        "topic": "Маска подсети и адресация компьютерных сетей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FE8DFB": {
+        "exam_number": 10,
+        "topic": "Маска подсети и адресация компьютерных сетей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F4eBF3": {
+        "exam_number": 6,
+        "topic": "Анализ результатов выполнения простейших алгоритмов",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "094DFE": {
+        "exam_number": 5,
+        "topic": "Формальное исполнение алгоритма для исполнителя",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0270F3": {
+        "exam_number": 8,
+        "topic": "Количество информации и комбинаторика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7085F7": {
+        "exam_number": 25,
+        "topic": "Программирование обработки целочисленной информации",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B5E2F3": {
+        "exam_number": 8,
+        "topic": "Количество информации и комбинаторика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D2ADF6": {
+        "exam_number": 25,
+        "topic": "Программирование обработки целочисленной информации",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A121F2": {
+        "exam_number": 6,
+        "topic": "Анализ результатов выполнения простейших алгоритмов",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A30AF5": {
+        "exam_number": 11,
+        "topic": "Информационный объём сообщения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A7F8FA": {
+        "exam_number": 6,
+        "topic": "Анализ результатов выполнения простейших алгоритмов",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C30EF4": {
+        "exam_number": 14,
+        "topic": "Позиционные системы счисления",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       }
     },
     "history": {
