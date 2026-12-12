@@ -171,3 +171,44 @@ def test_rubric_quality_gate_rejects_position_missing_from_official_structure():
     structure = valid_structure()
     errors, _ = quality.validate_rubrics(payload, structure)
     assert any("not in official exam structure" in error for error in errors)
+
+
+
+def test_oral_qids_are_separate_and_all_queue_overlaps_are_accounted(tmp_path):
+    import json
+
+    queue = {
+        "subject_code": "english",
+        "items": [
+            {"qid": "ORAL-1", "guid": "G1"},
+            {"qid": "WRITTEN-1", "guid": "G2"},
+        ],
+    }
+    (tmp_path / "english_review_queue.json").write_text(json.dumps(queue), encoding="utf-8")
+    payload = {
+        "subjects": {"english": {"WRITTEN-1": {}}},
+        "suggestions": {},
+        "oral_excluded": {
+            "english": {
+                "ORAL-1": {
+                    "oral_task_number": 3,
+                    "classification_status": "separate_oral_part",
+                }
+            }
+        },
+    }
+    oral = {
+        "subjects": {
+            "english": {
+                "ORAL-1": {"oral_task_number": 3, "topic": "Говорение"},
+                "ORAL-2": {"oral_task_number": 2, "topic": "Диалог"},
+            }
+        }
+    }
+    errors, count = quality.validate_oral_exclusions(payload, oral, tmp_path)
+    assert errors == []
+    assert count == 1
+
+    payload["subjects"]["english"]["ORAL-1"] = {}
+    errors, _ = quality.validate_oral_exclusions(payload, oral, tmp_path)
+    assert any("mixed into written" in error for error in errors)
