@@ -203,7 +203,7 @@ def main() -> int:
                         "candidates": ranked,
                         "requires_human_confirmation": True,
                     }
-        stats[subject] = {"queue": len(queue.get("items", [])), **dict(counts)}
+        stats[subject] = {"queue": len(queue.get("items", [])), **dict(counts), "suggestions": len(suggestions.get(subject, {}))}
 
     output = {
         "schema_version": 1,
