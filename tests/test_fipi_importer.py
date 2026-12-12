@@ -411,6 +411,7 @@ def test_rubric_loader_rejects_non_fipi_source_and_bad_score_total(tmp_path):
     from scripts.import_fipi_bank import _load_rubrics
 
     payload = {
+        "exam_year": 2027,
         "subjects": {
             "russian": {
                 "27": {
