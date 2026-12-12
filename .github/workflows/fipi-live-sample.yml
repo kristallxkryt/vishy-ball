@@ -1,0 +1,43 @@
+name: FIPI live sample verification
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  live-sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Fetch a small fresh FIPI sample (read-only)
+        run: |
+          python scripts/import_fipi_bank.py --subjects all --limit 10 --delay 2 --oral-classifications data/bank/fipi_oral_classifications.json --export-review-dir "$RUNNER_TEMP/fipi-live-review"
+      - name: Classify live sample
+        run: |
+          python scripts/auto_classify_fipi.py --input-dir "$RUNNER_TEMP/fipi-live-review" --oral-classifications data/bank/fipi_oral_classifications.json --output fipi-live-auto.json
+      - name: Validate live sample and official rubrics
+        run: |
+          python scripts/validate_fipi_quality.py --structure data/bank/exam_structure_2027.json --classifications fipi-live-auto.json --rubrics data/bank/fipi_rubrics_2027.json --oral-classifications data/bank/fipi_oral_classifications.json --queues-dir "$RUNNER_TEMP/fipi-live-review" --report fipi-live-quality.json
+      - name: Upload live sample report
+        uses: actions/upload-artifact@v4
+        with:
+          name: fipi-live-sample-report
+          path: |
+            fipi-live-auto.json
+            fipi-live-quality.json
+          if-no-files-found: error
