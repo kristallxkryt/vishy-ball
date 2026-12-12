@@ -210,15 +210,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Conservative FIPI KES auto-classifier (no DB writes).")
     parser.add_argument("--input-dir", required=True, help="Directory containing *_review_queue.json files")
     parser.add_argument("--structure", default=str(ROOT / "data/bank/exam_structure_2027.json"))
+    parser.add_argument("--oral-classifications", default=str(ROOT / "data/bank/fipi_oral_classifications.json"))
     parser.add_argument("--output", default=str(ROOT / "data/bank/fipi_auto_classifications.json"))
     args = parser.parse_args()
 
     structure = load_json(Path(args.structure))
+    oral_payload = load_json(Path(args.oral_classifications)) if Path(args.oral_classifications).exists() else {"subjects": {}}
+    oral_subjects = oral_payload.get("subjects", {})
     # Never carry forward legacy mappings: their semantic review provenance is unknown.
     # This output contains only classifications produced by this run.
     merged: dict[str, dict] = {}
     stats: dict[str, dict] = {}
     suggestions: dict[str, dict] = {}
+    oral_excluded: dict[str, dict] = {}
 
     for queue_path in sorted(Path(args.input_dir).glob("*_review_queue.json")):
         queue = load_json(queue_path)
@@ -231,7 +235,20 @@ def main() -> int:
         counts: Counter[str] = Counter()
         for item in queue.get("items", []):
             qid = str(item.get("qid", "")).strip()
-            if not qid or qid in target:
+            if not qid:
+                counts["missing_qid"] += 1
+                continue
+            oral_entry = oral_subjects.get(subject, {}).get(qid)
+            if isinstance(oral_entry, dict):
+                counts["oral_excluded"] += 1
+                oral_excluded.setdefault(subject, {})[qid] = {
+                    "oral_task_number": oral_entry.get("oral_task_number"),
+                    "topic": oral_entry.get("topic"),
+                    "source_url": oral_entry.get("source_url"),
+                    "classification_status": "separate_oral_part",
+                }
+                continue
+            if qid in target:
                 counts["already_classified"] += 1
                 continue
             entry, status = classify_item(item, allowed)
