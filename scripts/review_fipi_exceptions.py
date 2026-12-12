@@ -18,7 +18,7 @@ def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def export_suggestions(payload: dict, output: Path) -> int:
+def export_suggestions(payload: dict, output: Path, structure: dict) -> int:
     fields = [
         "subject_code", "qid", "exception_reason",
         "candidate_1_exam_number", "candidate_1_title", "candidate_1_score", "candidate_1_terms",
@@ -125,12 +125,12 @@ def main() -> int:
     args = parser.parse_args()
     payload = read_json(args.input)
     if args.export_csv:
-        count = export_suggestions(payload, args.export_csv)
+        count = export_suggestions(payload, args.export_csv, read_json(args.structure))
         print(json.dumps({"exported_suggestions": count, "output": str(args.export_csv)}, ensure_ascii=False))
     if args.decisions_csv:
         result = import_decisions(payload, args.decisions_csv, read_json(args.structure))
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(result["statistics"], ensure_ascii=False, indent=2))
     if not args.export_csv and not args.decisions_csv:
         parser.error("Specify --export-csv and/or --decisions-csv")
