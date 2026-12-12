@@ -218,3 +218,42 @@ def test_all_subjects_selector_covers_every_supported_fipi_subject():
     assert len(SUBJECTS) == 16
     assert "chinese" in SUBJECTS
     assert "russian" in SUBJECTS
+
+
+def test_unreviewed_parsed_number_is_not_persisted_as_exam_number(tmp_path):
+    import sqlite3
+    from scripts.import_fipi_bank import _save_tasks
+
+    database = tmp_path / "unreviewed-number.db"
+    with sqlite3.connect(database) as connection:
+        connection.execute("""
+            CREATE TABLE tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                subject_code TEXT NOT NULL, topic TEXT NOT NULL,
+                question TEXT NOT NULL, answer TEXT NOT NULL, hint TEXT,
+                explanation TEXT, difficulty TEXT, source TEXT,
+                task_type TEXT, options_json TEXT, media_json TEXT,
+                checking_config_json TEXT, exam_number INTEGER,
+                variant_label TEXT, is_active INTEGER
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE topics (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                subject_code TEXT NOT NULL, name TEXT NOT NULL,
+                UNIQUE(subject_code, name)
+            )
+        """)
+
+    task = {
+        "qid": "q-unreviewed", "guid": "GUID-UNREVIEWED",
+        "question": "Условие задания.", "media": [],
+        "answer_type": "Краткий ответ", "exam_number": 16,
+        "kes": ["6.2"],
+    }
+    _save_tasks(database, "russian", "PROJECT", [task], {}, {})
+    with sqlite3.connect(database) as connection:
+        row = connection.execute(
+            "SELECT exam_number FROM tasks WHERE subject_code='russian'"
+        ).fetchone()
+    assert row == (None,)
