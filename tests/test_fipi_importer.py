@@ -436,3 +436,30 @@ def test_extended_response_detection_handles_russian_yo():
         "answer_type": "Развёрнутый ответ",
         "question": "Обоснуйте свой ответ.",
     })
+
+
+
+def test_official_literature_rubrics_cover_all_extended_positions():
+    from scripts.import_fipi_bank import _checking_for_task, _load_rubrics
+
+    rubrics = _load_rubrics()
+    assert set(rubrics["literature"]) == {"4", "5", "9", "10", "11"}
+    assert rubrics["literature"]["4"]["max_score"] == 4
+    assert rubrics["literature"]["5"]["max_score"] == 7
+    assert rubrics["literature"]["11"]["max_score"] == 20
+    task_type, config, _ = _checking_for_task(
+        {
+            "qid": "LIT-ESSAY",
+            "guid": "GUID-LIT",
+            "answer_type": "Развёрнутый ответ",
+            "question": "Напишите сочинение.",
+        },
+        {},
+        "PROJECT",
+        "literature",
+        11,
+        rubrics,
+    )
+    assert task_type == "long_text"
+    assert config["grading"]["max_score"] == 20
+    assert config["word_count_min"] == 200
