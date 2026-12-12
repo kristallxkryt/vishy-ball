@@ -79,3 +79,31 @@ def test_queue_quality_gate_detects_duplicate_qids(tmp_path):
     errors, warnings, summary = quality.validate_queues(tmp_path)
     assert any("malformed/duplicate" in error for error in errors)
     assert summary["items"] == 2
+
+
+
+def test_suggestion_quality_gate_requires_human_confirmation_and_official_position():
+    structure = valid_structure()
+    payload = {
+        "subjects": {},
+        "suggestions": {
+            "russian": {
+                "Q1": {
+                    "exception_reason": "ambiguous",
+                    "requires_human_confirmation": True,
+                    "candidates": [{
+                        "exam_number": 1,
+                        "token_overlap_score": 0.7,
+                        "matched_terms": ["орфография", "правописание"],
+                    }],
+                }
+            }
+        },
+    }
+    errors, count = quality.validate_suggestions(payload, structure)
+    assert errors == []
+    assert count == 1
+
+    payload["suggestions"]["russian"]["Q1"]["requires_human_confirmation"] = False
+    errors, _ = quality.validate_suggestions(payload, structure)
+    assert any("require human confirmation" in error for error in errors)
