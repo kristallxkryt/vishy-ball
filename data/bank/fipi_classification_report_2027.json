@@ -185,7 +185,8 @@
     "Added a read-only retry worker for FIPI pending attempts, including transactional progress updates and assignment finalization; default mode does not modify SQLite. Added optional AI rubric advisory using the OpenAI Responses API, with explicit opt-in before transmitting student answers and strict evidence/score validation; it remains advisory-only and requires official rubrics and calibration.",
     "Latest FIPI CI run 48993093961 passed the full parser/importer, answer-key provenance, remote checker, classification, quality-gate, retry-worker and AI-advisory test suite. Full backend CI run 48993093986 also passed.",
     "Added a CSV review workflow for the 756 unresolved classifications. It exposes up to three ranked candidates with official topics, then imports only explicit human confirmations with provenance. Added validated FIPI rubrics for Russian task 27 and Literature tasks 4, 5, 9, 10 and 11 (29 criteria total), plus a non-final AI advisory and separate validation-set calibration report. No API key was supplied, so no student answer has been sent to an AI API; all AI integration tests are mocked.",
-    "Latest full FIPI workflow run 48994164807 passed all tests, the 16-queue dry-run and quality gate including official rubric validation. Latest backend workflow run 48994164805 passed."
+    "Latest full FIPI workflow run 48994164807 passed all tests, the 16-queue dry-run and quality gate including official rubric validation. Latest backend workflow run 48994164805 passed.",
+    "Latest full-queue dry-run 48994555541 retained 844 deterministic mappings and increased useful exception suggestions to 514/756 using question-text fallback when KES was missing or uninformative. Of these, 137 are strong lexical candidates, 208 medium and 169 low-signal; all remain human-confirmation-only. 242 exceptions still have no useful ranked suggestion."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -233,7 +234,7 @@
     "tests": "tests/test_fipi_auto_classification.py covers exact KES matches, missing/ambiguous KES, invalid KIM positions, structure mismatches, missing provenance, and explicit auto-accepted provenance.",
     "ci": {
       "workflow": "FIPI automation tests",
-      "run_id": 48994164807,
+      "run_id": 48994555541,
       "result": "success",
       "job": "test-fipi-automation",
       "covered_tests": [
@@ -246,13 +247,15 @@
         "tests/test_calibrate_ai_rubric.py",
         "tests/test_review_fipi_exceptions.py",
         "tests/test_review_fipi_exceptions.py",
-        "tests/test_fipi_importer.py human_verified provenance case"
+        "tests/test_fipi_importer.py human_verified provenance case",
+        "question-text fallback remains suggestion-only",
+        "review-priority and evidence-source validation"
       ],
       "full_queue_dry_run": "success",
       "quality_gate": "passed"
     },
     "last_dry_run": {
-      "workflow_run_id": 48994115365,
+      "workflow_run_id": 48994555541,
       "queue_branch": "main",
       "structure_branch": "development",
       "queue_files": 16,
@@ -260,8 +263,11 @@
       "auto_classified": 844,
       "exceptions": 756,
       "coverage_percent": 52.75,
-      "ranked_suggestions": 482,
-      "exceptions_without_suggestion": 274,
+      "ranked_suggestions": 514,
+      "strong_suggestions": 137,
+      "medium_suggestions": 208,
+      "low_signal_suggestions": 169,
+      "exceptions_without_suggestion": 242,
       "quality_gate": "passed",
       "quality_gate_errors": 0,
       "validated_rubrics": {
@@ -270,104 +276,152 @@
         "criteria": 29
       },
       "sqlite_modified": false,
-      "note": "Full GitHub Actions dry-run of the current classifier, ranked exception suggestions and quality gate. Suggestions are never auto-approved. Auto-classification does not verify answer keys or task semantic correctness."
+      "note": "Current classifier dry-run. Unique KES-code matches are accepted by deterministic rule; ranked lexical suggestions can use KES or question-text fallback but always require human confirmation. Priority labels are not probabilities."
     },
     "per_subject": {
       "biology": {
         "total": 100,
         "auto_classified": 51,
         "exceptions": 49,
-        "suggestions": 48
+        "suggestions": 48,
+        "strong": 15,
+        "medium": 21,
+        "low_signal": 12
       },
       "chemistry": {
         "total": 100,
         "auto_classified": 71,
         "exceptions": 29,
-        "suggestions": 27
+        "suggestions": 29,
+        "strong": 13,
+        "medium": 7,
+        "low_signal": 9
       },
       "chinese": {
         "total": 100,
         "auto_classified": 81,
         "exceptions": 19,
-        "suggestions": 19
+        "suggestions": 19,
+        "strong": 19,
+        "medium": 0,
+        "low_signal": 0
       },
       "english": {
         "total": 100,
         "auto_classified": 87,
         "exceptions": 13,
-        "suggestions": 13
+        "suggestions": 13,
+        "strong": 13,
+        "medium": 0,
+        "low_signal": 0
       },
       "french": {
         "total": 100,
         "auto_classified": 100,
         "exceptions": 0,
-        "suggestions": 0
+        "suggestions": 0,
+        "strong": 0,
+        "medium": 0,
+        "low_signal": 0
       },
       "geography": {
         "total": 100,
         "auto_classified": 48,
         "exceptions": 52,
-        "suggestions": 28
+        "suggestions": 28,
+        "strong": 5,
+        "medium": 6,
+        "low_signal": 17
       },
       "german": {
         "total": 100,
         "auto_classified": 99,
         "exceptions": 1,
-        "suggestions": 0
+        "suggestions": 0,
+        "strong": 0,
+        "medium": 0,
+        "low_signal": 0
       },
       "history": {
         "total": 100,
         "auto_classified": 5,
         "exceptions": 95,
-        "suggestions": 88
+        "suggestions": 92,
+        "strong": 7,
+        "medium": 50,
+        "low_signal": 35
       },
       "informatics": {
         "total": 100,
         "auto_classified": 77,
         "exceptions": 23,
-        "suggestions": 22
+        "suggestions": 22,
+        "strong": 5,
+        "medium": 17,
+        "low_signal": 0
       },
       "literature": {
         "total": 100,
         "auto_classified": 0,
         "exceptions": 100,
-        "suggestions": 33
+        "suggestions": 43,
+        "strong": 12,
+        "medium": 14,
+        "low_signal": 17
       },
       "math-basic": {
         "total": 100,
         "auto_classified": 0,
         "exceptions": 100,
-        "suggestions": 28
+        "suggestions": 28,
+        "strong": 1,
+        "medium": 13,
+        "low_signal": 14
       },
       "math-profile": {
         "total": 100,
         "auto_classified": 0,
         "exceptions": 100,
-        "suggestions": 37
+        "suggestions": 45,
+        "strong": 14,
+        "medium": 15,
+        "low_signal": 16
       },
       "physics": {
         "total": 100,
         "auto_classified": 72,
         "exceptions": 28,
-        "suggestions": 10
+        "suggestions": 15,
+        "strong": 0,
+        "medium": 8,
+        "low_signal": 7
       },
       "russian": {
         "total": 100,
         "auto_classified": 0,
         "exceptions": 100,
-        "suggestions": 87
+        "suggestions": 90,
+        "strong": 19,
+        "medium": 55,
+        "low_signal": 16
       },
       "social-studies": {
         "total": 100,
         "auto_classified": 53,
         "exceptions": 47,
-        "suggestions": 42
+        "suggestions": 42,
+        "strong": 14,
+        "medium": 2,
+        "low_signal": 26
       },
       "spanish": {
         "total": 100,
         "auto_classified": 100,
         "exceptions": 0,
-        "suggestions": 0
+        "suggestions": 0,
+        "strong": 0,
+        "medium": 0,
+        "low_signal": 0
       }
     },
     "additional_tools": {
@@ -403,7 +457,17 @@
       "export": "CSV includes up to three candidate positions, lexical scores, matched terms and official topics for each candidate.",
       "import": "Accepts only QIDs in the exception queue, exact official exam number/topic membership and non-empty verified_by; emits human_verified provenance.",
       "sqlite_modified": false,
-      "tests": "tests/test_review_fipi_exceptions.py"
+      "tests": "tests/test_review_fipi_exceptions.py",
+      "evidence_sources": [
+        "KES metadata",
+        "question text fallback when KES is missing or uninformative"
+      ],
+      "review_priority": {
+        "strong_candidate": 137,
+        "medium_candidate": 208,
+        "low_signal": 169,
+        "note": "Priority is lexical review ordering, not a probability and never auto-accepts a classification."
+      }
     },
     "official_rubrics": {
       "path": "data/bank/fipi_rubrics_2027.json",
