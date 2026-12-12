@@ -116,7 +116,8 @@ def test_official_rubric_file_passes_quality_gate():
     payload = json.loads(
         (ROOT / "data/bank/fipi_rubrics_2027.json").read_text(encoding="utf-8")
     )
-    structure = json.loads((ROOT / "data/bank/exam_structure_2027.json").read_text(encoding="utf-8"))\n    errors, summary = quality.validate_rubrics(payload, structure)
+    structure = json.loads((ROOT / "data/bank/exam_structure_2027.json").read_text(encoding="utf-8"))
+    errors, summary = quality.validate_rubrics(payload, structure)
     assert errors == []
     assert summary["rubrics"] == 6
     assert summary["criteria"] == 29
