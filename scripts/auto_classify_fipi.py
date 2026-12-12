@@ -46,11 +46,22 @@ def official_topics(structure: dict, subject: str) -> dict[int, list[str]]:
     return result
 
 
+def extract_kes_codes(values: list[str]) -> list[str]:
+    codes: list[str] = []
+    for value in values:
+        for code in re.findall(r"(?<!\\d)(\\d+(?:\\.\\d+){1,3})(?![\\d.])", str(value)):
+            if code not in codes:
+                codes.append(code)
+    return codes
+
+
 def classify_item(item: dict, allowed: dict[int, list[str]]) -> tuple[dict | None, str]:
     kes_values = item.get("kes") or []
-    kes_text = normalize(" ".join(str(x) for x in kes_values))
-    if not kes_text:
+    if not isinstance(kes_values, list) or not any(str(x).strip() for x in kes_values):
         return None, "missing_kes"
+    codes = extract_kes_codes(kes_values)
+    if not codes:
+        return None, "missing_kes_code"
 
     detected = item.get("parser_detected_exam_number")
     if detected is None:
@@ -58,33 +69,45 @@ def classify_item(item: dict, allowed: dict[int, list[str]]) -> tuple[dict | Non
     if detected is not None:
         if not isinstance(detected, int) or isinstance(detected, bool) or detected not in allowed:
             return None, "invalid_detected_exam_number"
-        numbers = [detected]
+        candidate_numbers = [detected]
     else:
-        numbers = list(allowed)
+        candidate_numbers = list(allowed)
 
-    matches: list[tuple[int, str, int]] = []
-    for number in numbers:
-        for topic in allowed[number]:
-            topic_norm = normalize(topic)
-            if len(topic_norm) >= 8 and (topic_norm in kes_text or kes_text in topic_norm):
-                matches.append((number, topic, len(topic_norm)))
+    code_positions: dict[str, set[int]] = {}
+    code_topics: dict[str, dict[int, str]] = {}
+    for code in codes:
+        positions: set[int] = set()
+        topics_for_code: dict[int, str] = {}
+        code_pattern = re.compile(rf"(?<!\\d){re.escape(code)}(?![\\d.])")
+        for number in candidate_numbers:
+            for topic in allowed[number]:
+                if code_pattern.search(topic):
+                    positions.add(number)
+                    topics_for_code.setdefault(number, topic)
+        code_positions[code] = positions
+        code_topics[code] = topics_for_code
 
-    # Exact official codifier phrase is strong evidence. Do not break ties
-    # across different KIM positions: those are genuinely ambiguous.
-    if not matches:
-        return None, "no_official_kes_topic_match"
-    max_len = max(x[2] for x in matches)
-    best = [x for x in matches if x[2] == max_len]
-    unique = {(x[0], x[1]) for x in best}
-    if len(unique) != 1:
-        return None, "ambiguous_official_topic_match"
-    number, topic = next(iter(unique))
+    if any(not positions for positions in code_positions.values()):
+        return None, "kes_code_not_in_official_structure"
+    if any(len(positions) > 1 for positions in code_positions.values()):
+        return None, "ambiguous_kes_code_position"
+
+    resolved_numbers = {next(iter(positions)) for positions in code_positions.values()}
+    if len(resolved_numbers) != 1:
+        return None, "kes_codes_point_to_different_positions"
+
+    number = next(iter(resolved_numbers))
+    topic = next((code_topics[code][number] for code in codes if number in code_topics[code]), "")
+    if not topic:
+        return None, "missing_official_topic_for_kes_code"
+
     return {
         "exam_number": number,
         "topic": topic,
         "source_url": OFFICIAL_INDEX,
-        "classification_method": "exact_official_kes_topic_match",
-        "classification_evidence": "KES contains the official 2027 structure topic verbatim",
+        "classification_method": "unique_official_kes_code_position",
+        "classification_evidence": "Every KES code occurs in exactly one matching official 2027 exam position",
+        "kes_codes": codes,
         "requires_human_review": False,
         "validation_status": "auto_accepted_by_rule",
     }, "auto_classified"
@@ -127,7 +150,7 @@ def main() -> int:
         "schema_version": 1,
         "source": OFFICIAL_INDEX,
         "status": "provisional_automated_classification",
-        "policy": "Only unambiguous exact matches to official 2027 KES/topic wording are accepted by this deterministic rule; this is not a probability score or a claim that the answer is verified. All other items are omitted for exception handling. Legacy mappings are never copied into this output because their review provenance is unknown.",
+        "policy": "Only KES codes that map uniquely to one official 2027 exam position are accepted by this deterministic rule; ambiguous, missing, or conflicting codes remain exceptions. This is not a probability score or a claim that the answer is verified. All other items are omitted for exception handling. Legacy mappings are never copied into this output because their review provenance is unknown.",
         "subjects": merged,
         "statistics": stats,
         "answer_keys_verified": False,
