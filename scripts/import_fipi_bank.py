@@ -16,7 +16,7 @@ import sqlite3
 import sys
 import time
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import truststore
 truststore.inject_into_ssl()
@@ -305,8 +305,13 @@ def _load_classifications(path: Path | None, subject_code: str) -> dict[str, dic
         number = entry.get("exam_number")
         topic = str(entry.get("topic", "")).strip()
         source_url = str(entry.get("source_url", "")).strip()
+        parsed_source = urlparse(source_url)
+        trusted_source = (
+            parsed_source.scheme == "https"
+            and parsed_source.hostname in {"fipi.ru", "www.fipi.ru", "ege.fipi.ru", "doc.fipi.ru"}
+        )
         if (isinstance(number, int) and 1 <= number <= 99 and topic
-                and source_url.startswith("https://")):
+                and trusted_source):
             result[str(qid)] = {
                 "exam_number": number, "topic": topic, "source_url": source_url
             }
