@@ -220,3 +220,19 @@ def test_question_text_fallback_only_suggests_and_never_auto_classifies():
     assert ranked
     assert ranked[0]["exam_number"] == 2
     assert ranked[0]["evidence_source"] == "question_text_fallback"
+
+
+
+def test_oral_qids_are_identified_separately_from_written_bank():
+    oral = {
+        "english": {
+            "SPEAK-1": {
+                "oral_task_number": 3,
+                "topic": "Монологическое описание фотографии",
+            }
+        }
+    }
+    entry = classifier.get_oral_entry(oral, "english", "SPEAK-1")
+    assert entry["oral_task_number"] == 3
+    assert classifier.get_oral_entry(oral, "english", "WRITTEN-1") is None
+    assert classifier.get_oral_entry(oral, "russian", "SPEAK-1") is None
