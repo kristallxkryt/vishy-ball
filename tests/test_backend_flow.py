@@ -30,7 +30,6 @@ def register_and_login(client: TestClient, role: str):
         "username": f"{role}_{suffix}",
         "email": f"{role}_{suffix}@example.com",
         "password": "StrongPass123",
-        "role": role,
     }
 
     registered = client.post("/api/auth/register", json=payload)
