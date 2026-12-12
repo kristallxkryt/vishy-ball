@@ -21,6 +21,8 @@ on:
       - "tests/test_fipi_importer.py"
       - "tests/test_fipi_remote_check.py"
       - ".github/workflows/fipi-automation-tests.yml"
+      - "tests/test_fipi_quality_gate.py"
+      - "scripts/validate_fipi_quality.py"
 
 permissions:
   contents: read
