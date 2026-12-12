@@ -51,7 +51,10 @@ def criteria_from_config(config: dict) -> list[dict]:
     return result
 
 
-def validate_advisory(payload: dict, criteria: list[dict], answer: str) -> dict:
+def validate_advisory(
+    payload: dict, criteria: list[dict], answer: str,
+    dependencies: list[dict] | None = None, word_count_min: int | None = None,
+) -> dict:
     expected = {item["id"]: item for item in criteria}
     received = payload.get("criteria")
     if not isinstance(received, list):
@@ -84,6 +87,39 @@ def validate_advisory(payload: dict, criteria: list[dict], answer: str) -> dict:
     if set(by_id) != set(expected):
         raise ValueError("AI response did not assess every rubric criterion exactly once")
     ordered = [by_id[item["id"]] for item in criteria]
+    overrides = []
+    if isinstance(word_count_min, int) and word_count_min > 0:
+        normalized_answer = re.sub(
+            r"\b(?:[А-ЯЁ]\.\s*){1,2}([А-ЯЁ][а-яё-]+)",
+            r"\1",
+            answer,
+        )
+        word_count = len(re.findall(r"[A-Za-zА-Яа-яЁё]+(?:[-‑][A-Za-zА-Яа-яЁё]+)*", normalized_answer))
+        if word_count < word_count_min:
+            for criterion in ordered:
+                criterion["recommended_score"] = 0.0
+                criterion["rationale"] = (
+                    f"Автоматическое правило объёма: {word_count} слов при минимуме "
+                    f"{word_count_min}; все критерии обнулены согласно рубрике."
+                )
+            overrides.append({"rule": "minimum_word_count", "word_count": word_count, "minimum": word_count_min})
+
+    by_id = {item["criterion_id"]: item for item in ordered}
+    for dependency in dependencies or []:
+        if not isinstance(dependency, dict):
+            continue
+        condition = dependency.get("when", {})
+        if not isinstance(condition, dict):
+            continue
+        source = by_id.get(str(condition.get("criterion_id") or ""))
+        if source and source["recommended_score"] == condition.get("equals"):
+            for criterion_id in dependency.get("force_zero", []):
+                target = by_id.get(str(criterion_id))
+                if target:
+                    target["recommended_score"] = 0.0
+                    target["rationale"] = "Обнулено зависимым критерием по официальному правилу оценивания."
+            overrides.append({"rule": "criterion_dependency", "source": condition.get("criterion_id")})
+
     total = sum(item["recommended_score"] for item in ordered)
     maximum = sum(item["max_score"] for item in ordered)
     return {
@@ -95,6 +131,7 @@ def validate_advisory(payload: dict, criteria: list[dict], answer: str) -> dict:
         "max_score": maximum,
         "overall_feedback": str(payload.get("overall_feedback") or "").strip(),
         "concerns": payload.get("concerns") if isinstance(payload.get("concerns"), list) else [],
+        "rule_overrides": overrides,
     }
 
 
@@ -124,7 +161,10 @@ def response_schema() -> dict:
     }
 
 
-def call_model(task_text: str, answer: str, criteria: list[dict], *, api_key: str, model: str) -> dict:
+def call_model(
+    task_text: str, answer: str, criteria: list[dict], *, api_key: str, model: str,
+    rubric_context: str = "", global_rules: list[str] | None = None,
+) -> dict:
     instructions = (
         "Ты помощник преподавателя ЕГЭ. Оцени ответ только как предварительную рекомендацию "
         "по переданным критериям. Не добавляй критерии и не меняй их максимальные баллы. "
@@ -136,6 +176,8 @@ def call_model(task_text: str, answer: str, criteria: list[dict], *, api_key: st
         "task": task_text,
         "student_answer": answer,
         "official_rubric": criteria,
+        "rubric_context": rubric_context,
+        "global_rules": global_rules or [],
     }
     response = httpx.post(
         API_URL,
@@ -199,6 +241,10 @@ def load_candidates(db_path: Path, limit: int) -> list[dict]:
                 "task": row["question"],
                 "answer": row["submitted_answer"],
                 "criteria": criteria,
+                "rubric_context": str(config.get("rubric_context") or ""),
+                "global_rules": config.get("global_rules") if isinstance(config.get("global_rules"), list) else [],
+                "score_dependencies": config.get("score_dependencies") if isinstance(config.get("score_dependencies"), list) else [],
+                "word_count_min": config.get("word_count_min"),
             })
     return candidates
 
@@ -226,8 +272,17 @@ def run_advisory(db_path: Path, output_path: Path, *, send_to_api: bool, limit: 
             raise RuntimeError("Set OPENAI_API_KEY and OPENAI_MODEL before --send-to-api")
         for item in candidates:
             try:
-                raw = call_model(item["task"], item["answer"], item["criteria"], api_key=api_key, model=model)
-                advisory = validate_advisory(raw, item["criteria"], item["answer"])
+                raw = call_model(
+                    item["task"], item["answer"], item["criteria"],
+                    api_key=api_key, model=model,
+                    rubric_context=item["rubric_context"],
+                    global_rules=item["global_rules"],
+                )
+                advisory = validate_advisory(
+                    raw, item["criteria"], item["answer"],
+                    dependencies=item["score_dependencies"],
+                    word_count_min=item["word_count_min"],
+                )
                 report["results"].append({"attempt_id": item["attempt_id"], **advisory})
             except Exception as exc:
                 report["results"].append({
