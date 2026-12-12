@@ -335,7 +335,8 @@ def _save_tasks(
             )
             kes = ", ".join(task["kes"])
             classification = classifications.get(str(qid), {})
-            exam_number = classification.get("exam_number", task.get("exam_number"))
+            // mapping is the only trusted source for task-number placement; parsed labels are diagnostic only.
+            exam_number = classification.get("exam_number")
             topic = classification.get("topic") or (f"КЭС: {kes}" if kes else "Без тематической классификации")
             task_type, checking, answer = _checking_for_task(task, answer_keys, project)
             existing = conn.execute(
@@ -417,7 +418,7 @@ def main() -> None:
         "--limit",
         type=int,
         default=10,
-        help="Максимум новых карточек на предмет за запуск (1–50).",
+        help="Максимум новых карточек на предмет за запуск (1–100).",
     )
     parser.add_argument(
         "--delay",
