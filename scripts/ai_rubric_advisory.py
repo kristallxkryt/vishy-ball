@@ -111,14 +111,24 @@ def validate_advisory(
         condition = dependency.get("when", {})
         if not isinstance(condition, dict):
             continue
-        source = by_id.get(str(condition.get("criterion_id") or ""))
-        if source and source["recommended_score"] == condition.get("equals"):
+        matches = False
+        source_id = str(condition.get("criterion_id") or "")
+        if source_id and source_id in by_id:
+            source_score = by_id[source_id]["recommended_score"]
+            if "equals" in condition:
+                matches = source_score == condition["equals"]
+            elif "lte" in condition:
+                matches = source_score <= condition["lte"]
+        sum_ids = condition.get("sum_criteria")
+        if isinstance(sum_ids, list) and sum_ids and all(str(item) in by_id for item in sum_ids):
+            matches = sum(by_id[str(item)]["recommended_score"] for item in sum_ids) <= condition.get("lte", -1)
+        if matches:
             for criterion_id in dependency.get("force_zero", []):
                 target = by_id.get(str(criterion_id))
                 if target:
                     target["recommended_score"] = 0.0
                     target["rationale"] = "Обнулено зависимым критерием по официальному правилу оценивания."
-            overrides.append({"rule": "criterion_dependency", "source": condition.get("criterion_id")})
+            overrides.append({"rule": "criterion_dependency", "source": source_id or "sum"})
 
     total = sum(item["recommended_score"] for item in ordered)
     maximum = sum(item["max_score"] for item in ordered)
