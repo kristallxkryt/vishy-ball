@@ -104,7 +104,7 @@ def test_verified_answer_key_enables_exact_checking():
         task,
         {"902": {
             "answers": ["42", "42,0"],
-            "source_url": "https://example.org/verified-key",
+            "source_url": "https://ege.fipi.ru/bank/verified-key",
             "verified_by": "two-source-check",
         }},
     )
@@ -332,3 +332,48 @@ def test_review_queue_export_is_explicitly_unclassified_and_local(tmp_path):
     assert classification["exam_number"] is None
     assert classification["topic"] is None
     assert classification["source_url"].startswith("https://fipi.ru/")
+
+
+
+def test_answer_key_loader_requires_explicit_verifier_and_official_source(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _load_answer_keys
+
+    path = tmp_path / "answer-keys.json"
+    path.write_text(json.dumps({
+        "answers": {
+            "accepted": {
+                "answers": ["42"],
+                "verified": True,
+                "verified_by": "two-person-check",
+                "source_url": "https://ege.fipi.ru/bank/answer-key",
+            },
+            "untrusted-domain": {
+                "answers": ["42"],
+                "verified": True,
+                "verified_by": "reviewer",
+                "source_url": "https://example.org/answer-key",
+            },
+            "missing-reviewer": {
+                "answers": ["42"],
+                "verified": True,
+                "source_url": "https://fipi.ru/answer-key",
+            },
+            "blank-answer": {
+                "answers": ["  "],
+                "verified": True,
+                "verified_by": "reviewer",
+                "source_url": "https://fipi.ru/answer-key",
+            },
+            "not-verified": {
+                "answers": ["42"],
+                "verified": False,
+                "verified_by": "reviewer",
+                "source_url": "https://fipi.ru/answer-key",
+            },
+        }
+    }), encoding="utf-8")
+
+    result = _load_answer_keys(path)
+    assert list(result) == ["accepted"]
+    assert result["accepted"]["answers"] == ["42"]
