@@ -206,6 +206,12 @@ def suggest_candidates(item: dict, structure: dict, subject: str, limit: int = 3
 
 
 
+def get_oral_entry(oral_subjects: dict, subject: str, qid: str) -> dict | None:
+    entries = oral_subjects.get(subject, {}) if isinstance(oral_subjects, dict) else {}
+    entry = entries.get(qid) if isinstance(entries, dict) else None
+    return entry if isinstance(entry, dict) else None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Conservative FIPI KES auto-classifier (no DB writes).")
     parser.add_argument("--input-dir", required=True, help="Directory containing *_review_queue.json files")
@@ -238,8 +244,8 @@ def main() -> int:
             if not qid:
                 counts["missing_qid"] += 1
                 continue
-            oral_entry = oral_subjects.get(subject, {}).get(qid)
-            if isinstance(oral_entry, dict):
+            oral_entry = get_oral_entry(oral_subjects, subject, qid)
+            if oral_entry is not None:
                 counts["oral_excluded"] += 1
                 oral_excluded.setdefault(subject, {})[qid] = {
                     "oral_task_number": oral_entry.get("oral_task_number"),
