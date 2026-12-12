@@ -110,7 +110,8 @@ def classify_item(item: dict, allowed: dict[int, list[str]]) -> tuple[dict | Non
         "kes_codes": codes,
         "requires_human_review": False,
         "validation_status": "auto_accepted_by_rule",
-        "answer_key_verified": False,\n        "task_semantic_validation": "not_performed",
+        "answer_key_verified": False,
+        "task_semantic_validation": "not_performed",
     }, "auto_classified"
 
 
