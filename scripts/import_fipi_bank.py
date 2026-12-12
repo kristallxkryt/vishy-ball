@@ -359,7 +359,7 @@ def _checking_for_task(
                 "rubric_year": 2027,
                 "rubric_context": rubric.get("rubric_context", ""),
                 "score_dependencies": rubric.get("score_dependencies", []),
-                "global_rules": rubric.get("global_rules", []),
+                "global_rules": rubric.get("global_rules", []),\n                "word_count_min": rubric.get("word_count_min"),
                 "ai_policy": rubric.get("ai_policy", {
                     "advisory_only": True,
                     "human_confirmation_required": True,
