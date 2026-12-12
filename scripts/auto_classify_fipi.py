@@ -249,7 +249,18 @@ def main() -> int:
                         "candidates": ranked,
                         "requires_human_confirmation": True,
                     }
-        stats[subject] = {"queue": len(queue.get("items", [])), **dict(counts), "suggestions": len(suggestions.get(subject, {}))}
+        priority_counts = Counter(
+            item.get("review_priority", "low_signal")
+            for item in suggestions.get(subject, {}).values()
+        )
+        stats[subject] = {
+            "queue": len(queue.get("items", [])),
+            **dict(counts),
+            "suggestions": len(suggestions.get(subject, {})),
+            "strong_suggestions": priority_counts.get("strong_candidate", 0),
+            "medium_suggestions": priority_counts.get("medium_candidate", 0),
+            "low_signal_suggestions": priority_counts.get("low_signal", 0),
+        }
 
     output = {
         "schema_version": 1,
