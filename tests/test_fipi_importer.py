@@ -57,7 +57,7 @@ def test_extended_response_is_never_autograded():
     assert answer == ""
 
 
-def test_unverified_or_missing_key_keeps_short_answer_manual():
+def test_short_answer_without_local_key_uses_official_fipi_checker():
     from scripts.import_fipi_bank import _checking_for_task
 
     task = {
@@ -69,7 +69,7 @@ def test_unverified_or_missing_key_keeps_short_answer_manual():
     task_type, config, answer = _checking_for_task(task, {})
 
     assert task_type == "text"
-    assert config["grading"]["mode"] == "manual"
+    assert config["grading"]["mode"] == "fipi_remote"
     assert answer == ""
 
 
