@@ -36,7 +36,8 @@ def export_suggestions(payload: dict, output: Path, structure: dict) -> int:
                 row = {
                     "subject_code": subject,
                     "qid": qid,
-                    "exception_reason": suggestion.get("exception_reason", ""),\n                    "review_priority": suggestion.get("review_priority", "low_signal"),
+                    "exception_reason": suggestion.get("exception_reason", ""),
+                    "review_priority": suggestion.get("review_priority", "low_signal"),
                 }
                 for index, candidate in enumerate(suggestion.get("candidates", [])[:3], start=1):
                     row[f"candidate_{index}_exam_number"] = candidate.get("exam_number", "")
