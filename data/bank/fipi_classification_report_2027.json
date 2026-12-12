@@ -21,6 +21,14 @@
       "queue_items": 1600,
       "importable_classifications": 879,
       "unresolved": 721
+    },
+    "oral_task_mappings": 177,
+    "oral_task_mappings_by_subject": {
+      "english": 28,
+      "german": 43,
+      "french": 43,
+      "spanish": 39,
+      "chinese": 24
     }
   },
   "subjects": {
@@ -114,6 +122,7 @@
     "An item is importable only when it has an integer exam_number, a non-empty topic present in exam_structure_2027.json, and a trusted FIPI source URL.",
     "The 100-item queue per subject is a sample, not 100 tasks per every subtopic. It does not satisfy the eventual target of 100 tasks per topic.",
     "All mappings are preliminary. Human review and answer-key verification are still required before --confirm-import.",
-    "No raw queue files, SQLite databases, seed data, or test data were deleted."
+    "No raw queue files, SQLite databases, seed data, or test data were deleted.",
+    "Oral-task mappings are stored separately in fipi_oral_classifications.json and are not passed to the written-task importer."
   ]
 }
