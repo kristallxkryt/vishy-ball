@@ -179,7 +179,8 @@
     "No SQLite databases, seed data, test data, or review queue files were modified or deleted.",
     "Проверены опубликованные ФИПИ изменения КИМ ЕГЭ-2027: для истории структура расширена до 22 заданий с изменениями позиций 15, 20 и 22; в информатике для задания 27 изменён формат записи ответа. Эти особенности должны учитываться при создании вариантов и проверке ответов.",
     "Implemented conservative automated classification pipeline in scripts/auto_classify_fipi.py and hardened scripts/import_fipi_bank.py metadata parsing and fail-closed structure validation. The classifier has not yet been run against a fresh live FIPI export in this commit; its actual automatic-acceptance rate must be measured from that run.",
-    "Hardened provenance: legacy classification records without explicit review status are no longer treated as verified. Auto-classifier output contains only newly accepted deterministic matches, with status auto_accepted_by_rule; no uncalibrated numeric confidence is emitted. Invalid detected KIM positions are rejected instead of silently falling back to searching all positions."
+    "Hardened provenance: legacy classification records without explicit review status are no longer treated as verified. Auto-classifier output contains only newly accepted deterministic matches, with status auto_accepted_by_rule; no uncalibrated numeric confidence is emitted. Invalid detected KIM positions are rejected instead of silently falling back to searching all positions.",
+    "GitHub Actions run 48991433522 completed successfully: FIPI automation safety tests passed. A fresh live FIPI sample has not yet been downloaded and measured, so the real-world automatic classification coverage is still unknown."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -210,7 +211,7 @@
     "other_subjects": "В официальном документе ФИПИ указано отсутствие изменений структуры и содержания КИМ для остальных перечисленных предметов; отдельные формулировки и инструкции могут корректироваться."
   },
   "automation_pipeline": {
-    "status": "implemented_pending_local_test_run_and_fresh_fipi_sample",
+    "status": "unit_tests_passed_fresh_fipi_sample_pending",
     "classifier": "scripts/auto_classify_fipi.py",
     "importer": "scripts/import_fipi_bank.py",
     "behavior": [
@@ -225,6 +226,13 @@
     "provenance_policy": "Legacy mappings without explicit review provenance are not copied into auto-classification output and are rejected by importer. Deterministic KES matches are marked auto_accepted_by_rule, not answer_verified.",
     "confidence_policy": "No numeric model confidence is used. Deterministic match status is not a calibrated probability and does not certify answer correctness.",
     "import_gate": "Importer accepts only validation_status=auto_accepted_by_rule with exact_official_kes_topic_match, or explicitly human_verified records with verified_by, and always requires official structure position/topic membership.",
-    "tests": "tests/test_fipi_auto_classification.py covers exact KES matches, missing/ambiguous KES, invalid KIM positions, structure mismatches, missing provenance, and explicit auto-accepted provenance."
+    "tests": "tests/test_fipi_auto_classification.py covers exact KES matches, missing/ambiguous KES, invalid KIM positions, structure mismatches, missing provenance, and explicit auto-accepted provenance.",
+    "ci": {
+      "workflow": "FIPI automation tests",
+      "run_id": 48991433522,
+      "result": "success",
+      "job": "test-fipi-automation",
+      "test_command": "python -m pytest -q tests/test_fipi_auto_classification.py"
+    }
   }
 }
