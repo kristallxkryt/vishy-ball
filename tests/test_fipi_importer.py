@@ -282,3 +282,21 @@ def test_fipi_classification_rejects_topic_not_in_official_structure(tmp_path):
     }), encoding="utf-8")
 
     assert _load_classifications(path, "russian") == {}
+
+
+def test_official_russian_2027_catalog_covers_all_27_positions():
+    import json
+    from pathlib import Path
+    from scripts.import_fipi_bank import ROOT
+
+    catalog = json.loads(
+        (ROOT / "data" / "bank" / "exam_structure_2027.json").read_text(encoding="utf-8")
+    )
+    groups = catalog["subjects"]["russian"]["exam_numbers"]
+
+    assert [group["exam_number"] for group in groups] == list(range(1, 28))
+    by_number = {group["exam_number"]: group for group in groups}
+    assert "Правописание Н и НН" in by_number[15]["title"]
+    assert "однородными членами" in by_number[16]["title"]
+    assert "обособлении" in by_number[17]["title"]
+    assert all(group["topics"] for group in groups)
