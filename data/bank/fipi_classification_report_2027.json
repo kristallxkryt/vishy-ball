@@ -184,7 +184,8 @@
     "First complete GitHub Actions dry-run against all 16 main-branch review queues passed the read-only quality gate: 844/1600 unique KES-code mappings (52.75%), 756 exceptions, zero structural/provenance validation errors. The accepted mappings are rule-based classifications, not verified answer keys or proof of task semantic correctness.",
     "Added a read-only retry worker for FIPI pending attempts, including transactional progress updates and assignment finalization; default mode does not modify SQLite. Added optional AI rubric advisory using the OpenAI Responses API, with explicit opt-in before transmitting student answers and strict evidence/score validation; it remains advisory-only and requires official rubrics and calibration.",
     "Latest FIPI CI run 48993093961 passed the full parser/importer, answer-key provenance, remote checker, classification, quality-gate, retry-worker and AI-advisory test suite. Full backend CI run 48993093986 also passed.",
-    "Added a CSV review workflow for the 756 unresolved classifications. It exposes up to three ranked candidates with official topics, then imports only explicit human confirmations with provenance. Added validated FIPI rubrics for Russian task 27 and Literature tasks 4, 5, 9, 10 and 11 (29 criteria total), plus a non-final AI advisory and separate validation-set calibration report. No API key was supplied, so no student answer has been sent to an AI API; all AI integration tests are mocked."
+    "Added a CSV review workflow for the 756 unresolved classifications. It exposes up to three ranked candidates with official topics, then imports only explicit human confirmations with provenance. Added validated FIPI rubrics for Russian task 27 and Literature tasks 4, 5, 9, 10 and 11 (29 criteria total), plus a non-final AI advisory and separate validation-set calibration report. No API key was supplied, so no student answer has been sent to an AI API; all AI integration tests are mocked.",
+    "Latest full FIPI workflow run 48994164807 passed all tests, the 16-queue dry-run and quality gate including official rubric validation. Latest backend workflow run 48994164805 passed."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -232,7 +233,7 @@
     "tests": "tests/test_fipi_auto_classification.py covers exact KES matches, missing/ambiguous KES, invalid KIM positions, structure mismatches, missing provenance, and explicit auto-accepted provenance.",
     "ci": {
       "workflow": "FIPI automation tests",
-      "run_id": 48994115365,
+      "run_id": 48994164807,
       "result": "success",
       "job": "test-fipi-automation",
       "covered_tests": [
@@ -243,7 +244,9 @@
         "tests/test_retry_fipi_pending.py",
         "tests/test_ai_rubric_advisory.py",
         "tests/test_calibrate_ai_rubric.py",
-        "tests/test_review_fipi_exceptions.py"
+        "tests/test_review_fipi_exceptions.py",
+        "tests/test_review_fipi_exceptions.py",
+        "tests/test_fipi_importer.py human_verified provenance case"
       ],
       "full_queue_dry_run": "success",
       "quality_gate": "passed"
@@ -391,9 +394,9 @@
       }
     },
     "backend_ci": {
-      "run_id": 48993093986,
+      "run_id": 48994164805,
       "result": "success",
-      "note": "Full backend compile, route, SQLite audit/migration and integration test workflow passed."
+      "note": "Full backend smoke checks, SQLite audit/migration, module compilation, route imports and API integration tests passed."
     },
     "exception_review": {
       "path": "scripts/review_fipi_exceptions.py",
@@ -424,6 +427,16 @@
       "criterion_count": 29,
       "policy": "AI advisory only; teacher confirmation required; score dependencies and minimum essay word counts are applied deterministically.",
       "validity_basis": "FIPI 2027 change summary indicates no changes for Russian and Literature; rubrics paraphrase the applicable 2026 FIPI marking criteria."
+    },
+    "full_queue_dry_run": "success",
+    "quality_gate": {
+      "result": "passed",
+      "errors": 0,
+      "checked_queues": 16,
+      "checked_tasks": 1600,
+      "checked_rubrics": 6,
+      "checked_rubric_criteria": 29,
+      "checked_ranked_suggestions": 482
     }
   }
 }
