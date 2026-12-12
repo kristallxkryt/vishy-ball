@@ -19,6 +19,7 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 OFFICIAL_INDEX = "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
 TRUSTED_HOSTS = {"fipi.ru", "www.fipi.ru", "ege.fipi.ru", "doc.fipi.ru"}
+ORAL_SUBJECTS = {"english", "german", "french", "spanish", "chinese"}
 
 
 def normalize(value: str) -> str:
@@ -234,6 +235,8 @@ def main() -> int:
         queue = load_json(queue_path)
         subject = str(queue.get("subject_code") or "")
         allowed = official_topics(structure, subject)
+        if subject in ORAL_SUBJECTS and not oral_subjects.get(subject):
+            raise ValueError(f"Missing official oral-part classifications for {subject}; refusing to mix oral and written tasks.")
         if not subject or not allowed:
             stats[queue_path.name] = {"status": "skipped_unknown_subject", "items": 0}
             continue
