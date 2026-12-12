@@ -120,7 +120,7 @@ def _parse_page(html: str) -> list[dict]:
         # FIPI page revisions may expose the KIM position in data attributes.
         for attr_name in ("data-exam-number", "data-task-number", "data-kim-number", "data-position"):
             raw_number = block.get(attr_name)
-            match = re.fullmatch(r"\\s*(\\d{1,2})\\s*", str(raw_number or ""))
+            match = re.fullmatch(r"\s*(\d{1,2})\s*", str(raw_number or ""))
             if match:
                 exam_number = int(match.group(1))
                 break
@@ -139,7 +139,7 @@ def _parse_page(html: str) -> list[dict]:
                     "номер задания", "позиция в ким", "номер в ким",
                     "номер задания в ким", "позиция задания"
                 )):
-                    match = re.fullmatch(r"\\s*(\\d{1,2})\\s*", value)
+                    match = re.fullmatch(r"\s*(\d{1,2})\s*", value)
                     if match:
                         exam_number = int(match.group(1))
                 elif "кэс" in label:
