@@ -187,7 +187,8 @@
     "Added a CSV review workflow for the 756 unresolved classifications. It exposes up to three ranked candidates with official topics, then imports only explicit human confirmations with provenance. Added validated FIPI rubrics for Russian task 27 and Literature tasks 4, 5, 9, 10 and 11 (29 criteria total), plus a non-final AI advisory and separate validation-set calibration report. No API key was supplied, so no student answer has been sent to an AI API; all AI integration tests are mocked.",
     "Latest full FIPI workflow run 48994164807 passed all tests, the 16-queue dry-run and quality gate including official rubric validation. Latest backend workflow run 48994164805 passed.",
     "Latest full-queue dry-run 48994555541 retained 844 deterministic mappings and increased useful exception suggestions to 514/756 using question-text fallback when KES was missing or uninformative. Of these, 137 are strong lexical candidates, 208 medium and 169 low-signal; all remain human-confirmation-only. 242 exceptions still have no useful ranked suggestion.",
-    "Corrected the initial full-queue counts after detecting that the 16 review queues also contained 177 oral-language QIDs already represented in fipi_oral_classifications.json. The current pipeline excludes those 177 from the written bank and validates the separation. Correct written-only result: 680/1423 auto-classified (47.79%), 743 written exceptions, 501 ranked suggestions, 242 without suggestions. Previous 844/1600 metric is superseded because it counted oral tasks."
+    "Corrected the initial full-queue counts after detecting that the 16 review queues also contained 177 oral-language QIDs already represented in fipi_oral_classifications.json. The current pipeline excludes those 177 from the written bank and validates the separation. Correct written-only result: 680/1423 auto-classified (47.79%), 743 written exceptions, 501 ranked suggestions, 242 without suggestions. Previous 844/1600 metric is superseded because it counted oral tasks.",
+    "Importer was hardened as well as classifier: it now requires official oral-part maps for foreign-language imports, keeps oral QIDs out of SQLite written tasks, and exports separate oral review queues. Latest FIPI CI run 48995140204 passed tests, full 16-subject dry-run and quality gate; backend CI run 48995140191 passed."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -218,7 +219,7 @@
     "other_subjects": "В официальном документе ФИПИ указано отсутствие изменений структуры и содержания КИМ для остальных перечисленных предметов; отдельные формулировки и инструкции могут корректироваться."
   },
   "automation_pipeline": {
-    "status": "written_and_oral_parts_separated_classification_exception_workflow_ci_verified",
+    "status": "written_oral_import_and_classification_separation_ci_verified",
     "classifier": "scripts/auto_classify_fipi.py (unique KES-code to official exam-position mapping)",
     "importer": "scripts/import_fipi_bank.py",
     "behavior": [
@@ -235,7 +236,7 @@
     "tests": "tests/test_fipi_auto_classification.py covers exact KES matches, missing/ambiguous KES, invalid KIM positions, structure mismatches, missing provenance, and explicit auto-accepted provenance.",
     "ci": {
       "workflow": "FIPI automation tests",
-      "run_id": 48994828959,
+      "run_id": 48995140204,
       "result": "success",
       "job": "test-fipi-automation",
       "covered_tests": [
@@ -257,7 +258,7 @@
       "oral_part_separation": "success"
     },
     "last_dry_run": {
-      "workflow_run_id": 48994828959,
+      "workflow_run_id": 48995140204,
       "queue_branch": "main",
       "structure_branch": "development",
       "queue_files": 16,
@@ -484,9 +485,9 @@
       }
     },
     "backend_ci": {
-      "run_id": 48994164805,
+      "run_id": 48995140191,
       "result": "success",
-      "note": "Full backend smoke checks, SQLite audit/migration, module compilation, route imports and API integration tests passed."
+      "note": "Full backend smoke checks, SQLite audit/migration, compile, route import and API integration tests passed."
     },
     "exception_review": {
       "path": "scripts/review_fipi_exceptions.py",
@@ -550,6 +551,14 @@
       },
       "status": "excluded_from_written_classification_and_validated",
       "quality_gate": "passed"
+    },
+    "importer_oral_safety": {
+      "path": "scripts/import_fipi_bank.py",
+      "behavior": "Requires non-empty official oral mappings for each foreign-language subject; excludes oral QIDs from SQLite written-task import; writes separate *_oral_review_queue.json files when exporting review queues; defaults to fipi_classifications_final.json with provenance.",
+      "tests": [
+        "test_split_oral_tasks_keeps_oral_qids_out_of_written_list",
+        "test_review_queue_exports_oral_tasks_to_separate_file"
+      ]
     }
   }
 }
