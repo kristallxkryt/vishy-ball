@@ -82,6 +82,7 @@ def classify_item(item: dict, allowed: dict[int, list[str]]) -> tuple[dict | Non
         "classification_confidence": 1.0,
         "classification_evidence": "KES contains the official 2027 structure topic verbatim",
         "requires_human_review": False,
+        "validation_status": "auto_verified",
     }, "auto_classified"
 
 
@@ -89,13 +90,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Conservative FIPI KES auto-classifier (no DB writes).")
     parser.add_argument("--input-dir", required=True, help="Directory containing *_review_queue.json files")
     parser.add_argument("--structure", default=str(ROOT / "data/bank/exam_structure_2027.json"))
-    parser.add_argument("--existing", default=str(ROOT / "data/bank/fipi_classifications.json"))
     parser.add_argument("--output", default=str(ROOT / "data/bank/fipi_auto_classifications.json"))
     args = parser.parse_args()
 
     structure = load_json(Path(args.structure))
-    existing_payload = load_json(Path(args.existing)) if Path(args.existing).exists() else {"subjects": {}}
-    merged = {k: dict(v) for k, v in existing_payload.get("subjects", {}).items() if isinstance(v, dict)}
+    # Never carry forward legacy mappings: their semantic review provenance is unknown.
+    # This output contains only classifications produced by this run.
+    merged: dict[str, dict] = {}
     stats: dict[str, dict] = {}
 
     for queue_path in sorted(Path(args.input_dir).glob("*_review_queue.json")):
@@ -122,7 +123,7 @@ def main() -> int:
         "schema_version": 1,
         "source": OFFICIAL_INDEX,
         "status": "provisional_automated_classification",
-        "policy": "Only unambiguous exact matches to official 2027 KES/topic wording are auto-accepted; all other items are omitted for exception handling.",
+        "policy": "Only unambiguous exact matches to official 2027 KES/topic wording are auto-accepted; all other items are omitted for exception handling. Legacy mappings are never copied into this output because their review provenance is unknown.",
         "subjects": merged,
         "statistics": stats,
         "answer_keys_verified": False,
