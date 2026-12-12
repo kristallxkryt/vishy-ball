@@ -19,10 +19,10 @@ classifier = load_module("auto_classify_fipi", "scripts/auto_classify_fipi.py")
 importer = load_module("import_fipi_bank", "scripts/import_fipi_bank.py")
 
 
-def test_classifier_accepts_only_unambiguous_official_topic_match():
+def test_classifier_accepts_only_unique_official_kes_code():
     allowed = {4: ["Орфоэпические нормы", "Постановка ударения"]}
     entry, status = classifier.classify_item(
-        {"kes": ["Орфоэпические нормы"]}, allowed
+        {"kes": ["4.1 Орфоэпические нормы"]}, allowed
     )
     assert status == "auto_classified"
     assert entry["exam_number"] == 4
@@ -30,18 +30,18 @@ def test_classifier_accepts_only_unambiguous_official_topic_match():
 
 
 def test_classifier_rejects_missing_kes():
-    entry, status = classifier.classify_item({"kes": []}, {4: ["Орфоэпические нормы"]})
+    entry, status = classifier.classify_item({"kes": []}, {4: ["4.1 Орфоэпические нормы"]})
     assert entry is None
     assert status == "missing_kes"
 
 
-def test_classifier_rejects_ambiguous_match():
+def test_classifier_rejects_ambiguous_kes_code():
     allowed = {
         4: ["Орфоэпические нормы"],
         5: ["Орфоэпические нормы"],
     }
     entry, status = classifier.classify_item(
-        {"kes": ["Орфоэпические нормы"]}, allowed
+        {"kes": ["4.1 Орфоэпические нормы"]}, allowed
     )
     assert entry is None
     assert status == "ambiguous_official_topic_match"
@@ -64,7 +64,7 @@ def test_importer_rejects_number_missing_from_official_structure(tmp_path):
                     "exam_number": 2,
                     "topic": "Тема два",
                     "source_url": "https://fipi.ru/example",
-                    "classification_method": "exact_official_kes_topic_match",
+                    "classification_method": "unique_official_kes_code_position",
                     "validation_status": "auto_accepted_by_rule",
                 }
             }
@@ -95,7 +95,7 @@ def test_importer_rejects_topic_assigned_to_wrong_number(tmp_path):
                     "exam_number": 1,
                     "topic": "Тема два",
                     "source_url": "https://fipi.ru/example",
-                    "classification_method": "exact_official_kes_topic_match",
+                    "classification_method": "unique_official_kes_code_position",
                     "validation_status": "auto_accepted_by_rule",
                 }
             }
@@ -145,7 +145,7 @@ def test_importer_accepts_explicit_auto_accepted_mapping(tmp_path):
                     "exam_number": 1,
                     "topic": "Тема один",
                     "source_url": "https://fipi.ru/example",
-                    "classification_method": "exact_official_kes_topic_match",
+                    "classification_method": "unique_official_kes_code_position",
                     "validation_status": "auto_accepted_by_rule",
                 }
             }
@@ -164,7 +164,7 @@ def test_classifier_rejects_detected_position_not_in_structure():
     entry, status = classifier.classify_item(
         {
             "parser_detected_exam_number": 99,
-            "kes": ["Орфоэпические нормы"],
+            "kes": ["4.1 Орфоэпические нормы"],
         },
         {4: ["Орфоэпические нормы"]},
     )
