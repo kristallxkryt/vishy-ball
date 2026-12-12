@@ -121,8 +121,8 @@ def test_official_rubric_file_passes_quality_gate():
     structure = json.loads((ROOT / "data/bank/exam_structure_2027.json").read_text(encoding="utf-8"))
     errors, summary = quality.validate_rubrics(payload, structure)
     assert errors == []
-    assert summary["rubrics"] == 6
-    assert summary["criteria"] == 29
+    assert summary["rubrics"] == 7
+    assert summary["criteria"] == 32
 
 
 def test_rubric_quality_gate_rejects_bad_totals_and_auto_grading():
