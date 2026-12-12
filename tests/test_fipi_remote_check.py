@@ -15,9 +15,11 @@ class FakeResponse:
 class FakeFipiClient:
     response_content = b"2"
     last_post = None
+    last_options = None
 
     def __init__(self, *args, **kwargs):
         self.options = kwargs
+        FakeFipiClient.last_options = kwargs
 
     def __enter__(self):
         return self
@@ -65,4 +67,4 @@ def test_fipi_remote_checker_keeps_tls_verification_enabled(monkeypatch):
     )
     # The mocked client records constructor options to ensure TLS is not disabled.
     # This assertion is repeated by inspecting the options set in __init__.
-    assert FakeFipiClient("unused").options.get("verify") is True
+    assert FakeFipiClient.last_options.get("verify") is True
