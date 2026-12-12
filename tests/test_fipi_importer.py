@@ -471,3 +471,30 @@ def test_official_literature_rubrics_cover_all_extended_positions():
     assert task_type == "long_text"
     assert config["grading"]["max_score"] == 20
     assert config["word_count_min"] == 200
+
+
+
+def test_importer_accepts_explicit_human_verified_classification(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _load_classifications
+
+    structure_path = Path(__file__).resolve().parents[1] / "data/bank/exam_structure_2027.json"
+    mappings_path = tmp_path / "human-classifications.json"
+    mappings_path.write_text(json.dumps({
+        "subjects": {
+            "russian": {
+                "Q-HUMAN": {
+                    "exam_number": 15,
+                    "topic": "Н и НН в прилагательных",
+                    "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+                    "review_status": "human_verified",
+                    "verified_by": "teacher-review",
+                    "classification_method": "human_verified",
+                    "validation_status": "human_verified",
+                }
+            }
+        }
+    }), encoding="utf-8")
+    loaded = _load_classifications(mappings_path, "russian", structure_path)
+    assert loaded["Q-HUMAN"]["exam_number"] == 15
+    assert loaded["Q-HUMAN"]["validation_status"] == "human_verified"
