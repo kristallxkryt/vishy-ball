@@ -6,6 +6,7 @@ on:
     paths:
       - "scripts/auto_classify_fipi.py"
       - "scripts/import_fipi_bank.py"
+      - "checking_routes.py"
       - "scripts/validate_fipi_quality.py"
       - "scripts/retry_fipi_pending.py"
       - "scripts/ai_rubric_advisory.py"
