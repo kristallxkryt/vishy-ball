@@ -377,3 +377,52 @@ def test_answer_key_loader_requires_explicit_verifier_and_official_source(tmp_pa
     result = _load_answer_keys(path)
     assert list(result) == ["accepted"]
     assert result["accepted"]["answers"] == ["42"]
+
+
+
+def test_official_russian_essay_rubric_is_validated_and_attached():
+    from scripts.import_fipi_bank import _checking_for_task, _load_rubrics
+
+    rubrics = _load_rubrics()
+    rubric = rubrics["russian"]["27"]
+    assert rubric["max_score"] == 22
+    assert sum(item["max_score"] for item in rubric["criteria"]) == 22
+    assert len(rubric["criteria"]) == 10
+    task = {
+        "qid": "ESSAY-1",
+        "guid": "GUID-1",
+        "answer_type": "Развёрнутый ответ",
+        "question": "Напишите сочинение по прочитанному тексту.",
+    }
+    task_type, config, answer = _checking_for_task(
+        task, {}, "PROJECT", "russian", 27, rubrics
+    )
+    assert task_type == "long_text"
+    assert answer == ""
+    assert config["grading"]["mode"] == "manual"
+    assert config["grading"]["max_score"] == 22
+    assert config["rubric_id"] == "fipi_ru_ege_2027_task_27"
+    assert config["word_count_min"] == 150
+    assert config["ai_policy"]["auto_grade_allowed"] is False
+
+
+def test_rubric_loader_rejects_non_fipi_source_and_bad_score_total(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _load_rubrics
+
+    payload = {
+        "subjects": {
+            "demo": {
+                "1": {
+                    "source_url": "https://example.org/rubric",
+                    "max_score": 2,
+                    "criteria": [
+                        {"id": "K1", "name": "Критерий", "description": "Описание", "max_score": 1}
+                    ],
+                }
+            }
+        }
+    }
+    path = tmp_path / "rubrics.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    assert _load_rubrics(path) == {}
