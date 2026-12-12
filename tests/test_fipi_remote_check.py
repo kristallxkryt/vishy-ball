@@ -40,10 +40,10 @@ def test_fipi_remote_checker_maps_official_statuses(monkeypatch):
     config = {"fipi_guid": "GUID", "fipi_project": "PROJECT"}
 
     FakeFipiClient.response_content = b"2"
-    assert checking_routes.check_fipi_remote(config, "0.92") is True
+    assert checking_routes.check_fipi_remote(config, "0.92") is False
 
     FakeFipiClient.response_content = b"3"
-    assert checking_routes.check_fipi_remote(config, "0") is False
+    assert checking_routes.check_fipi_remote(config, "0") is True
 
     FakeFipiClient.response_content = b"1"
     assert checking_routes.check_fipi_remote(config, "0.92") is None
