@@ -253,8 +253,8 @@ def _load_answer_keys(path: Path | None) -> dict[str, dict]:
 
 
 def _is_extended_response(task: dict) -> bool:
-    answer_type = str(task.get("answer_type", "")).casefold()
-    question = str(task.get("question", "")).casefold()
+    answer_type = str(task.get("answer_type", "")).casefold().replace("ё", "е")
+    question = str(task.get("question", "")).casefold().replace("ё", "е")
     return (
         "развернут" in answer_type
         or "сочинение" in answer_type
