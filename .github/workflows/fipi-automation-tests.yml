@@ -16,6 +16,8 @@ on:
       - "scripts/auto_classify_fipi.py"
       - "scripts/import_fipi_bank.py"
       - "tests/test_fipi_auto_classification.py"
+      - "tests/test_fipi_importer.py"
+      - "tests/test_fipi_remote_check.py"
       - ".github/workflows/fipi-automation-tests.yml"
 
 permissions:
@@ -33,7 +35,9 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install test dependencies
-        run: |\n          python -m pip install --upgrade pip\n          python -m pip install -r requirements.txt pytest
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
       - name: Check out existing review queues (read-only)
         uses: actions/checkout@v4
         with:
