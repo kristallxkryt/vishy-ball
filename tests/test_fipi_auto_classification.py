@@ -26,7 +26,7 @@ def test_classifier_accepts_only_unambiguous_official_topic_match():
     )
     assert status == "auto_classified"
     assert entry["exam_number"] == 4
-    assert entry["validation_status"] == "auto_verified"
+    assert entry["validation_status"] == "auto_accepted_by_rule"
 
 
 def test_classifier_rejects_missing_kes():
@@ -65,7 +65,7 @@ def test_importer_rejects_number_missing_from_official_structure(tmp_path):
                     "topic": "Тема два",
                     "source_url": "https://fipi.ru/example",
                     "classification_method": "exact_official_kes_topic_match",
-                    "validation_status": "auto_verified",
+                    "validation_status": "auto_accepted_by_rule",
                 }
             }
         }
@@ -96,7 +96,7 @@ def test_importer_rejects_topic_assigned_to_wrong_number(tmp_path):
                     "topic": "Тема два",
                     "source_url": "https://fipi.ru/example",
                     "classification_method": "exact_official_kes_topic_match",
-                    "validation_status": "auto_verified",
+                    "validation_status": "auto_accepted_by_rule",
                 }
             }
         }
@@ -146,7 +146,7 @@ def test_importer_accepts_explicit_auto_verified_mapping(tmp_path):
                     "topic": "Тема один",
                     "source_url": "https://fipi.ru/example",
                     "classification_method": "exact_official_kes_topic_match",
-                    "validation_status": "auto_verified",
+                    "validation_status": "auto_accepted_by_rule",
                 }
             }
         }
@@ -157,3 +157,16 @@ def test_importer_accepts_explicit_auto_verified_mapping(tmp_path):
     mappings_path.write_text(json.dumps(mappings), encoding="utf-8")
     loaded = importer._load_classifications(mappings_path, "demo", structure_path)
     assert loaded["Q1"]["exam_number"] == 1
+
+
+
+def test_classifier_rejects_detected_position_not_in_structure():
+    entry, status = classifier.classify_item(
+        {
+            "parser_detected_exam_number": 99,
+            "kes": ["Орфоэпические нормы"],
+        },
+        {4: ["Орфоэпические нормы"]},
+    )
+    assert entry is None
+    assert status == "invalid_detected_exam_number"
