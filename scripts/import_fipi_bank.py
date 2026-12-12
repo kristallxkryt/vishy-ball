@@ -441,6 +441,11 @@ def main() -> None:
         help="Путь к SQLite базе.",
     )
     parser.add_argument(
+        "--allow-unclassified",
+        action="store_true",
+        help="Разрешить импорт без проверенного номера/темы. Такие задания останутся вне номерной структуры ЕГЭ.",
+    )
+    parser.add_argument(
         "--confirm-import",
         action="store_true",
         help="Записать полученные задания в SQLite. Без флага выполняется только предварительный просмотр.",
@@ -493,8 +498,13 @@ def main() -> None:
             print(f"\n{name}: запрашиваю до {args.limit} заданий…")
             tasks = _fetch_subject(client, project, args.limit, args.delay)
             classifications = _load_classifications(classification_path, code)
-            classified_count = sum(1 for task in tasks if str(task["qid"]) in classifications or task.get("exam_number") is not None)
-            print(f"Классифицировано по номеру ЕГЭ: {classified_count}/{len(tasks)}; остальные не будут отнесены к номеру наугад.")
+            classified_count = sum(1 for task in tasks if str(task["qid"]) in classifications)
+            print(f"Классифицировано по номеру ЕГЭ и теме: {classified_count}/{len(tasks)}; остальные не будут отнесены к номеру наугад.")
+            if args.confirm_import and classified_count < len(tasks) and not args.allow_unclassified:
+                raise RuntimeError(
+                    f"Импорт {code} остановлен: {len(tasks) - classified_count} заданий не имеют проверенной связки qid → номер ЕГЭ → тема. "
+                    "Заполните fipi_classifications.json либо явно укажите --allow-unclassified."
+                )
             if args.confirm_import:
                 count = _save_tasks(db_path, code, project, tasks, answer_keys, classifications)
                 total += count
