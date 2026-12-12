@@ -35,6 +35,9 @@ def test_exam_structure_groups_numbers_then_topics(tmp_path, monkeypatch):
         )
 
     monkeypatch.setattr(tasks_routes, "DB_PATH", database)
+    monkeypatch.setattr(
+        tasks_routes, "EXAM_STRUCTURE_PATH", tmp_path / "no-official-catalog.json"
+    )
     result = tasks_routes.get_exam_structure("russian")
 
     assert result["total_tasks"] == 4
