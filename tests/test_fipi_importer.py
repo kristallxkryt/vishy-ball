@@ -157,6 +157,11 @@ def test_fipi_classification_requires_number_topic_and_https_source(tmp_path):
                     "topic": "Тема",
                     "source_url": "https://fipi.ru/",
                 },
+                "untrusted-domain": {
+                    "exam_number": 17,
+                    "topic": "Пунктуация",
+                    "source_url": "https://example.org/specification",
+                },
             }
         }
     }), encoding="utf-8")
