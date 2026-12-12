@@ -1,7 +1,8 @@
 """Import a small, attributed sample from the official FIPI EGE open bank.
 
-The bank does not expose correct answers in its task listing. Imported tasks
-are therefore marked for manual review instead of receiving guessed answers.
+The bank does not expose correct answers in its task listing. Short answers are
+validated by FIPI's own solve.php endpoint at submission time; extended responses
+remain manual and no answer key is guessed or brute-forced.
 This importer is deliberately limited, rate-limited, and does not bypass
 CAPTCHA, access controls, or HTTP errors.
 """
@@ -228,7 +229,11 @@ def _is_extended_response(task: dict) -> bool:
     )
 
 
-def _checking_for_task(task: dict, answer_keys: dict[str, dict]) -> tuple[str, dict, str]:
+def _checking_for_task(
+    task: dict,
+    answer_keys: dict[str, dict],
+    project: str = "",
+) -> tuple[str, dict, str]:
     """Return task type, checking config and answer field without guessing."""
     if _is_extended_response(task):
         return (
@@ -261,11 +266,15 @@ def _checking_for_task(task: dict, answer_keys: dict[str, dict]) -> tuple[str, d
     return (
         "text",
         {
-            "grading": {"mode": "manual", "max_score": 1},
+            "grading": {"mode": "fipi_remote", "max_score": 1},
             "source": "fipi_open_bank",
             "fipi_guid": task["guid"],
             "fipi_qid": task["qid"],
-            "note": "Проверенный ключ не найден; автоматическая проверка отключена.",
+            "fipi_project": project,
+            "note": (
+                "Краткий ответ проверяется через официальный механизм ФИПИ. "
+                "Если ФИПИ временно недоступен, попытка попадёт в ожидание проверки."
+            ),
         },
         "",
     )
@@ -291,7 +300,7 @@ def _save_tasks(
             )
             kes = ", ".join(task["kes"])
             topic = f"КЭС: {kes}" if kes else "Задания открытого банка ФИПИ"
-            task_type, checking, answer = _checking_for_task(task, answer_keys)
+            task_type, checking, answer = _checking_for_task(task, answer_keys, project)
             existing = conn.execute(
                 "SELECT id FROM tasks WHERE subject_code=? AND source=?",
                 (subject_code, source),
@@ -409,7 +418,7 @@ def main() -> None:
     answer_keys = _load_answer_keys(answer_key_path)
     print(
         f"Загружено проверенных ключей: {len(answer_keys)}. "
-        "Без подтверждённого ключа автопроверка не включается."
+        "Краткие ответы проверяются официальным endpoint ФИПИ; локальные ключи применяются только при явном подтверждении."
     )
     print("Развёрнутые ответы и сочинения всегда остаются без автоматической проверки.")
 
