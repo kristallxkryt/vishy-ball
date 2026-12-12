@@ -118,6 +118,75 @@ def validate_classifications(payload: dict, structure: dict) -> tuple[list[str],
     return errors, counts
 
 
+def validate_rubrics(payload: dict) -> tuple[list[str], dict]:
+    errors: list[str] = []
+    summary = {"subjects": 0, "rubrics": 0, "criteria": 0}
+    subjects = payload.get("subjects", {})
+    if not isinstance(subjects, dict):
+        return ["rubrics.subjects must be an object"], summary
+    summary["subjects"] = len(subjects)
+    for subject, positions in subjects.items():
+        if not isinstance(positions, dict):
+            errors.append(f"{subject}: rubric positions must be an object")
+            continue
+        for position, rubric in positions.items():
+            summary["rubrics"] += 1
+            if not isinstance(rubric, dict):
+                errors.append(f"{subject}/{position}: rubric must be an object")
+                continue
+            source = urlparse(str(rubric.get("source_url") or ""))
+            if source.scheme != "https" or source.hostname not in TRUSTED_HOSTS:
+                errors.append(f"{subject}/{position}: rubric source is not official FIPI HTTPS")
+            criteria = rubric.get("criteria")
+            if not isinstance(criteria, list) or not criteria:
+                errors.append(f"{subject}/{position}: criteria must be a non-empty list")
+                continue
+            ids = set()
+            total = 0.0
+            for criterion in criteria:
+                if not isinstance(criterion, dict):
+                    errors.append(f"{subject}/{position}: criterion must be an object")
+                    continue
+                criterion_id = str(criterion.get("id") or "").strip()
+                max_score = criterion.get("max_score")
+                if not criterion_id or criterion_id in ids:
+                    errors.append(f"{subject}/{position}: missing or duplicate criterion id")
+                ids.add(criterion_id)
+                if not isinstance(max_score, (int, float)) or isinstance(max_score, bool) or max_score < 0:
+                    errors.append(f"{subject}/{position}/{criterion_id}: invalid max_score")
+                else:
+                    total += float(max_score)
+                if not str(criterion.get("description") or "").strip():
+                    errors.append(f"{subject}/{position}/{criterion_id}: missing criterion description")
+                summary["criteria"] += 1
+            rubric_max = rubric.get("max_score")
+            if not isinstance(rubric_max, (int, float)) or isinstance(rubric_max, bool) or abs(total - float(rubric_max)) > 1e-9:
+                errors.append(f"{subject}/{position}: criterion maxima do not sum to rubric max_score")
+            policy = rubric.get("ai_policy", {})
+            if (
+                not isinstance(policy, dict)
+                or policy.get("advisory_only") is not True
+                or policy.get("human_confirmation_required") is not True
+                or policy.get("auto_grade_allowed") is not False
+            ):
+                errors.append(f"{subject}/{position}: AI rubric must remain advisory with human confirmation")
+            for dependency in rubric.get("score_dependencies", []):
+                if not isinstance(dependency, dict):
+                    errors.append(f"{subject}/{position}: invalid score dependency")
+                    continue
+                condition = dependency.get("when", {})
+                referenced = [condition.get("criterion_id")] if isinstance(condition, dict) and condition.get("criterion_id") else []
+                if isinstance(condition, dict) and isinstance(condition.get("sum_criteria"), list):
+                    referenced.extend(condition["sum_criteria"])
+                referenced.extend(dependency.get("force_zero", []))
+                if any(str(item) not in ids for item in referenced):
+                    errors.append(f"{subject}/{position}: score dependency references unknown criterion")
+            minimum = rubric.get("word_count_min")
+            if minimum is not None and (not isinstance(minimum, int) or isinstance(minimum, bool) or minimum < 1):
+                errors.append(f"{subject}/{position}: invalid word_count_min")
+    return errors, summary
+
+
 def validate_suggestions(payload: dict, structure: dict) -> tuple[list[str], int]:
     errors: list[str] = []
     count = 0
@@ -209,6 +278,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate FIPI data without modifying the database.")
     parser.add_argument("--structure", type=Path, default=ROOT / "data/bank/exam_structure_2027.json")
     parser.add_argument("--classifications", type=Path)
+    parser.add_argument("--rubrics", type=Path)
     parser.add_argument("--queues-dir", type=Path)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
@@ -221,6 +291,7 @@ def main() -> int:
         "sqlite_modified": False,
         "structure": structure_summary,
         "classifications": None,
+        "rubrics": None,
         "queues": None,
         "errors": errors,
         "warnings": warnings,
@@ -233,6 +304,10 @@ def main() -> int:
         report["errors"].extend(suggestion_errors)
         report["classifications"] = counts
         report["suggestions"] = {"human_confirmation_required": suggestion_count}
+    if args.rubrics and args.rubrics.exists():
+        rubric_errors, rubric_summary = validate_rubrics(read_json(args.rubrics))
+        report["errors"].extend(rubric_errors)
+        report["rubrics"] = rubric_summary
     if args.queues_dir:
         queue_errors, queue_warnings, queue_summary = validate_queues(args.queues_dir)
         report["errors"].extend(queue_errors)
