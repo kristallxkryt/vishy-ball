@@ -121,6 +121,8 @@ def validate_classifications(payload: dict, structure: dict) -> tuple[list[str],
 def validate_rubrics(payload: dict, structure: dict | None = None) -> tuple[list[str], dict]:
     errors: list[str] = []
     summary = {"subjects": 0, "rubrics": 0, "criteria": 0}
+    if payload.get("exam_year") != 2027:
+        errors.append("rubrics.exam_year must be 2027")
     subjects = payload.get("subjects", {})
     if not isinstance(subjects, dict):
         return ["rubrics.subjects must be an object"], summary
