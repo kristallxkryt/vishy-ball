@@ -859,6 +859,151 @@
         "exam_number": 1,
         "topic": "1.1.8 Криволинейное движение. Движение материальной точки по окружности",
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "474F4B": {
+        "exam_number": 19,
+        "topic": "Абсолютная и относительная погрешности",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F13F4D": {
+        "exam_number": 19,
+        "topic": "Прямые и косвенные измерения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0FDA4F": {
+        "exam_number": 18,
+        "topic": "Анализ физических ситуаций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0A3E4F": {
+        "exam_number": 7,
+        "topic": "Температура и средняя кинетическая энергия",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "008243": {
+        "exam_number": 1,
+        "topic": "Графики движения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BBFB41": {
+        "exam_number": 1,
+        "topic": "Графики движения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BA974A": {
+        "exam_number": 2,
+        "topic": "Силы тяжести, упругости и трения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "192F48": {
+        "exam_number": 8,
+        "topic": "Изменение агрегатных состояний",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "269B40": {
+        "exam_number": 11,
+        "topic": "Закон Ома",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2A4D4B": {
+        "exam_number": 7,
+        "topic": "Температура и средняя кинетическая энергия",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2E704B": {
+        "exam_number": 9,
+        "topic": "Свойства вещества",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "DDF044": {
+        "exam_number": 9,
+        "topic": "Свойства вещества",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A94A44": {
+        "exam_number": 20,
+        "topic": "Выбор оборудования и обработка результатов",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A11646": {
+        "exam_number": 18,
+        "topic": "Анализ физических ситуаций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C2CF4D": {
+        "exam_number": 18,
+        "topic": "Анализ физических ситуаций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "CE0949": {
+        "exam_number": 18,
+        "topic": "Комплексное применение законов физики",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9B7e46": {
+        "exam_number": 7,
+        "topic": "Количество вещества и число частиц",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "60DF4D": {
+        "exam_number": 20,
+        "topic": "Выбор оборудования и обработка результатов",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "826D45": {
+        "exam_number": 18,
+        "topic": "Анализ физических ситуаций",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "48B3FB": {
+        "exam_number": 18,
+        "topic": "Комплексное применение законов физики",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "428cFB": {
+        "exam_number": 1,
+        "topic": "Графики движения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "46D7FD": {
+        "exam_number": 20,
+        "topic": "Выбор оборудования и обработка результатов",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "420AF5": {
+        "exam_number": 20,
+        "topic": "Выбор оборудования и обработка результатов",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4A99FA": {
+        "exam_number": 19,
+        "topic": "Абсолютная и относительная погрешности",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F4D3FF": {
+        "exam_number": 2,
+        "topic": "Движение по окружности",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F926FD": {
+        "exam_number": 17,
+        "topic": "Энергия фотона",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F6D4F5": {
+        "exam_number": 18,
+        "topic": "Комплексное применение законов физики",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FA9DFC": {
+        "exam_number": 2,
+        "topic": "Силы тяжести, упругости и трения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0B0CF0": {
+        "exam_number": 20,
+        "topic": "Экспериментальная проверка закономерностей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       }
     },
     "chemistry": {
