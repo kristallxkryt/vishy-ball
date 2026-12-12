@@ -1,0 +1,483 @@
+{
+  "schema_version": 1,
+  "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+  "subjects": {
+    "russian": {
+      "159745": {
+        "exam_number": 18,
+        "topic": "Вводные слова и конструкции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "231649": {
+        "exam_number": 16,
+        "topic": "Однородные члены предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "245346": {
+        "exam_number": 8,
+        "topic": "Согласование подлежащего и сказуемого",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "247443": {
+        "exam_number": 7,
+        "topic": "Образование форм существительных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "359640": {
+        "exam_number": 12,
+        "topic": "Окончания частей речи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "608843": {
+        "exam_number": 19,
+        "topic": "Сложноподчинённое предложение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "684048": {
+        "exam_number": 17,
+        "topic": "Причастные обороты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "738248": {
+        "exam_number": 4,
+        "topic": "Орфоэпические нормы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "950247": {
+        "exam_number": 5,
+        "topic": "Паронимы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "963449": {
+        "exam_number": 5,
+        "topic": "Паронимы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4D1A4B": {
+        "exam_number": 18,
+        "topic": "Вводные слова и конструкции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "41634D": {
+        "exam_number": 16,
+        "topic": "Однородные члены предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "462A4A": {
+        "exam_number": 14,
+        "topic": "Слитное написание",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4E5B4C": {
+        "exam_number": 18,
+        "topic": "Вводные слова и конструкции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "445A48": {
+        "exam_number": 18,
+        "topic": "Вводные слова и конструкции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F6854B": {
+        "exam_number": 6,
+        "topic": "Лексическая сочетаемость",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FE2041": {
+        "exam_number": 9,
+        "topic": "Проверяемые и непроверяемые гласные в корне",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FE9149": {
+        "exam_number": 19,
+        "topic": "Сложноподчинённое предложение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "047D4B": {
+        "exam_number": 18,
+        "topic": "Вводные слова и конструкции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "005141": {
+        "exam_number": 13,
+        "topic": "НЕ с разными частями речи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "003B4D": {
+        "exam_number": 9,
+        "topic": "Проверяемые и непроверяемые гласные в корне",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "76BD40": {
+        "exam_number": 10,
+        "topic": "Разделительные ъ и ь",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "76164B": {
+        "exam_number": 5,
+        "topic": "Паронимы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "77104D": {
+        "exam_number": 13,
+        "topic": "НЕ с разными частями речи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7B1D45": {
+        "exam_number": 16,
+        "topic": "Однородные члены предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "79954c": {
+        "exam_number": 9,
+        "topic": "Проверяемые и непроверяемые гласные в корне",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B3c04B": {
+        "exam_number": 6,
+        "topic": "Лексическая сочетаемость",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B4814B": {
+        "exam_number": 4,
+        "topic": "Орфоэпические нормы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "Be9342": {
+        "exam_number": 15,
+        "topic": "Н и НН в отглагольных прилагательных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B8B145": {
+        "exam_number": 20,
+        "topic": "Союзная и бессоюзная связь",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B7074E": {
+        "exam_number": 8,
+        "topic": "Согласование подлежащего и сказуемого",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B2FD46": {
+        "exam_number": 10,
+        "topic": "Правописание приставок",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1A1A4B": {
+        "exam_number": 9,
+        "topic": "Проверяемые и непроверяемые гласные в корне",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1F274D": {
+        "exam_number": 17,
+        "topic": "Причастные обороты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "107C45": {
+        "exam_number": 21,
+        "topic": "Пунктуация в осложнённом предложении",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "125B45": {
+        "exam_number": 5,
+        "topic": "Паронимы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "15CA45": {
+        "exam_number": 16,
+        "topic": "Однородные члены предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1F6545": {
+        "exam_number": 16,
+        "topic": "Однородные члены предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "16654E": {
+        "exam_number": 20,
+        "topic": "Союзная и бессоюзная связь",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "11F148": {
+        "exam_number": 15,
+        "topic": "Н и НН в отглагольных прилагательных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "13C248": {
+        "exam_number": 14,
+        "topic": "Слитное написание",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "206F47": {
+        "exam_number": 14,
+        "topic": "Слитное написание",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2BE14B": {
+        "exam_number": 10,
+        "topic": "Правописание приставок",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2E7842": {
+        "exam_number": 19,
+        "topic": "Сложноподчинённое предложение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2A124A": {
+        "exam_number": 17,
+        "topic": "Причастные обороты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "25D649": {
+        "exam_number": 8,
+        "topic": "Согласование подлежащего и сказуемого",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2E3A4E": {
+        "exam_number": 12,
+        "topic": "Окончания частей речи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2A3746": {
+        "exam_number": 7,
+        "topic": "Образование форм существительных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2D2C43": {
+        "exam_number": 19,
+        "topic": "Сложноподчинённое предложение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2A9943": {
+        "exam_number": 9,
+        "topic": "Проверяемые и непроверяемые гласные в корне",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "28F648": {
+        "exam_number": 21,
+        "topic": "Пунктуация в осложнённом предложении",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D1E64B": {
+        "exam_number": 19,
+        "topic": "Сложноподчинённое предложение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "DFDB41": {
+        "exam_number": 5,
+        "topic": "Паронимы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D09F4D": {
+        "exam_number": 13,
+        "topic": "НЕ с разными частями речи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "DFB145": {
+        "exam_number": 13,
+        "topic": "НЕ с разными частями речи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D52745": {
+        "exam_number": 6,
+        "topic": "Лексическая сочетаемость",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D7254C": {
+        "exam_number": 15,
+        "topic": "Н и НН в отглагольных прилагательных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D2A64C": {
+        "exam_number": 13,
+        "topic": "НЕ с разными частями речи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "DF5743": {
+        "exam_number": 4,
+        "topic": "Орфоэпические нормы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "DFF048": {
+        "exam_number": 14,
+        "topic": "Дефисное написание",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "5D5744": {
+        "exam_number": 7,
+        "topic": "Образование форм существительных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "50D045": {
+        "exam_number": 16,
+        "topic": "Однородные члены предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A79A44": {
+        "exam_number": 9,
+        "topic": "Проверяемые и непроверяемые гласные в корне",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A32542": {
+        "exam_number": 21,
+        "topic": "Пунктуация в осложнённом предложении",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A4A842": {
+        "exam_number": 18,
+        "topic": "Вводные слова и конструкции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "AC2B4D": {
+        "exam_number": 13,
+        "topic": "НЕ с разными частями речи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "AAE143": {
+        "exam_number": 4,
+        "topic": "Орфоэпические нормы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C73F47": {
+        "exam_number": 17,
+        "topic": "Причастные обороты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "CAAD4B": {
+        "exam_number": 19,
+        "topic": "Сложноподчинённое предложение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C26F4B": {
+        "exam_number": 4,
+        "topic": "Орфоэпические нормы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C89E42": {
+        "exam_number": 8,
+        "topic": "Согласование подлежащего и сказуемого",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "cF4c4A": {
+        "exam_number": 10,
+        "topic": "Правописание приставок",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C1EB4C": {
+        "exam_number": 8,
+        "topic": "Согласование подлежащего и сказуемого",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "c0D34e": {
+        "exam_number": 16,
+        "topic": "Однородные члены предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C8C94E": {
+        "exam_number": 18,
+        "topic": "Вводные слова и конструкции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "CAA643": {
+        "exam_number": 12,
+        "topic": "Окончания частей речи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "c09c43": {
+        "exam_number": 18,
+        "topic": "Вводные слова и конструкции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "99C344": {
+        "exam_number": 18,
+        "topic": "Вводные слова и конструкции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "977C4D": {
+        "exam_number": 15,
+        "topic": "Н и НН в отглагольных прилагательных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9F9A43": {
+        "exam_number": 5,
+        "topic": "Паронимы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "915C48": {
+        "exam_number": 4,
+        "topic": "Орфоэпические нормы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E85B44": {
+        "exam_number": 20,
+        "topic": "Союзная и бессоюзная связь",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "EE4847": {
+        "exam_number": 9,
+        "topic": "Проверяемые и непроверяемые гласные в корне",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "ED6747": {
+        "exam_number": 7,
+        "topic": "Образование форм существительных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E7204A": {
+        "exam_number": 13,
+        "topic": "НЕ с разными частями речи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "EECE4A": {
+        "exam_number": 5,
+        "topic": "Паронимы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E1A74C": {
+        "exam_number": 19,
+        "topic": "Сложноподчинённое предложение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "EEB949": {
+        "exam_number": 9,
+        "topic": "Проверяемые и непроверяемые гласные в корне",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E7764E": {
+        "exam_number": 13,
+        "topic": "НЕ с разными частями речи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "e40443": {
+        "exam_number": 19,
+        "topic": "Сложноподчинённое предложение",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E17E48": {
+        "exam_number": 5,
+        "topic": "Паронимы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "64534C": {
+        "exam_number": 5,
+        "topic": "Паронимы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "329F4B": {
+        "exam_number": 12,
+        "topic": "Окончания частей речи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "3F2942": {
+        "exam_number": 17,
+        "topic": "Причастные обороты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "3AE045": {
+        "exam_number": 15,
+        "topic": "Н и НН в отглагольных прилагательных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      }
+    }
+  }
+}
