@@ -96,6 +96,7 @@ def test_suggestion_quality_gate_requires_human_confirmation_and_official_positi
                         "exam_number": 1,
                         "token_overlap_score": 0.7,
                         "matched_terms": ["орфография", "правописание"],
+                        "evidence_source": "kes",
                     }],
                 }
             }
