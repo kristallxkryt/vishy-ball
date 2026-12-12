@@ -211,3 +211,55 @@ def test_official_minimum_word_count_zeroes_all_russian_essay_criteria():
     )
     assert result["recommended_total"] == 0
     assert result["rule_overrides"][0]["word_count"] == 149
+
+
+
+def test_sum_dependency_zeroes_literature_language_criteria():
+    rubric = [
+        {"id": "K1", "name": "Тема", "max_score": 3},
+        {"id": "K2", "name": "Текст", "max_score": 3},
+        {"id": "K3", "name": "Факты", "max_score": 2},
+        {"id": "K4", "name": "Термины", "max_score": 3},
+        {"id": "K5", "name": "Композиция", "max_score": 3},
+        {"id": "K6", "name": "Речь", "max_score": 3},
+        {"id": "K7", "name": "Орфография", "max_score": 1},
+        {"id": "K8", "name": "Пунктуация", "max_score": 1},
+        {"id": "K9", "name": "Грамматика", "max_score": 1},
+    ]
+    payload = {
+        "criteria": [
+            {"criterion_id": item["id"], "recommended_score": 1 if item["id"] in {"K1","K2","K5","K6"} else item["max_score"], "evidence": "", "rationale": "Проверка."}
+            for item in rubric
+        ],
+        "overall_feedback": "",
+        "concerns": [],
+    }
+    result = advisory.validate_advisory(
+        payload,
+        rubric,
+        "Длинный ответ.",
+        dependencies=[{
+            "when": {"sum_criteria": ["K1","K2","K3","K4","K5","K6"], "lte": 6},
+            "force_zero": ["K7","K8","K9"],
+        }],
+    )
+    assert [item["recommended_score"] for item in result["criteria"][-3:]] == [0,0,0]
+    assert result["rule_overrides"][0]["source"] == "sum"
+
+
+def test_literature_word_count_minimum_is_enforced_at_199_words():
+    payload = {
+        "criteria": [
+            {"criterion_id": "K1", "recommended_score": 3, "evidence": "", "rationale": "Есть три утверждения."},
+        ],
+        "overall_feedback": "",
+        "concerns": [],
+    }
+    result = advisory.validate_advisory(
+        payload,
+        [{"id": "K1", "name": "Тема", "max_score": 3}],
+        "слово " * 199,
+        word_count_min=200,
+    )
+    assert result["recommended_total"] == 0
+    assert result["rule_overrides"][0]["minimum"] == 200
