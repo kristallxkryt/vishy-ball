@@ -147,6 +147,8 @@ def test_fipi_classification_requires_number_topic_and_https_source(tmp_path):
                     "exam_number": 15,
                     "topic": "Н и НН в прилагательных",
                     "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+                    "classification_method": "exact_official_kes_topic_match",
+                    "validation_status": "auto_accepted_by_rule",
                 },
                 "missing-source": {
                     "exam_number": 16,
@@ -208,6 +210,8 @@ def test_save_tasks_persists_explicit_exam_number_and_topic(tmp_path):
             "exam_number": 15,
             "topic": "Н и НН в прилагательных",
             "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+            "classification_method": "exact_official_kes_topic_match",
+            "validation_status": "auto_accepted_by_rule",
         }},
     )
     assert count == 1
