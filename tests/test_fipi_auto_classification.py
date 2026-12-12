@@ -132,7 +132,7 @@ def test_importer_rejects_legacy_mapping_without_provenance(tmp_path):
     assert importer._load_classifications(mappings_path, "demo", structure_path) == {}
 
 
-def test_importer_accepts_explicit_auto_verified_mapping(tmp_path):
+def test_importer_accepts_explicit_auto_accepted_mapping(tmp_path):
     structure = {
         "subjects": {
             "demo": {"exam_numbers": [{"exam_number": 1, "topics": ["Тема один"]}]}
