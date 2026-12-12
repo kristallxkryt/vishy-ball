@@ -156,21 +156,15 @@ def _meaningful_tokens(text: str) -> set[str]:
 
 def suggest_candidates(item: dict, structure: dict, subject: str, limit: int = 3) -> list[dict]:
     """Rank possible positions for human review; scores are lexical similarity, not confidence."""
-    values = item.get("kes") or []
-    kes_text = " ".join(str(value) for value in values)
-    query_tokens = _meaningful_tokens(kes_text)
-    evidence_source = "kes"
-    if len(query_tokens) < 2:
-        query_tokens = _meaningful_tokens(str(item.get("question") or ""))
-        evidence_source = "question_text_fallback"
-    if len(query_tokens) < 2:
-        return []
     groups = structure.get("subjects", {}).get(subject, {}).get("exam_numbers", [])
+
     documents = []
     document_frequency: Counter[str] = Counter()
     for group in groups:
-        title = str(group.get("title") or "").strip() if isinstance(group, dict) else ""
-        topics = group.get("topics") if isinstance(group, dict) and isinstance(group.get("topics"), list) else []
+        if not isinstance(group, dict):
+            continue
+        title = str(group.get("title") or "").strip()
+        topics = group.get("topics") if isinstance(group.get("topics"), list) else []
         tokens = _meaningful_tokens(" ".join([title, *(str(topic) for topic in topics)]))
         documents.append((group, title, tokens))
         document_frequency.update(tokens)
@@ -179,31 +173,43 @@ def suggest_candidates(item: dict, structure: dict, subject: str, limit: int = 3
     def weight(token: str) -> float:
         return 1.0 + (document_count / (document_frequency[token] or 1)) ** 0.5
 
-    query_weight = sum(weight(token) for token in query_tokens)
-    ranked = []
-    for group, title, official_tokens in documents:
-        if not isinstance(group, dict) or not official_tokens:
-            continue
-        matched = query_tokens & official_tokens
-        if len(matched) < 2:
-            continue
-        matched_weight = sum(weight(token) for token in matched)
-        official_weight = sum(weight(token) for token in official_tokens)
-        query_coverage = matched_weight / max(query_weight, 0.0001)
-        official_coverage = matched_weight / max(official_weight, 0.0001)
-        score = 2 * query_coverage * official_coverage / max(query_coverage + official_coverage, 0.0001)
-        if score < 0.12:
-            continue
-        ranked.append({
-            "exam_number": group.get("exam_number"),
-            "title": title,
-            "token_overlap_score": round(score, 4),
-            "query_coverage": round(query_coverage, 4),
-            "matched_terms": sorted(matched)[:15],
-            "evidence_source": evidence_source,
-        })
-    ranked.sort(key=lambda item: (-item["token_overlap_score"], item["exam_number"]))
-    return ranked[:limit]
+    def rank(query_tokens: set[str], evidence_source: str) -> list[dict]:
+        if len(query_tokens) < 2:
+            return []
+        query_weight = sum(weight(token) for token in query_tokens)
+        ranked = []
+        for group, title, official_tokens in documents:
+            if not official_tokens:
+                continue
+            matched = query_tokens & official_tokens
+            if len(matched) < 2:
+                continue
+            matched_weight = sum(weight(token) for token in matched)
+            official_weight = sum(weight(token) for token in official_tokens)
+            query_coverage = matched_weight / max(query_weight, 0.0001)
+            official_coverage = matched_weight / max(official_weight, 0.0001)
+            score = 2 * query_coverage * official_coverage / max(query_coverage + official_coverage, 0.0001)
+            if score < 0.12:
+                continue
+            ranked.append({
+                "exam_number": group.get("exam_number"),
+                "title": title,
+                "token_overlap_score": round(score, 4),
+                "query_coverage": round(query_coverage, 4),
+                "matched_terms": sorted(matched)[:15],
+                "evidence_source": evidence_source,
+            })
+        ranked.sort(key=lambda item: (-item["token_overlap_score"], item["exam_number"]))
+        return ranked[:limit]
+
+    kes_text = " ".join(str(value) for value in (item.get("kes") or []))
+    kes_ranked = rank(_meaningful_tokens(kes_text), "kes")
+    if kes_ranked:
+        return kes_ranked
+
+    # Fall back to the task text only when KES yields no usable candidate.
+    question_ranked = rank(_meaningful_tokens(str(item.get("question") or "")), "question_text_fallback")
+    return question_ranked
 
 
 
