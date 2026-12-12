@@ -50,6 +50,8 @@ def test_classification_quality_gate_requires_provenance_and_exact_topic():
         "source_url": "https://fipi.ru/spec",
         "classification_method": "unique_official_kes_code_position",
         "validation_status": "auto_accepted_by_rule",
+        "answer_key_verified": False,
+        "task_semantic_validation": "not_performed",
     }
     bad = {**good, "topic": "Не та тема", "validation_status": "legacy"}
     errors, counts = quality.validate_classifications(
