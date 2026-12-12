@@ -25,6 +25,7 @@ checking_routes.py
 import json
 import math
 import sqlite3
+import httpx
 
 from pathlib import Path
 from datetime import datetime, timezone
@@ -438,7 +439,7 @@ def get_grading_config(config: dict) -> dict:
 
     mode = grading.get("mode", "exact")
 
-    if mode not in ("exact", "rules", "manual"):
+    if mode not in ("exact", "rules", "manual", "fipi_remote"):
         raise HTTPException(
             status_code=500,
             detail="Неизвестный режим проверки задания."
@@ -449,6 +450,68 @@ def get_grading_config(config: dict) -> dict:
         "max_score": float(max_score),
         "mode": mode
     }
+
+
+def check_fipi_remote(config: dict, submitted: Any) -> bool | None:
+    """Ask FIPI to validate one short answer; never retrieve or guess its key.
+
+    Returns True/False for FIPI's explicit correct/incorrect statuses, or None
+    when the official service is unavailable or returns an unknown status.
+    TLS verification stays enabled. No answer is sent for manual/long-text tasks.
+    """
+    guid = str(config.get("fipi_guid", "")).strip()
+    project = str(config.get("fipi_project", "")).strip()
+    if not guid or not project or not isinstance(submitted, str):
+        return None
+    if not submitted.strip() or len(submitted) > 10000:
+        raise HTTPException(status_code=422, detail="Некорректный краткий ответ.")
+
+    base_url = "https://ege.fipi.ru/bank/"
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/120.0.0.0 Safari/537.36"
+        ),
+        "Accept-Language": "ru-RU,ru;q=0.9",
+    }
+    try:
+        with httpx.Client(
+            base_url=base_url,
+            headers=headers,
+            timeout=httpx.Timeout(12.0, connect=6.0),
+            follow_redirects=True,
+            verify=True,
+        ) as client:
+            page = client.get(
+                "questions.php",
+                params={"proj": project, "page": 0, "pagesize": 10},
+            )
+            page.raise_for_status()
+            fields = {
+                "guid": (None, guid),
+                "answer": (None, submitted),
+                "ajax": (None, "1"),
+                "proj": (None, project),
+            }
+            response = client.post(
+                "solve.php",
+                files=fields,
+                headers={
+                    "Referer": str(page.url),
+                    "Origin": "https://ege.fipi.ru",
+                },
+            )
+            response.raise_for_status()
+            status = response.content.decode("cp1251", errors="replace").strip()
+    except (httpx.HTTPError, UnicodeError):
+        return None
+
+    if status == "2":
+        return True
+    if status == "3":
+        return False
+    return None
 
 
 def is_fully_correct(score: float, max_score: float) -> bool:
@@ -773,6 +836,21 @@ def evaluate_answer(task, submitted: Any):
             task["answer"]
         )
 
+        score = max_score if correct else 0.0
+
+    elif grading["mode"] == "fipi_remote":
+        correct = check_fipi_remote(config, submitted)
+        if correct is None:
+            return {
+                "status": "pending_review",
+                "is_correct": None,
+                "score": None,
+                "max_score": max_score,
+                "message": (
+                    "ФИПИ временно не ответил. Попытка сохранена и ожидает "
+                    "проверки; повторно отправлять её не нужно."
+                ),
+            }
         score = max_score if correct else 0.0
 
     else:
