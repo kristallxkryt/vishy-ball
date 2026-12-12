@@ -225,16 +225,28 @@ def _load_answer_keys(path: Path | None) -> dict[str, dict]:
             continue
         answers = entry.get("answers")
         source_url = str(entry.get("source_url", "")).strip()
+        verified_by = str(entry.get("verified_by", "")).strip()
+        parsed_source = urlparse(source_url)
+        trusted_source = (
+            parsed_source.scheme == "https"
+            and parsed_source.hostname in {"fipi.ru", "www.fipi.ru", "ege.fipi.ru", "doc.fipi.ru"}
+        )
+        normalized_answers = (
+            [str(value).strip() for value in answers if str(value).strip()]
+            if isinstance(answers, list)
+            and all(isinstance(value, (str, int, float)) and not isinstance(value, bool) for value in answers)
+            else []
+        )
         if (
-            isinstance(answers, list)
-            and answers
-            and all(isinstance(value, (str, int, float)) for value in answers)
-            and source_url.startswith("https://")
+            str(qid).strip()
+            and normalized_answers
+            and trusted_source
+            and verified_by
         ):
             verified[str(qid)] = {
-                "answers": [str(value).strip() for value in answers if str(value).strip()],
+                "answers": normalized_answers,
                 "source_url": source_url,
-                "verified_by": str(entry.get("verified_by", "")).strip(),
+                "verified_by": verified_by,
             }
     return verified
 
