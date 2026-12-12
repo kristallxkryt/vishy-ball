@@ -13,6 +13,7 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Literal
 from fastapi import APIRouter, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -143,6 +144,8 @@ class RegisterRequest(BaseModel):
         max_length=128
     )
 
+    role: Literal['student', 'teacher'] = 'student'
+
 class LoginRequest(BaseModel):
     login: str = Field(
         min_length=3,
@@ -206,9 +209,8 @@ def create_session(user_id: int) -> str:
 def register(data: RegisterRequest):
     username = data.username.strip()
     email = (str(data.email).strip().lower() if data.email else f"{username.lower()}.{secrets.token_hex(8)}@accounts.invalid")
-    # Public registration always creates a student account.
-    # Admins can promote trusted users to teacher from the user-management panel.
-    role = "student"
+    # Public registration may create student or teacher accounts; admin is never public.
+    role = data.role
 
     salt = os.urandom(16)
 
