@@ -49,7 +49,7 @@ def official_topics(structure: dict, subject: str) -> dict[int, list[str]]:
 def extract_kes_codes(values: list[str]) -> list[str]:
     codes: list[str] = []
     for value in values:
-        for code in re.findall(r"(?<!\\d)(\\d+(?:\\.\\d+){1,3})(?![\\d.])", str(value)):
+        for code in re.findall(r"(?<!\d)(\d+(?:\.\d+){1,3})(?![\d.])", str(value)):
             if code not in codes:
                 codes.append(code)
     return codes
@@ -78,7 +78,7 @@ def classify_item(item: dict, allowed: dict[int, list[str]]) -> tuple[dict | Non
     for code in codes:
         positions: set[int] = set()
         topics_for_code: dict[int, str] = {}
-        code_pattern = re.compile(rf"(?<!\\d){re.escape(code)}(?![\\d.])")
+        code_pattern = re.compile(rf"(?<!\d){re.escape(code)}(?![\d.])")
         for number in candidate_numbers:
             for topic in allowed[number]:
                 if code_pattern.search(topic):
