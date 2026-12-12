@@ -144,12 +144,12 @@ def test_fipi_classification_requires_number_topic_and_https_source(tmp_path):
         "subjects": {
             "russian": {
                 "good-qid": {
-                    "exam_number": 16,
-                    "topic": "Орфография — правописание Н/НН",
+                    "exam_number": 15,
+                    "topic": "Правописание Н и НН в словах различных частей речи",
                     "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
                 },
                 "missing-source": {
-                    "exam_number": 17,
+                    "exam_number": 16,
                     "topic": "Пунктуация",
                 },
                 "bad-number": {
@@ -158,7 +158,7 @@ def test_fipi_classification_requires_number_topic_and_https_source(tmp_path):
                     "source_url": "https://fipi.ru/",
                 },
                 "untrusted-domain": {
-                    "exam_number": 17,
+                    "exam_number": 16,
                     "topic": "Пунктуация",
                     "source_url": "https://example.org/specification",
                 },
@@ -168,7 +168,7 @@ def test_fipi_classification_requires_number_topic_and_https_source(tmp_path):
 
     result = _load_classifications(path, "russian")
     assert list(result) == ["good-qid"]
-    assert result["good-qid"]["exam_number"] == 16
+    assert result["good-qid"]["exam_number"] == 15
 
 
 
@@ -205,8 +205,8 @@ def test_save_tasks_persists_explicit_exam_number_and_topic(tmp_path):
     count = _save_tasks(
         database, "russian", "PROJECT", [task], {},
         {"q-16": {
-            "exam_number": 16,
-            "topic": "Орфография — правописание Н/НН",
+            "exam_number": 15,
+            "topic": "Правописание Н и НН в словах различных частей речи",
             "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
         }},
     )
@@ -215,7 +215,7 @@ def test_save_tasks_persists_explicit_exam_number_and_topic(tmp_path):
         row = connection.execute(
             "SELECT topic, exam_number FROM tasks WHERE subject_code='russian'"
         ).fetchone()
-    assert row == ("Орфография — правописание Н/НН", 16)
+    assert row == ("Правописание Н и НН в словах различных частей речи", 15)
 
 
 def test_all_subjects_selector_covers_every_supported_fipi_subject():
@@ -262,3 +262,23 @@ def test_unreviewed_parsed_number_is_not_persisted_as_exam_number(tmp_path):
             "SELECT exam_number FROM tasks WHERE subject_code='russian'"
         ).fetchone()
     assert row == (None,)
+
+
+def test_fipi_classification_rejects_topic_not_in_official_structure(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _load_classifications
+
+    path = tmp_path / "classifications.json"
+    path.write_text(json.dumps({
+        "subjects": {
+            "russian": {
+                "wrong-topic": {
+                    "exam_number": 16,
+                    "topic": "Орфография — случайная тема",
+                    "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+                }
+            }
+        }
+    }), encoding="utf-8")
+
+    assert _load_classifications(path, "russian") == {}
