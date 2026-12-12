@@ -226,9 +226,10 @@ def test_sum_dependency_zeroes_literature_language_criteria():
         {"id": "K8", "name": "Пунктуация", "max_score": 1},
         {"id": "K9", "name": "Грамматика", "max_score": 1},
     ]
+    score_map = {"K1": 1, "K2": 1, "K3": 0, "K4": 0, "K5": 2, "K6": 1, "K7": 1, "K8": 1, "K9": 1}
     payload = {
         "criteria": [
-            {"criterion_id": item["id"], "recommended_score": 1 if item["id"] in {"K1","K2","K5","K6"} else item["max_score"], "evidence": "", "rationale": "Проверка."}
+            {"criterion_id": item["id"], "recommended_score": score_map[item["id"]], "evidence": "", "rationale": "Проверка."}
             for item in rubric
         ],
         "overall_feedback": "",
