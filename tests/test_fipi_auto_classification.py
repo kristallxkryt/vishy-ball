@@ -236,3 +236,25 @@ def test_oral_qids_are_identified_separately_from_written_bank():
     assert entry["oral_task_number"] == 3
     assert classifier.get_oral_entry(oral, "english", "WRITTEN-1") is None
     assert classifier.get_oral_entry(oral, "russian", "SPEAK-1") is None
+
+
+
+def test_question_text_fallback_is_used_when_kes_has_no_candidate():
+    item = {
+        "kes": ["Неизвестный термин без совпадений"],
+        "question": "Алгебра логики и таблицы истинности.",
+    }
+    structure = {
+        "subjects": {
+            "demo": {
+                "exam_numbers": [
+                    {"exam_number": 2, "title": "Алгебра логики", "topics": ["Таблицы истинности"]},
+                    {"exam_number": 3, "title": "Графики функций", "topics": ["Производная"]},
+                ]
+            }
+        }
+    }
+    ranked = classifier.suggest_candidates(item, structure, "demo")
+    assert ranked
+    assert ranked[0]["exam_number"] == 2
+    assert ranked[0]["evidence_source"] == "question_text_fallback"
