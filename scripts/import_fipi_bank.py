@@ -323,12 +323,41 @@ def _load_rubrics(path: Path | None = None) -> dict[str, dict[str, dict]]:
                     "max_score": float(max_score),
                 })
             max_score = rubric.get("max_score")
+            criterion_ids = {item["id"] for item in valid_criteria}
+            dependencies = rubric.get("score_dependencies", [])
+            dependencies_valid = isinstance(dependencies, list)
+            if dependencies_valid:
+                for dependency in dependencies:
+                    condition = dependency.get("when", {}) if isinstance(dependency, dict) else {}
+                    referenced = [condition.get("criterion_id")] if isinstance(condition, dict) and condition.get("criterion_id") else []
+                    if isinstance(condition, dict) and isinstance(condition.get("sum_criteria"), list):
+                        referenced.extend(condition["sum_criteria"])
+                    if isinstance(dependency, dict):
+                        referenced.extend(dependency.get("force_zero", []))
+                    if any(str(item) not in criterion_ids for item in referenced):
+                        dependencies_valid = False
+                        break
+            policy = rubric.get("ai_policy", {})
+            policy_valid = (
+                isinstance(policy, dict)
+                and policy.get("advisory_only") is True
+                and policy.get("human_confirmation_required") is True
+                and policy.get("auto_grade_allowed") is False
+            )
+            word_count_min = rubric.get("word_count_min")
+            word_count_valid = (
+                word_count_min is None
+                or (isinstance(word_count_min, int) and not isinstance(word_count_min, bool) and word_count_min > 0)
+            )
             if (
                 not valid_criteria
                 or not isinstance(max_score, (int, float))
                 or isinstance(max_score, bool)
                 or not math.isfinite(max_score)
                 or abs(sum(x["max_score"] for x in valid_criteria) - float(max_score)) > 1e-9
+                or not dependencies_valid
+                or not policy_valid
+                or not word_count_valid
             ):
                 continue
             result.setdefault(str(subject_code), {})[str(position)] = {
