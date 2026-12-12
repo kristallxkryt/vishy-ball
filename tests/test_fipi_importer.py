@@ -300,3 +300,29 @@ def test_official_russian_2027_catalog_covers_all_27_positions():
     assert "однородными членами" in by_number[16]["title"]
     assert "обособлении" in by_number[17]["title"]
     assert all(group["topics"] for group in groups)
+
+
+def test_review_queue_export_is_explicitly_unclassified_and_local(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _write_review_queue
+
+    target = _write_review_queue(
+        tmp_path,
+        "russian",
+        [{
+            "qid": "q-review",
+            "guid": "GUID-REVIEW",
+            "exam_number": 16,
+            "answer_type": "Краткий ответ",
+            "question": "Условие задания.",
+            "kes": ["6.2"],
+        }],
+    )
+    payload = json.loads(target.read_text(encoding="utf-8"))
+
+    assert payload["classification_status"] == "requires_human_review"
+    item = payload["items"][0]
+    assert item["parser_detected_exam_number"] == 16
+    assert item["reviewed_exam_number"] is None
+    assert item["topic"] is None
+    assert item["qid"] == "q-review"
