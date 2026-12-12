@@ -139,6 +139,16 @@ export default function SubjectPage() {
     const requestedTopic = new URLSearchParams(window.location.search).get("topic");
     if (requestedTopic && catalog.topics.some((item) => item.topic === requestedTopic)) {
       setSelectedTopic(requestedTopic);
+      const numberedGroup = catalog.exam_numbers.find((group) =>
+        group.topics.some((item) => item.topic === requestedTopic),
+      );
+      if (numberedGroup) {
+        setSelectedExamNumber(numberedGroup.exam_number);
+        setSelectedUnclassified(false);
+      } else {
+        setSelectedExamNumber(null);
+        setSelectedUnclassified(true);
+      }
     }
   }, [catalog]);
 
