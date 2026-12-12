@@ -190,7 +190,8 @@
     "Corrected the initial full-queue counts after detecting that the 16 review queues also contained 177 oral-language QIDs already represented in fipi_oral_classifications.json. The current pipeline excludes those 177 from the written bank and validates the separation. Correct written-only result: 680/1423 auto-classified (47.79%), 743 written exceptions, 501 ranked suggestions, 242 without suggestions. Previous 844/1600 metric is superseded because it counted oral tasks.",
     "Importer was hardened as well as classifier: it now requires official oral-part maps for foreign-language imports, keeps oral QIDs out of SQLite written tasks, and exports separate oral review queues. Latest FIPI CI run 48995140204 passed tests, full 16-subject dry-run and quality gate; backend CI run 48995140191 passed.",
     "Updated the fallback ranker to consult question text when KES produces no usable candidate. Latest full queue run 48995266303 increased written-task suggestions from 501 to 544 while retaining 680/1423 deterministic mappings and 177 oral exclusions; 199 written exceptions remain without a useful suggestion.",
-    "Added subject-specific keyword hints from official 2027 exam-structure topics for mathematics, physics, geography, literature and Russian. Current dry-run now provides a ranked candidate for 672 of 743 written exceptions (95.01% of all written tasks have either a deterministic mapping or at least one candidate); only 71 exceptions have no candidate. All candidate suggestions remain non-final and require human confirmation."
+    "Added subject-specific keyword hints from official 2027 exam-structure topics for mathematics, physics, geography, literature and Russian. Current dry-run now provides a ranked candidate for 672 of 743 written exceptions (95.01% of all written tasks have either a deterministic mapping or at least one candidate); only 71 exceptions have no candidate. All candidate suggestions remain non-final and require human confirmation.",
+    "Added Social Studies task 25 rubric (6 points, 3 criteria). The latest FIPI CI run 48995702966 passed all tests, all-16-subject dry-run and quality gate with 7 rubrics/32 criteria. A separate scheduled/manual live-FIPI workflow has been added; its first live run remains pending."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -238,7 +239,7 @@
     "tests": "tests/test_fipi_auto_classification.py covers exact KES matches, missing/ambiguous KES, invalid KIM positions, structure mismatches, missing provenance, and explicit auto-accepted provenance.",
     "ci": {
       "workflow": "FIPI automation tests",
-      "run_id": 48995543104,
+      "run_id": 48995702966,
       "result": "success",
       "job": "test-fipi-automation",
       "covered_tests": [
@@ -257,7 +258,12 @@
       ],
       "full_queue_dry_run": "success",
       "quality_gate": "passed",
-      "oral_part_separation": "success"
+      "oral_part_separation": "success",
+      "rubric_validation": {
+        "subjects": 3,
+        "rubrics": 7,
+        "criteria": 32
+      }
     },
     "last_dry_run": {
       "workflow_run_id": 48995543104,
@@ -513,7 +519,8 @@
       "path": "data/bank/fipi_rubrics_2027.json",
       "subjects": [
         "russian",
-        "literature"
+        "literature",
+        "social-studies"
       ],
       "rubric_positions": {
         "russian": [
@@ -525,12 +532,15 @@
           9,
           10,
           11
+        ],
+        "social-studies": [
+          25
         ]
       },
-      "rubric_count": 6,
-      "criterion_count": 29,
+      "rubric_count": 7,
+      "criterion_count": 32,
       "policy": "AI advisory only; teacher confirmation required; score dependencies and minimum essay word counts are applied deterministically.",
-      "validity_basis": "FIPI 2027 change summary indicates no changes for Russian and Literature; rubrics paraphrase the applicable 2026 FIPI marking criteria."
+      "validity_basis": "FIPI 2027 change summary indicates no changes for Russian, Literature and Social Studies; rubrics paraphrase the applicable 2026 FIPI marking criteria."
     },
     "full_queue_dry_run": "success",
     "quality_gate": {
@@ -562,6 +572,16 @@
         "test_split_oral_tasks_keeps_oral_qids_out_of_written_list",
         "test_review_queue_exports_oral_tasks_to_separate_file"
       ]
+    },
+    "live_sample_verification": {
+      "workflow": ".github/workflows/fipi-live-sample.yml",
+      "schedule": "weekly",
+      "manual_dispatch": true,
+      "sample_limit_per_subject": 10,
+      "status": "workflow_added_pending_first_live_run",
+      "read_only": true,
+      "sqlite_modified": false,
+      "note": "A live FIPI sample cannot be triggered from the available GitHub integration in this session. The scheduled/manual workflow is committed and will verify the current parser against fresh FIPI HTML."
     }
   }
 }
