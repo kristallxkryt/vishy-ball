@@ -119,3 +119,36 @@ def test_retry_keeps_attempt_pending_when_fipi_has_unknown_status(tmp_path):
     with sqlite3.connect(db) as conn:
         status = conn.execute("SELECT status FROM task_attempts WHERE id=1").fetchone()[0]
     assert status == "pending_review"
+
+
+
+def test_retry_finalizes_assigned_attempt_after_last_fipi_pending_item(tmp_path):
+    db = tmp_path / "retry-assignment.db"
+    make_db(db)
+    with sqlite3.connect(db) as conn:
+        conn.execute("""
+            CREATE TABLE assignment_attempts (
+                id INTEGER PRIMARY KEY,
+                status TEXT NOT NULL
+            )
+        """)
+        conn.execute("INSERT INTO assignment_attempts VALUES (99, 'submitted')")
+        conn.execute(
+            "UPDATE task_attempts SET assignment_attempt_id=99 WHERE id=1"
+        )
+        conn.execute("""
+            INSERT INTO task_attempts
+            (id,user_id,task_id,submitted_answer,is_correct,attempt_number,
+             created_at,status,score,max_score,assignment_attempt_id)
+            VALUES (2,7,1,'other',1,2,'2026-12-12T00:00:00+00:00',
+                    'reviewed',1,1,99)
+        """)
+    result = worker.retry_pending(
+        db, apply=True, checker=lambda _config, _answer: True, delay=1
+    )
+    assert result["updated"] == 1
+    with sqlite3.connect(db) as conn:
+        status = conn.execute(
+            "SELECT status FROM assignment_attempts WHERE id=99"
+        ).fetchone()[0]
+    assert status == "reviewed"
