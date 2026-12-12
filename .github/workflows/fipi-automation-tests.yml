@@ -16,7 +16,7 @@ on:
       - "tests/test_fipi_remote_check.py"
       - "tests/test_fipi_quality_gate.py"
       - "tests/test_retry_fipi_pending.py"
-      - "tests/test_ai_rubric_advisory.py tests/test_calibrate_ai_rubric.py"
+      - "tests/test_ai_rubric_advisory.py"
       - "tests/test_calibrate_ai_rubric.py"
       - ".github/workflows/fipi-automation-tests.yml"
   pull_request:
@@ -27,12 +27,15 @@ on:
       - "scripts/validate_fipi_quality.py"
       - "scripts/retry_fipi_pending.py"
       - "scripts/ai_rubric_advisory.py"
+      - "scripts/calibrate_ai_rubric.py"
+      - "data/bank/fipi_rubrics_2027.json"
       - "tests/test_fipi_auto_classification.py"
       - "tests/test_fipi_importer.py"
       - "tests/test_fipi_remote_check.py"
       - "tests/test_fipi_quality_gate.py"
       - "tests/test_retry_fipi_pending.py"
       - "tests/test_ai_rubric_advisory.py"
+      - "tests/test_calibrate_ai_rubric.py"
       - ".github/workflows/fipi-automation-tests.yml"
 
 permissions:
@@ -60,7 +63,7 @@ jobs:
           path: review-data
 
       - name: Run FIPI automation tests
-        run: python -m pytest -q tests/test_fipi_auto_classification.py tests/test_fipi_importer.py tests/test_fipi_remote_check.py tests/test_fipi_quality_gate.py tests/test_retry_fipi_pending.py tests/test_ai_rubric_advisory.py
+        run: python -m pytest -q tests/test_fipi_auto_classification.py tests/test_fipi_importer.py tests/test_fipi_remote_check.py tests/test_fipi_quality_gate.py tests/test_retry_fipi_pending.py tests/test_ai_rubric_advisory.py tests/test_calibrate_ai_rubric.py
 
       - name: Dry-run classifier against all 16 subject queues
         run: |
