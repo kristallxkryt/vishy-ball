@@ -26,34 +26,41 @@ def export_suggestions(payload: dict, output: Path, structure: dict) -> int:
         "candidate_3_exam_number", "candidate_3_title", "candidate_3_official_topics", "candidate_3_evidence_source", "candidate_3_score", "candidate_3_terms",
         "approved_exam_number", "approved_topic", "verified_by",
     ]
+    priority_order = {"strong_candidate": 0, "medium_candidate": 1, "low_signal": 2}
+    rows = []
+    for subject, entries in sorted(payload.get("suggestions", {}).items()):
+        for qid, suggestion in entries.items():
+            priority = suggestion.get("review_priority", "low_signal")
+            candidates = suggestion.get("candidates", [])[:3]
+            row = {
+                "subject_code": subject,
+                "qid": qid,
+                "exception_reason": suggestion.get("exception_reason", ""),
+                "review_priority": priority,
+            }
+            for index, candidate in enumerate(candidates, start=1):
+                row[f"candidate_{index}_exam_number"] = candidate.get("exam_number", "")
+                row[f"candidate_{index}_title"] = candidate.get("title", "")
+                groups = structure.get("subjects", {}).get(subject, {}).get("exam_numbers", [])
+                matching_group = next(
+                    (group for group in groups if group.get("exam_number") == candidate.get("exam_number")),
+                    {},
+                )
+                row[f"candidate_{index}_official_topics"] = " | ".join(matching_group.get("topics", []))
+                row[f"candidate_{index}_evidence_source"] = candidate.get("evidence_source", "kes")
+                row[f"candidate_{index}_score"] = candidate.get("token_overlap_score", "")
+                row[f"candidate_{index}_terms"] = ", ".join(candidate.get("matched_terms", []))
+            top_score = candidates[0].get("token_overlap_score", 0) if candidates else 0
+            rows.append((priority_order.get(priority, 3), -float(top_score or 0), subject, qid, row))
+
+    rows.sort(key=lambda item: item[:4])
     output.parent.mkdir(parents=True, exist_ok=True)
-    count = 0
     with output.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
-        for subject, entries in sorted(payload.get("suggestions", {}).items()):
-            for qid, suggestion in sorted(entries.items()):
-                row = {
-                    "subject_code": subject,
-                    "qid": qid,
-                    "exception_reason": suggestion.get("exception_reason", ""),
-                    "review_priority": suggestion.get("review_priority", "low_signal"),
-                }
-                for index, candidate in enumerate(suggestion.get("candidates", [])[:3], start=1):
-                    row[f"candidate_{index}_exam_number"] = candidate.get("exam_number", "")
-                    row[f"candidate_{index}_title"] = candidate.get("title", "")
-                    groups = structure.get("subjects", {}).get(subject, {}).get("exam_numbers", [])
-                    matching_group = next(
-                        (group for group in groups if group.get("exam_number") == candidate.get("exam_number")),
-                        {},
-                    )
-                    row[f"candidate_{index}_official_topics"] = " | ".join(matching_group.get("topics", []))
-                    row[f"candidate_{index}_evidence_source"] = candidate.get("evidence_source", "kes")
-                    row[f"candidate_{index}_score"] = candidate.get("token_overlap_score", "")
-                    row[f"candidate_{index}_terms"] = ", ".join(candidate.get("matched_terms", []))
-                writer.writerow(row)
-                count += 1
-    return count
+        for _, _, _, _, row in rows:
+            writer.writerow(row)
+    return len(rows)
 
 
 def import_decisions(payload: dict, decisions_csv: Path, structure: dict) -> dict:
