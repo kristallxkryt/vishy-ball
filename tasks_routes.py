@@ -22,6 +22,9 @@ router = APIRouter(
 )
 
 DB_PATH = Path(__file__).resolve().parent / "users.db"
+EXAM_STRUCTURE_PATH = (
+    Path(__file__).resolve().parent / "data" / "bank" / "exam_structure_2027.json"
+)
 
 
 # --------------------------------------------------
@@ -573,29 +576,71 @@ def get_exam_structure(
             (subject_code,),
         ).fetchall()
 
-    numbered = {}
-    unclassified = []
+    counts_by_number: dict[int, dict[str, int]] = {}
+    unclassified: list[dict] = []
     total_tasks = 0
     for row in rows:
         count = int(row["task_count"])
         total_tasks += count
-        topic = {
-            "topic": row["topic"],
-            "task_count": count,
-        }
         number = row["exam_number"]
+        topic_name = str(row["topic"])
         if number is None:
-            unclassified.append(topic)
+            unclassified.append({"topic": topic_name, "task_count": count})
             continue
-        number = int(number)
-        group = numbered.setdefault(
-            number,
-            {"exam_number": number, "task_count": 0, "topics": []},
-        )
-        group["task_count"] += count
-        group["topics"].append(topic)
+        counts_by_number.setdefault(int(number), {})[topic_name] = count
 
-    exam_numbers = [numbered[key] for key in sorted(numbered)]
+    catalog_subject: dict = {}
+    if EXAM_STRUCTURE_PATH.exists():
+        try:
+            catalog = json.loads(EXAM_STRUCTURE_PATH.read_text(encoding="utf-8"))
+            catalog_subject = catalog.get("subjects", {}).get(subject_code, {})
+        except (OSError, json.JSONDecodeError):
+            catalog_subject = {}
+
+    exam_numbers: list[dict] = []
+    catalog_numbers = catalog_subject.get("exam_numbers", [])
+    catalog_number_set = set()
+    for definition in catalog_numbers:
+        number = int(definition["exam_number"])
+        catalog_number_set.add(number)
+        db_topics = counts_by_number.get(number, {})
+        topics = []
+        for topic_name in definition.get("topics", []):
+            topics.append({
+                "topic": topic_name,
+                "task_count": db_topics.pop(topic_name, 0),
+                "is_catalog_topic": True,
+            })
+        # Keep already-imported topics visible even if they predate this
+        # reviewed catalog, rather than silently dropping their task cards.
+        for topic_name, count in sorted(db_topics.items(), key=lambda item: item[0].casefold()):
+            topics.append({
+                "topic": topic_name,
+                "task_count": count,
+                "is_catalog_topic": False,
+            })
+        exam_numbers.append({
+            "exam_number": number,
+            "title": definition.get("title", f"Задание №{number}"),
+            "task_count": sum(topic["task_count"] for topic in topics),
+            "topics": topics,
+        })
+
+    for number, db_topics in sorted(counts_by_number.items()):
+        if number in catalog_number_set:
+            continue
+        topics = [
+            {"topic": name, "task_count": count, "is_catalog_topic": False}
+            for name, count in sorted(db_topics.items(), key=lambda item: item[0].casefold())
+        ]
+        exam_numbers.append({
+            "exam_number": number,
+            "title": f"Задание №{number}",
+            "task_count": sum(topic["task_count"] for topic in topics),
+            "topics": topics,
+        })
+    exam_numbers.sort(key=lambda item: item["exam_number"])
+
     return {
         "subject_code": subject_code,
         "subject_name": subject["name"],
@@ -604,7 +649,6 @@ def get_exam_structure(
         "exam_numbers": exam_numbers,
         "unclassified_topics": unclassified,
     }
-
 
 # --------------------------------------------------
 # ПОЛУЧЕНИЕ СПИСКА ЗАДАНИЙ
