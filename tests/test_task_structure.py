@@ -115,5 +115,5 @@ def test_task_list_can_filter_by_exam_number_and_unclassified_group(tmp_path, mo
         limit=20, offset=0,
     )
 
-    assert [task.id for task in numbered] == [1]
-    assert [task.id for task in unclassified] == [3]
+    assert [task["id"] for task in numbered] == [1]
+    assert [task["id"] for task in unclassified] == [3]
