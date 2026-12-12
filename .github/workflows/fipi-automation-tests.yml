@@ -1,0 +1,36 @@
+name: FIPI automation tests
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - "scripts/auto_classify_fipi.py"
+      - "scripts/import_fipi_bank.py"
+      - "tests/test_fipi_auto_classification.py"
+      - ".github/workflows/fipi-automation-tests.yml"
+  pull_request:
+    branches: [development]
+    paths:
+      - "scripts/auto_classify_fipi.py"
+      - "scripts/import_fipi_bank.py"
+      - "tests/test_fipi_auto_classification.py"
+      - ".github/workflows/fipi-automation-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test-fipi-automation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pytest httpx beautifulsoup4 truststore
+      - name: Run FIPI automation tests
+        run: python -m pytest -q tests/test_fipi_auto_classification.py
