@@ -426,3 +426,13 @@ def test_rubric_loader_rejects_non_fipi_source_and_bad_score_total(tmp_path):
     path = tmp_path / "rubrics.json"
     path.write_text(json.dumps(payload), encoding="utf-8")
     assert _load_rubrics(path) == {}
+
+
+
+def test_extended_response_detection_handles_russian_yo():
+    from scripts.import_fipi_bank import _is_extended_response
+
+    assert _is_extended_response({
+        "answer_type": "Развёрнутый ответ",
+        "question": "Обоснуйте свой ответ.",
+    })
