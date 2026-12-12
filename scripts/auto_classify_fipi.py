@@ -109,7 +109,7 @@ def classify_item(item: dict, allowed: dict[int, list[str]]) -> tuple[dict | Non
         "classification_evidence": "Every KES code occurs in exactly one matching official 2027 exam position",
         "kes_codes": codes,
         "requires_human_review": False,
-        "validation_status": "auto_accepted_by_rule",
+        "validation_status": "auto_accepted_by_rule",\n        "answer_key_verified": False,\n        "task_semantic_validation": "not_performed",
     }, "auto_classified"
 
 
