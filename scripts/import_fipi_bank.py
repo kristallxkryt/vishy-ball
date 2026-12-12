@@ -514,10 +514,23 @@ def _load_classifications(
     return result
 
 
+def split_oral_tasks(tasks: list[dict], oral_qids: set[str]) -> tuple[list[dict], list[dict]]:
+    written: list[dict] = []
+    oral: list[dict] = []
+    for task in tasks:
+        if str(task.get("qid", "")) in oral_qids:
+            oral.append(task)
+        else:
+            written.append(task)
+    return written, oral
+
+
 def _write_review_queue(
     output_dir: Path,
     subject_code: str,
     tasks: list[dict],
+    oral_tasks: list[dict] | None = None,
+    oral_classifications: dict[str, dict] | None = None,
 ) -> Path:
     """Write a local-only review file; this never imports tasks into SQLite."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -562,6 +575,31 @@ def _write_review_queue(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    oral_tasks = oral_tasks or []
+    oral_classifications = oral_classifications or {}
+    if oral_tasks:
+        oral_payload = {
+            "schema_version": 1,
+            "subject_code": subject_code,
+            "classification_status": "separate_oral_part",
+            "warning": "These oral tasks are excluded from the written task bank.",
+            "items": [
+                {
+                    "qid": str(task["qid"]),
+                    "guid": str(task["guid"]),
+                    "oral_task_number": oral_classifications.get(str(task["qid"]), {}).get("oral_task_number"),
+                    "topic": oral_classifications.get(str(task["qid"]), {}).get("topic"),
+                    "question": task.get("question", ""),
+                    "kes": task.get("kes", []),
+                }
+                for task in oral_tasks
+            ],
+        }
+        oral_target = output_dir / f"{subject_code}_oral_review_queue.json"
+        oral_target.write_text(
+            json.dumps(oral_payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
     return target
 
 
