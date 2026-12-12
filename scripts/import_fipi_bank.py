@@ -335,7 +335,7 @@ def _save_tasks(
             )
             kes = ", ".join(task["kes"])
             classification = classifications.get(str(qid), {})
-            // mapping is the only trusted source for task-number placement; parsed labels are diagnostic only.
+            # Only a reviewed qid mapping may assign an EGE task number.
             exam_number = classification.get("exam_number")
             topic = classification.get("topic") or (f"КЭС: {kes}" if kes else "Без тематической классификации")
             task_type, checking, answer = _checking_for_task(task, answer_keys, project)
