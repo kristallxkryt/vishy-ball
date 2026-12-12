@@ -28,6 +28,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = "https://ege.fipi.ru/bank/"
 PAGE_SIZE = 10
+ORAL_SUBJECTS = {"english", "german", "french", "spanish", "chinese"}
 
 # Official FIPI project identifiers. Subject codes match tasks_routes.SUBJECTS.
 SUBJECTS: dict[str, tuple[str, str]] = {
@@ -809,6 +810,11 @@ def main() -> None:
             print(f"\n{name}: запрашиваю до {args.limit} заданий…")
             tasks = _fetch_subject(client, project, args.limit, args.delay)
             oral_map = oral_subjects.get(code, {}) if isinstance(oral_subjects, dict) else {}
+            if code in ORAL_SUBJECTS and not isinstance(oral_map, dict):
+                raise RuntimeError(
+                    f"Для {code} отсутствует отдельная официальная классификация устной части. "
+                    "Импорт остановлен, чтобы не смешать устные и письменные задания."
+                )
             oral_qids = set(oral_map) if isinstance(oral_map, dict) else set()
             written_tasks, oral_tasks = split_oral_tasks(tasks, oral_qids)
             print(f"Письменных заданий: {len(written_tasks)}; устная часть вынесена отдельно: {len(oral_tasks)}.")
