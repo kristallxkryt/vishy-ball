@@ -477,7 +477,34 @@
         "exam_number": 15,
         "topic": "Н и НН в отглагольных прилагательных",
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7DBD44": {
+        "exam_number": 11,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "59CC40": {
+        "exam_number": 11,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "98C045": {
+        "exam_number": 11,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9c584A": {
+        "exam_number": 11,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "64A047": {
+        "exam_number": 11,
+        "topic": null,
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       }
     }
-  }
+  },
+  "classification_status": "provisional_rules_based_requires_manual_validation",
+  "classification_notes": "Draft mapping derived from FIPI KES codes and task wording. Entries with null topic are intentionally excluded from import until a reviewer selects a topic. This is not a verified answer key."
 }
