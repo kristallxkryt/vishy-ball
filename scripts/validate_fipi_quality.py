@@ -246,6 +246,56 @@ def validate_suggestions(payload: dict, structure: dict) -> tuple[list[str], int
     return errors, count
 
 
+def validate_oral_exclusions(
+    payload: dict,
+    oral_payload: dict,
+    queue_dir: Path | None = None,
+) -> tuple[list[str], int]:
+    errors: list[str] = []
+    written = payload.get("subjects", {})
+    suggestions = payload.get("suggestions", {})
+    excluded = payload.get("oral_excluded", {})
+    oral_subjects = oral_payload.get("subjects", {})
+    count = 0
+    queue_qids: dict[str, set[str]] = {}
+    if queue_dir:
+        for path in queue_dir.glob("*_review_queue.json"):
+            queue = read_json(path)
+            subject = str(queue.get("subject_code") or "")
+            queue_qids[subject] = {
+                str(item.get("qid") or "").strip()
+                for item in queue.get("items", []) if isinstance(item, dict)
+            }
+    if not isinstance(excluded, dict):
+        return ["oral_excluded must be an object"], 0
+    for subject, entries in excluded.items():
+        if not isinstance(entries, dict):
+            errors.append(f"{subject}: oral exclusions must be an object")
+            continue
+        official = oral_subjects.get(subject, {})
+        for qid, entry in entries.items():
+            count += 1
+            if qid not in official:
+                errors.append(f"{subject}/{qid}: not present in official oral classification file")
+            if qid in written.get(subject, {}) or qid in suggestions.get(subject, {}):
+                errors.append(f"{subject}/{qid}: oral QID mixed into written classifications")
+            expected = official.get(qid, {})
+            if not isinstance(entry, dict) or entry.get("classification_status") != "separate_oral_part":
+                errors.append(f"{subject}/{qid}: invalid oral separation status")
+                continue
+            if entry.get("oral_task_number") != expected.get("oral_task_number"):
+                errors.append(f"{subject}/{qid}: oral task number mismatch")
+    if queue_dir:
+        for subject, official in oral_subjects.items():
+            present = queue_qids.get(subject, set())
+            expected_qids = set(official) & present if isinstance(official, dict) else set()
+            excluded_qids = set(excluded.get(subject, {})) if isinstance(excluded.get(subject, {}), dict) else set()
+            missing = expected_qids - excluded_qids
+            if missing:
+                errors.append(f"{subject}: {len(missing)} oral QIDs were not separated from written queue")
+    return errors, count
+
+
 def validate_queues(queue_dir: Path) -> tuple[list[str], list[str], dict]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -295,6 +345,7 @@ def main() -> int:
     parser.add_argument("--structure", type=Path, default=ROOT / "data/bank/exam_structure_2027.json")
     parser.add_argument("--classifications", type=Path)
     parser.add_argument("--rubrics", type=Path)
+    parser.add_argument("--oral-classifications", type=Path)
     parser.add_argument("--queues-dir", type=Path)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
@@ -308,6 +359,7 @@ def main() -> int:
         "structure": structure_summary,
         "classifications": None,
         "rubrics": None,
+        "oral_exclusions": None,
         "queues": None,
         "errors": errors,
         "warnings": warnings,
@@ -329,6 +381,14 @@ def main() -> int:
         report["errors"].extend(queue_errors)
         report["warnings"].extend(queue_warnings)
         report["queues"] = queue_summary
+    if args.oral_classifications and args.oral_classifications.exists():
+        oral_errors, oral_count = validate_oral_exclusions(
+            read_json(args.classifications) if args.classifications and args.classifications.exists() else {},
+            read_json(args.oral_classifications),
+            args.queues_dir,
+        )
+        report["errors"].extend(oral_errors)
+        report["oral_exclusions"] = {"separate_oral_qids": oral_count}
     if report["errors"]:
         report["status"] = "failed"
     serialized = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
