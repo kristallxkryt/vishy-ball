@@ -166,3 +166,48 @@ def test_responses_api_request_uses_structured_json_schema(monkeypatch):
     assert captured["headers"]["Authorization"] == "Bearer test-key"
     assert captured["json"]["text"]["format"]["type"] == "json_schema"
     assert captured["json"]["text"]["format"]["strict"] is True
+
+
+
+def test_official_rubric_dependency_forces_following_criteria_to_zero():
+    payload = {
+        "criteria": [
+            {"criterion_id": "K1", "recommended_score": 0, "evidence": "", "rationale": "Позиция не сформулирована."},
+            {"criterion_id": "K2", "recommended_score": 3, "evidence": "", "rationale": "Есть два примера."},
+        ],
+        "overall_feedback": "",
+        "concerns": [],
+    }
+    result = advisory.validate_advisory(
+        payload,
+        [
+            {"id": "K1", "name": "Позиция", "max_score": 1},
+            {"id": "K2", "name": "Комментарий", "max_score": 3},
+        ],
+        "Ответ.",
+        dependencies=[{"when": {"criterion_id": "K1", "equals": 0}, "force_zero": ["K2"]}],
+    )
+    assert [item["recommended_score"] for item in result["criteria"]] == [0, 0]
+    assert result["rule_overrides"][0]["rule"] == "criterion_dependency"
+
+
+def test_official_minimum_word_count_zeroes_all_russian_essay_criteria():
+    payload = {
+        "criteria": [
+            {"criterion_id": "K1", "recommended_score": 1, "evidence": "", "rationale": "Есть позиция."},
+            {"criterion_id": "K2", "recommended_score": 3, "evidence": "", "rationale": "Есть комментарий."},
+        ],
+        "overall_feedback": "",
+        "concerns": [],
+    }
+    result = advisory.validate_advisory(
+        payload,
+        [
+            {"id": "K1", "name": "Позиция", "max_score": 1},
+            {"id": "K2", "name": "Комментарий", "max_score": 3},
+        ],
+        "слово " * 149,
+        word_count_min=150,
+    )
+    assert result["recommended_total"] == 0
+    assert result["rule_overrides"][0]["word_count"] == 149
