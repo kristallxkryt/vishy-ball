@@ -2011,6 +2011,16 @@
       }
     },
     "geography": {
+      "114544": {
+        "exam_number": 6,
+        "topic": "Численность и воспроизводство",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "137349": {
+        "exam_number": 24,
+        "topic": "Сопоставление демографических и социально-экономических данных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
       "234645": {
         "exam_number": 6,
         "topic": "6.4 Система городских и сельских поселений Российской Федерации. Крупнейшие городские агломерации России, динамика численности их населения",
@@ -2026,9 +2036,24 @@
         "topic": "2.3 Атмосфера и климат Земли. Агроклиматические ресурсы",
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       },
+      "674644": {
+        "exam_number": 20,
+        "topic": "Региональные различия",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
       "966141": {
         "exam_number": 2,
         "topic": "2.3 Атмосфера и климат Земли. Агроклиматические ресурсы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "987644": {
+        "exam_number": 2,
+        "topic": "Расчёт разницы во времени",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "993744": {
+        "exam_number": 15,
+        "topic": "Реки и озёра",
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       },
       "4FA043": {
@@ -2214,6 +2239,276 @@
       "B806F6": {
         "exam_number": 2,
         "topic": "2.3 Атмосфера и климат Земли. Агроклиматические ресурсы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "014D48": {
+        "exam_number": 6,
+        "topic": "Численность и воспроизводство",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "8FcB4c": {
+        "exam_number": 6,
+        "topic": "Численность и воспроизводство",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0D794D": {
+        "exam_number": 24,
+        "topic": "Сопоставление демографических и социально-экономических данных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C18E47": {
+        "exam_number": 20,
+        "topic": "Региональные различия",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C1CF44": {
+        "exam_number": 2,
+        "topic": "Расчёт разницы во времени",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C03149": {
+        "exam_number": 2,
+        "topic": "Расчёт разницы во времени",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "c2814B": {
+        "exam_number": 2,
+        "topic": "Расчёт разницы во времени",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4E7242": {
+        "exam_number": 14,
+        "topic": "Климатические пояса и области",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "46F54D": {
+        "exam_number": 14,
+        "topic": "Климатические пояса и области",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "61654c": {
+        "exam_number": 14,
+        "topic": "Климатические пояса и области",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7776F1": {
+        "exam_number": 14,
+        "topic": "Климатические пояса и области",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BF59F6": {
+        "exam_number": 14,
+        "topic": "Климатические пояса и области",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0E914F": {
+        "exam_number": 26,
+        "topic": "Причины природных и социально-экономических процессов",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7BAA4B": {
+        "exam_number": 1,
+        "topic": "Географические координаты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D42A4A": {
+        "exam_number": 1,
+        "topic": "Географические координаты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "52104F": {
+        "exam_number": 1,
+        "topic": "Географические координаты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "AA2943": {
+        "exam_number": 1,
+        "topic": "Географические координаты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "EEDD44": {
+        "exam_number": 1,
+        "topic": "Географические координаты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E93F40": {
+        "exam_number": 1,
+        "topic": "Географические координаты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F869F0": {
+        "exam_number": 1,
+        "topic": "Географические координаты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F729F9": {
+        "exam_number": 1,
+        "topic": "Географические координаты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "725CF7": {
+        "exam_number": 1,
+        "topic": "Географические координаты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "15EAFE": {
+        "exam_number": 1,
+        "topic": "Географические координаты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F08341": {
+        "exam_number": 15,
+        "topic": "Реки и озёра",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "EB704A": {
+        "exam_number": 15,
+        "topic": "Реки и озёра",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0B5AFE": {
+        "exam_number": 15,
+        "topic": "Реки и озёра",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "41204A": {
+        "exam_number": 21,
+        "topic": "Таблицы и диаграммы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "572B4D": {
+        "exam_number": 21,
+        "topic": "Таблицы и диаграммы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "CD1D40": {
+        "exam_number": 21,
+        "topic": "Таблицы и диаграммы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6A1E45": {
+        "exam_number": 21,
+        "topic": "Таблицы и диаграммы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B1ACF9": {
+        "exam_number": 21,
+        "topic": "Таблицы и диаграммы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D45744": {
+        "exam_number": 18,
+        "topic": "Промышленность и энергетика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "01BBFE": {
+        "exam_number": 18,
+        "topic": "Промышленность и энергетика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F55244": {
+        "exam_number": 11,
+        "topic": "Природные и социально-экономические различия",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "202D42": {
+        "exam_number": 11,
+        "topic": "Природные и социально-экономические различия",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "8A8040": {
+        "exam_number": 11,
+        "topic": "Природные и социально-экономические различия",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2A7DF7": {
+        "exam_number": 11,
+        "topic": "Природные и социально-экономические различия",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "5F1A41": {
+        "exam_number": 8,
+        "topic": "Урбанизация",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FABA4A": {
+        "exam_number": 13,
+        "topic": "Формы рельефа и полезные ископаемые",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "80CF41": {
+        "exam_number": 13,
+        "topic": "Формы рельефа и полезные ископаемые",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "00C844": {
+        "exam_number": 17,
+        "topic": "Рациональное природопользование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D96E41": {
+        "exam_number": 17,
+        "topic": "Рациональное природопользование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "3F2441": {
+        "exam_number": 17,
+        "topic": "Рациональное природопользование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "301D4A": {
+        "exam_number": 17,
+        "topic": "Рациональное природопользование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1724FF": {
+        "exam_number": 17,
+        "topic": "Рациональное природопользование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BADA4E": {
+        "exam_number": 9,
+        "topic": "Отраслевая и территориальная структура",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "120A44": {
+        "exam_number": 9,
+        "topic": "Отраслевая и территориальная структура",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "8C6149": {
+        "exam_number": 9,
+        "topic": "Отраслевая и территориальная структура",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A9E344": {
+        "exam_number": 24,
+        "topic": "Сопоставление демографических и социально-экономических данных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F58AF7": {
+        "exam_number": 24,
+        "topic": "Сопоставление демографических и социально-экономических данных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7127F9": {
+        "exam_number": 24,
+        "topic": "Сопоставление демографических и социально-экономических данных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "178CFA": {
+        "exam_number": 24,
+        "topic": "Сопоставление демографических и социально-экономических данных",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9e6F49": {
+        "exam_number": 15,
+        "topic": "Реки и озёра",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7D92F9": {
+        "exam_number": 16,
+        "topic": "Почвенные и биологические ресурсы",
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       }
     },
