@@ -96,7 +96,8 @@
           "human_confirmation_required": true,
           "auto_grade_allowed": false,
           "note": "AI may propose criterion-level scores and evidence, but must not finalize the attempt. Spelling, punctuation, grammar, factual accuracy and ethical criteria always require teacher confirmation."
-        }
+        },
+        "word_count_min": 150
       }
     }
   }
