@@ -476,6 +476,7 @@ def test_official_literature_rubrics_cover_all_extended_positions():
 
 def test_importer_accepts_explicit_human_verified_classification(tmp_path):
     import json
+    from pathlib import Path
     from scripts.import_fipi_bank import _load_classifications
 
     structure_path = Path(__file__).resolve().parents[1] / "data/bank/exam_structure_2027.json"
