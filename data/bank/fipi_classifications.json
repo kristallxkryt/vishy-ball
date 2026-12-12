@@ -7511,6 +7511,508 @@
         "topic": "Геометрические величины",
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       }
+    },
+    "math-basic": {
+      "402147": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "467141": {
+        "exam_number": 4,
+        "topic": "Вычисления",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "490442": {
+        "exam_number": 11,
+        "topic": "Пространственные фигуры и геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "494843": {
+        "exam_number": 8,
+        "topic": "Множества и логика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "721742": {
+        "exam_number": 13,
+        "topic": "Пространственные фигуры и геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "739941": {
+        "exam_number": 3,
+        "topic": "Таблицы, диаграммы и графики",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4FF344": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4DB040": {
+        "exam_number": 17,
+        "topic": "Рациональные и иррациональные уравнения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "496A40": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "47F947": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4F7241": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4E3141": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "48DE4D": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4FFC45": {
+        "exam_number": 8,
+        "topic": "Множества и логика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "498C45": {
+        "exam_number": 8,
+        "topic": "Множества и логика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "43F64A": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4B9A4C": {
+        "exam_number": 11,
+        "topic": "Пространственные фигуры и геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "47BD49": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "493C49": {
+        "exam_number": 7,
+        "topic": "Значения и свойства функции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "43D94E": {
+        "exam_number": 10,
+        "topic": "Геометрические факты и теоремы планиметрии",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4C1346": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4FF948": {
+        "exam_number": 5,
+        "topic": "Простейшая вероятность событий",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F74C4F": {
+        "exam_number": 3,
+        "topic": "Таблицы, диаграммы и графики",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FE0640": {
+        "exam_number": 5,
+        "topic": "Простейшая вероятность событий",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F8A540": {
+        "exam_number": 10,
+        "topic": "Геометрические факты и теоремы планиметрии",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FD1E47": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F73247": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F3734B": {
+        "exam_number": 17,
+        "topic": "Рациональные и иррациональные уравнения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FC884B": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F24642": {
+        "exam_number": 7,
+        "topic": "Значения и свойства функции",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FF0042": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FB2C42": {
+        "exam_number": 11,
+        "topic": "Пространственные фигуры и геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F93B42": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F98942": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FB114D": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FBAD4D": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FC644D": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F39F45": {
+        "exam_number": 8,
+        "topic": "Множества и логика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F1FD4A": {
+        "exam_number": 3,
+        "topic": "Таблицы, диаграммы и графики",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F7134A": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F2824C": {
+        "exam_number": 8,
+        "topic": "Множества и логика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F12249": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F1D149": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F4734E": {
+        "exam_number": 17,
+        "topic": "Рациональные и иррациональные уравнения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FCB64E": {
+        "exam_number": 5,
+        "topic": "Простейшая вероятность событий",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FCBC46": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F4D146": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FE6043": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FB0748": {
+        "exam_number": 13,
+        "topic": "Пространственные фигуры и геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F6A648": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "000B44": {
+        "exam_number": 17,
+        "topic": "Рациональные и иррациональные уравнения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0D0844": {
+        "exam_number": 5,
+        "topic": "Простейшая вероятность событий",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "067644": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "040A4F": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0F274F": {
+        "exam_number": 5,
+        "topic": "Простейшая вероятность событий",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0F324F": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "092C40": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "09AD40": {
+        "exam_number": 8,
+        "topic": "Множества и логика",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "03F947": {
+        "exam_number": 18,
+        "topic": "Рациональные неравенства",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "09A347": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0A6F47": {
+        "exam_number": 7,
+        "topic": "График функции и производная",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "014241": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "07F341": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "015541": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0FF842": {
+        "exam_number": 5,
+        "topic": "Простейшая вероятность событий",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0F234D": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "087245": {
+        "exam_number": 9,
+        "topic": "Плоские геометрические фигуры",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "082745": {
+        "exam_number": 4,
+        "topic": "Вычисления",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "07EE45": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "02B74A": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "01D64A": {
+        "exam_number": 4,
+        "topic": "Вычисления",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "08D94A": {
+        "exam_number": 5,
+        "topic": "Простейшая вероятность событий",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "055A4A": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "01A24A": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "05C94A": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "00D449": {
+        "exam_number": 7,
+        "topic": "График функции и производная",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "025E49": {
+        "exam_number": 5,
+        "topic": "Простейшая вероятность событий",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0D9C49": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0F6449": {
+        "exam_number": 17,
+        "topic": "Логарифмические уравнения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "063749": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "06294E": {
+        "exam_number": 18,
+        "topic": "Рациональные неравенства",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "07554E": {
+        "exam_number": 5,
+        "topic": "Простейшая вероятность событий",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0A894E": {
+        "exam_number": 5,
+        "topic": "Простейшая вероятность событий",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "094B43": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0A3343": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "054A48": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0AC548": {
+        "exam_number": 4,
+        "topic": "Вычисления",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7B444F": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "753C47": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7D0841": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "75DD41": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "74004D": {
+        "exam_number": 12,
+        "topic": "Геометрические факты и теоремы планиметрии",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7A734D": {
+        "exam_number": 5,
+        "topic": "Простейшая вероятность событий",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "79FF45": {
+        "exam_number": 17,
+        "topic": "Рациональные и иррациональные уравнения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7F1C45": {
+        "exam_number": 12,
+        "topic": "Геометрические факты и теоремы планиметрии",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7A2F4A": {
+        "exam_number": 1,
+        "topic": "Числовые выражения и преобразования",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "72634A": {
+        "exam_number": 17,
+        "topic": "Рациональные и иррациональные уравнения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "742B4C": {
+        "exam_number": 5,
+        "topic": "Простейшая вероятность событий",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "73E24C": {
+        "exam_number": 2,
+        "topic": "Практические текстовые задачи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7B394C": {
+        "exam_number": 11,
+        "topic": "Пространственные фигуры и геометрические величины",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      }
     }
   },
   "classification_status": "partial_provisional",
