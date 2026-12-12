@@ -205,4 +205,4 @@ PowerShell:
 python scripts/import_fipi_bank.py --subjects russian --limit 100 --export-review-dir "$env:TEMP\\fipi-review"
 ```
 
-Результат появится в `%TEMP%\\fipi-review\\russian_review_queue.json`. Команда не использует `--confirm-import`, не записывает задания в SQLite и не меняет существующие попытки или прогресс. После ручной проверки номера и темы данные переносятся в локальный `fipi_classifications.json`; только затем разрешается импорт в учебную базу.
+Результат появится в `%TEMP%\\fipi-review\\russian_review_queue.json`. Команда не использует `--confirm-import`, не записывает задания в SQLite и не меняет существующие попытки или прогресс. Файл уже содержит секцию `subjects` в формате, который понимает импортёр: заполни `exam_number` и `topic` в нужных записях и укажи этот файл через `--classification`. Поля `parser_detected_exam_number` и `question` служат только подсказками; автоматически они не классифицируются.
