@@ -298,6 +298,7 @@ def main() -> int:
         "subjects": merged,
         "statistics": stats,
         "suggestions": suggestions,
+        "oral_excluded": oral_excluded,
         "answer_keys_verified": False,
         "sqlite_modified": False,
     }
