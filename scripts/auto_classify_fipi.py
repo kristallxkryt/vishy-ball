@@ -118,49 +118,86 @@ STOP_WORDS = {
     "она", "оно", "этот", "эта", "эти", "так", "также", "может", "быть",
     "который", "которая", "которые", "которых", "между", "после", "перед",
     "над", "под", "через", "всех", "все", "всего", "один", "одна",
-    "основные", "основной", "основная", "общие", "общий", "общая",
+    "основные", "основной", "основная", "общие", "общий", "общая",\n    "данных", "данные", "информация", "информации", "карта", "карты",\n    "знаки", "препинания", "предложений", "предложения", "слова", "слово",\n    "задания", "задание", "задачи", "задача", "объектов", "объекты",\n    "различных", "различные", "содержания", "основного",
     "понятие", "понятия", "виды", "вид", "роль", "значение", "система",
 }
+
+
+def _stem_token(token: str) -> str:
+    suffixes = (
+        "иями", "ями", "ами", "иями", "ого", "ему", "ому", "ими", "ыми",
+        "иях", "иях", "иях", "ыми", "ими", "его", "ому", "ыми",
+        "ать", "ять", "ить", "еть", "ться", "тся",
+        "иях", "иях", "иях", "иях", "иях", "иях",
+        "иях", "иях", "иях", "иях", "иях",
+        "иях", "иях", "иях", "иях",
+        "иях", "иях",
+        "иями", "ями", "ами", "ией", "иям", "ием",
+        "ого", "ему", "ому", "ыми", "ими", "ая", "яя", "ое", "ее",
+        "ые", "ие", "ых", "их", "ую", "юю", "ей", "ий", "ый", "ой",
+        "ам", "ям", "ах", "ях", "ов", "ев", "ом", "ем", "а", "я",
+        "ы", "и", "е", "о", "у", "ю",
+    )
+    for suffix in sorted(set(suffixes), key=len, reverse=True):
+        if len(token) > len(suffix) + 3 and token.endswith(suffix):
+            return token[:-len(suffix)]
+    return token
+
+
+def _meaningful_tokens(text: str) -> set[str]:
+    return {
+        _stem_token(token)
+        for token in re.findall(r"[a-zа-я]{3,}", normalize(text))
+        if token not in STOP_WORDS
+    }
 
 
 def suggest_candidates(item: dict, structure: dict, subject: str, limit: int = 3) -> list[dict]:
     """Rank possible positions for human review; scores are lexical similarity, not confidence."""
     values = item.get("kes") or []
     kes_text = " ".join(str(value) for value in values)
-    tokens = {
-        token for token in re.findall(r"[a-zа-я]{3,}", normalize(kes_text))
-        if token not in STOP_WORDS
-    }
-    if not tokens:
+    query_tokens = _meaningful_tokens(kes_text)
+    if not query_tokens:
         return []
     groups = structure.get("subjects", {}).get(subject, {}).get("exam_numbers", [])
-    ranked = []
+    documents = []
+    document_frequency: Counter[str] = Counter()
     for group in groups:
-        if not isinstance(group, dict):
+        title = str(group.get("title") or "").strip() if isinstance(group, dict) else ""
+        topics = group.get("topics") if isinstance(group, dict) and isinstance(group.get("topics"), list) else []
+        tokens = _meaningful_tokens(" ".join([title, *(str(topic) for topic in topics)]))
+        documents.append((group, title, tokens))
+        document_frequency.update(tokens)
+    document_count = max(1, len(documents))
+
+    def weight(token: str) -> float:
+        return 1.0 + (document_count / (document_frequency[token] or 1)) ** 0.5
+
+    query_weight = sum(weight(token) for token in query_tokens)
+    ranked = []
+    for group, title, official_tokens in documents:
+        if not isinstance(group, dict) or not official_tokens:
             continue
-        number = group.get("exam_number")
-        title = str(group.get("title") or "").strip()
-        topics = group.get("topics") if isinstance(group.get("topics"), list) else []
-        official_text = " ".join([title, *(str(topic) for topic in topics)])
-        official_tokens = {
-            token for token in re.findall(r"[a-zа-я]{3,}", normalize(official_text))
-            if token not in STOP_WORDS
-        }
-        if not official_tokens:
+        matched = query_tokens & official_tokens
+        if len(matched) < 2:
             continue
-        matched = sorted(tokens & official_tokens)
-        if not matched:
+        matched_weight = sum(weight(token) for token in matched)
+        official_weight = sum(weight(token) for token in official_tokens)
+        query_coverage = matched_weight / max(query_weight, 0.0001)
+        official_coverage = matched_weight / max(official_weight, 0.0001)
+        score = 2 * query_coverage * official_coverage / max(query_coverage + official_coverage, 0.0001)
+        if score < 0.12:
             continue
-        # This is only a ranking heuristic. It is never used for auto-acceptance.
-        score = len(matched) / len(official_tokens)
         ranked.append({
-            "exam_number": number,
+            "exam_number": group.get("exam_number"),
             "title": title,
-            "token_overlap_ratio": round(min(score, 1.0), 4),
-            "matched_terms": matched[:12],
+            "token_overlap_score": round(score, 4),
+            "query_coverage": round(query_coverage, 4),
+            "matched_terms": sorted(matched)[:15],
         })
-    ranked.sort(key=lambda item: (-item["token_overlap_ratio"], item["exam_number"]))
+    ranked.sort(key=lambda item: (-item["token_overlap_score"], item["exam_number"]))
     return ranked[:limit]
+
 
 
 def main() -> int:
