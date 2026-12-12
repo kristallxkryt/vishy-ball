@@ -183,7 +183,102 @@ def _init_db(db_path: Path) -> None:
         tasks_routes.DB_PATH = previous
 
 
-def _save_tasks(db_path: Path, subject_code: str, project: str, tasks: list[dict]) -> int:
+def _load_answer_keys(path: Path | None) -> dict[str, dict]:
+    """Load independently verified answer keys keyed by FIPI question ID.
+
+    The official open bank does not expose the answer text in its listing.
+    Therefore only explicitly verified entries with a source URL are eligible
+    for automatic checking. Missing entries remain pending manual review.
+    """
+    if path is None or not path.exists():
+        return {}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    entries = payload.get("answers", {})
+    if not isinstance(entries, dict):
+        raise ValueError("Файл ключей должен содержать объект answers.")
+    verified: dict[str, dict] = {}
+    for qid, entry in entries.items():
+        if not isinstance(entry, dict) or entry.get("verified") is not True:
+            continue
+        answers = entry.get("answers")
+        source_url = str(entry.get("source_url", "")).strip()
+        if (
+            isinstance(answers, list)
+            and answers
+            and all(isinstance(value, (str, int, float)) for value in answers)
+            and source_url.startswith("https://")
+        ):
+            verified[str(qid)] = {
+                "answers": [str(value).strip() for value in answers if str(value).strip()],
+                "source_url": source_url,
+                "verified_by": str(entry.get("verified_by", "")).strip(),
+            }
+    return verified
+
+
+def _is_extended_response(task: dict) -> bool:
+    answer_type = str(task.get("answer_type", "")).casefold()
+    question = str(task.get("question", "")).casefold()
+    return (
+        "развернут" in answer_type
+        or "сочинение" in answer_type
+        or "эссе" in answer_type
+        or "сочинение" in question
+        or "напишите сочинение" in question
+    )
+
+
+def _checking_for_task(task: dict, answer_keys: dict[str, dict]) -> tuple[str, dict, str]:
+    """Return task type, checking config and answer field without guessing."""
+    if _is_extended_response(task):
+        return (
+            "long_text",
+            {
+                "grading": {"mode": "manual", "max_score": 1},
+                "source": "fipi_open_bank",
+                "fipi_guid": task["guid"],
+                "fipi_qid": task["qid"],
+                "note": "Развёрнутый ответ: автоматическая проверка отключена.",
+            },
+            "",
+        )
+
+    key = answer_keys.get(str(task["qid"]))
+    if key and key["answers"]:
+        answers = key["answers"]
+        config = {
+            "grading": {"mode": "exact", "max_score": 1},
+            "correct_answers": answers,
+            "source": "fipi_open_bank",
+            "fipi_guid": task["guid"],
+            "fipi_qid": task["qid"],
+            "answer_key_source": key["source_url"],
+            "answer_key_verified": True,
+            "answer_key_verified_by": key["verified_by"],
+        }
+        return "text", config, answers[0]
+
+    return (
+        "text",
+        {
+            "grading": {"mode": "manual", "max_score": 1},
+            "source": "fipi_open_bank",
+            "fipi_guid": task["guid"],
+            "fipi_qid": task["qid"],
+            "note": "Проверенный ключ не найден; автоматическая проверка отключена.",
+        },
+        "",
+    )
+
+
+def _save_tasks(
+    db_path: Path,
+    subject_code: str,
+    project: str,
+    tasks: list[dict],
+    answer_keys: dict[str, dict] | None = None,
+) -> int:
+    answer_keys = answer_keys or {}
     inserted = 0
     conn = sqlite3.connect(db_path, timeout=15)
     try:
@@ -196,14 +291,7 @@ def _save_tasks(db_path: Path, subject_code: str, project: str, tasks: list[dict
             )
             kes = ", ".join(task["kes"])
             topic = f"КЭС: {kes}" if kes else "Задания открытого банка ФИПИ"
-            task_type = "long_text" if "развернут" in task["answer_type"].lower() else "text"
-            checking = {
-                "grading": {"mode": "manual", "max_score": 1},
-                "source": "fipi_open_bank",
-                "fipi_guid": task["guid"],
-                "fipi_qid": qid,
-                "note": "ФИПИ не публикует правильный ответ в карточке открытого банка; требуется ручная проверка.",
-            }
+            task_type, checking, answer = _checking_for_task(task, answer_keys)
             existing = conn.execute(
                 "SELECT id FROM tasks WHERE subject_code=? AND source=?",
                 (subject_code, source),
@@ -211,8 +299,16 @@ def _save_tasks(db_path: Path, subject_code: str, project: str, tasks: list[dict
             values = (
                 topic,
                 task["question"],
-                "",
-                "Разбери условие и запиши ответ. Правильность будет проверена преподавателем.",
+                answer,
+                (
+                    "Развёрнутый ответ будет проверяться по критериям."
+                    if task_type == "long_text"
+                    else (
+                        "Ответ сверяется с подтверждённым ключом."
+                        if checking["grading"]["mode"] == "exact"
+                        else "Проверенный ключ пока не найден; автоматическая проверка отключена."
+                    )
+                ),
                 None,
                 "medium",
                 source,
@@ -279,6 +375,11 @@ def main() -> None:
         help="Пауза между страницами ФИПИ в секундах (минимум 1).",
     )
     parser.add_argument(
+        "--answer-keys",
+        default=str(ROOT / "data" / "bank" / "fipi_answer_keys.json"),
+        help="JSON с проверенными ответами, индексированными по FIPI qid.",
+    )
+    parser.add_argument(
         "--db",
         default=str(ROOT / "users.db"),
         help="Путь к SQLite базе.",
@@ -304,7 +405,13 @@ def main() -> None:
         "Внимание: используйте материалы только в рамках условий ФИПИ. "
         "Коммерческое использование запрещено; не публикуйте выгруженный корпус заданий."
     )
-    print("Ответы открытого банка не выдаются в карточках; импортируемые задания будут ждать ручной проверки.")
+    answer_key_path = Path(args.answer_keys).resolve() if args.answer_keys else None
+    answer_keys = _load_answer_keys(answer_key_path)
+    print(
+        f"Загружено проверенных ключей: {len(answer_keys)}. "
+        "Без подтверждённого ключа автопроверка не включается."
+    )
+    print("Развёрнутые ответы и сочинения всегда остаются без автоматической проверки.")
 
     db_path = Path(args.db).resolve()
     if args.confirm_import:
@@ -327,7 +434,7 @@ def main() -> None:
             print(f"\n{name}: запрашиваю до {args.limit} заданий…")
             tasks = _fetch_subject(client, project, args.limit, args.delay)
             if args.confirm_import:
-                count = _save_tasks(db_path, code, project, tasks)
+                count = _save_tasks(db_path, code, project, tasks, answer_keys)
                 total += count
                 print(f"Получено: {len(tasks)}; новых записано: {count}; повторные обновлены без дублирования.")
             else:
