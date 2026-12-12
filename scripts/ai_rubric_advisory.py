@@ -176,7 +176,6 @@ def load_candidates(db_path: Path, limit: int) -> list[dict]:
             FROM task_attempts a
             JOIN tasks t ON t.id = a.task_id
             WHERE a.status = 'pending_review'
-              AND (t.task_type = 'long_text' OR json_extract(t.checking_config_json, '$.grading.mode') = 'manual')
             ORDER BY a.created_at, a.id
             LIMIT ?
             """,
@@ -187,6 +186,11 @@ def load_candidates(db_path: Path, limit: int) -> list[dict]:
         try:
             config = json.loads(row["checking_config_json"] or "{}")
         except json.JSONDecodeError:
+            continue
+        grading = config.get("grading", {}) if isinstance(config, dict) else {}
+        if row["task_type"] != "long_text" and not (
+            isinstance(grading, dict) and grading.get("mode") == "manual"
+        ):
             continue
         criteria = criteria_from_config(config)
         if criteria:
@@ -233,7 +237,7 @@ def run_advisory(db_path: Path, output_path: Path, *, send_to_api: bool, limit: 
                     "human_confirmation_required": True,
                 })
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return report
 
 
