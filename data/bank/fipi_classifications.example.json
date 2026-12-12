@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exam_year": 2027,
+  "description": "Reviewed mapping from FIPI question IDs (qid) to the EGE task number and a precise topic. Do not assign numbers from KES codes alone.",
+  "classification_source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+  "subjects": {
+    "russian": {},
+    "math-basic": {},
+    "math-profile": {},
+    "informatics": {},
+    "physics": {},
+    "chemistry": {},
+    "biology": {},
+    "history": {},
+    "social-studies": {},
+    "literature": {},
+    "geography": {},
+    "english": {},
+    "german": {},
+    "french": {},
+    "spanish": {},
+    "chinese": {}
+  }
+}
