@@ -48,7 +48,8 @@ def export_suggestions(payload: dict, output: Path, structure: dict) -> int:
                         {},
                     )
                     row[f"candidate_{index}_official_topics"] = " | ".join(matching_group.get("topics", []))
-                    row[f"candidate_{index}_evidence_source"] = candidate.get("evidence_source", "kes")\n                    row[f"candidate_{index}_score"] = candidate.get("token_overlap_score", "")
+                    row[f"candidate_{index}_evidence_source"] = candidate.get("evidence_source", "kes")
+                    row[f"candidate_{index}_score"] = candidate.get("token_overlap_score", "")
                     row[f"candidate_{index}_terms"] = ", ".join(candidate.get("matched_terms", []))
                 writer.writerow(row)
                 count += 1
