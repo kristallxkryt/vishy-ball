@@ -30,6 +30,7 @@ def register_and_login(client: TestClient, role: str):
         "username": f"{role}_{suffix}",
         "email": f"{role}_{suffix}@example.com",
         "password": "StrongPass123",
+        "role": role if role in {"student", "teacher"} else "student",
     }
 
     registered = client.post("/api/auth/register", json=payload)
@@ -1001,7 +1002,7 @@ def test_admin_can_reactivate_inactive_bank_task():
 
 
 
-def test_public_registration_cannot_self_assign_teacher_role():
+def test_public_registration_can_create_teacher_but_not_admin():
     with TestClient(app) as client:
         username = f"self_teacher_{uuid4().hex[:10]}"
         registered = client.post(
@@ -1013,4 +1014,17 @@ def test_public_registration_cannot_self_assign_teacher_role():
                 "role": "teacher",
             },
         )
-        assert registered.status_code == 422, registered.text
+        assert registered.status_code == 201, registered.text
+        assert registered.json()["user"]["role"] == "teacher"
+
+        admin_username = f"self_admin_{uuid4().hex[:10]}"
+        forbidden = client.post(
+            "/api/auth/register",
+            json={
+                "username": admin_username,
+                "email": f"{admin_username}@example.com",
+                "password": "StrongPass123",
+                "role": "admin",
+            },
+        )
+        assert forbidden.status_code == 422, forbidden.text
