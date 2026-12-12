@@ -212,20 +212,19 @@
   },
   "automation_pipeline": {
     "status": "unit_tests_passed_fresh_fipi_sample_pending",
-    "classifier": "scripts/auto_classify_fipi.py",
+    "classifier": "scripts/auto_classify_fipi.py (unique KES-code to official exam-position mapping)",
     "importer": "scripts/import_fipi_bank.py",
     "behavior": [
       "Reads FIPI review queue JSON files and official exam_structure_2027.json.",
-      "Automatically accepts only unambiguous exact matches between a task KES fragment and an official 2027 topic; ambiguous or missing matches remain exceptions.",
-      "Can use an explicitly parsed KIM position to constrain topic matching.",
-      "Importer now fails closed if the position or topic is absent from the official structure.",
-      "Importer parser now checks FIPI data attributes and additional metadata labels for KIM position."
+      "Extracts structured KES codes and accepts a mapping only when every code maps to exactly one common official 2027 exam position.",
+      "Rejects codes mapped to multiple positions, conflicting codes, absent codes, or invalid explicitly parsed KIM positions.",
+      "Importer requires explicit provenance and checks the exact topic belongs to the official position."
     ],
     "answer_key_policy": "No answer keys are inferred. Short answers continue to use FIPI remote checking unless an independently verified key is supplied; extended answers are not automatically treated as verified.",
     "database_policy": "Classifier writes JSON only. No SQLite database, test data, or review queue was modified.",
     "provenance_policy": "Legacy mappings without explicit review provenance are not copied into auto-classification output and are rejected by importer. Deterministic KES matches are marked auto_accepted_by_rule, not answer_verified.",
     "confidence_policy": "No numeric model confidence is used. Deterministic match status is not a calibrated probability and does not certify answer correctness.",
-    "import_gate": "Importer accepts only validation_status=auto_accepted_by_rule with exact_official_kes_topic_match, or explicitly human_verified records with verified_by, and always requires official structure position/topic membership.",
+    "import_gate": "Importer accepts only validation_status=auto_accepted_by_rule with unique_official_kes_code_position, or explicitly human_verified records with verified_by, and always requires official structure position/topic membership.",
     "tests": "tests/test_fipi_auto_classification.py covers exact KES matches, missing/ambiguous KES, invalid KIM positions, structure mismatches, missing provenance, and explicit auto-accepted provenance.",
     "ci": {
       "workflow": "FIPI automation tests",
