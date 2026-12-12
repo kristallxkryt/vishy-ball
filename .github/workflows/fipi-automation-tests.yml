@@ -70,7 +70,8 @@ jobs:
               accepted = int(stats.get("auto_classified", 0))
               total += count
               auto += accepted
-              suggested = int(stats.get("suggestions", 0))\n              lines.append(f"| {subject} | {count} | {accepted} | {count - accepted} | {suggested} |")
+              suggested = int(stats.get("suggestions", 0)) 
+              lines.append(f"| {subject} | {count} | {accepted} | {count - accepted} | {suggested} |")
           lines.extend(["", f"**Total:** {auto}/{total} auto-classified. This is classification only; it does not verify answer keys or modify SQLite."])
           Path("fipi-dry-run-summary.md").write_text("\n".join(lines), encoding="utf-8")
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
