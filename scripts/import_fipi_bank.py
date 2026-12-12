@@ -730,8 +730,13 @@ def main() -> None:
     )
     parser.add_argument(
         "--classification",
-        default=str(ROOT / "data" / "bank" / "fipi_classifications.json"),
+        default=str(ROOT / "data" / "bank" / "fipi_classifications_final.json"),
         help="Проверенная классификация qid → номер ЕГЭ и тема; непроверенные записи игнорируются.",
+    )
+    parser.add_argument(
+        "--oral-classifications",
+        default=str(ROOT / "data" / "bank" / "fipi_oral_classifications.json"),
+        help="Отдельные подтверждённые классификации устной части иностранных языков.",
     )
     parser.add_argument(
         "--export-review-dir",
@@ -774,6 +779,9 @@ def main() -> None:
     answer_key_path = Path(args.answer_keys).resolve() if args.answer_keys else None
     answer_keys = _load_answer_keys(answer_key_path)
     classification_path = Path(args.classification).resolve() if args.classification else None
+    oral_classification_path = Path(args.oral_classifications).resolve() if args.oral_classifications else None
+    oral_payload = json.loads(oral_classification_path.read_text(encoding="utf-8")) if oral_classification_path and oral_classification_path.exists() else {"subjects": {}}
+    oral_subjects = oral_payload.get("subjects", {})
     print(
         f"Загружено проверенных ключей: {len(answer_keys)}. "
         "Краткие ответы проверяются официальным endpoint ФИПИ; локальные ключи применяются только при явном подтверждении."
@@ -800,29 +808,40 @@ def main() -> None:
             name, project = SUBJECTS[code]
             print(f"\n{name}: запрашиваю до {args.limit} заданий…")
             tasks = _fetch_subject(client, project, args.limit, args.delay)
+            oral_map = oral_subjects.get(code, {}) if isinstance(oral_subjects, dict) else {}
+            oral_qids = set(oral_map) if isinstance(oral_map, dict) else set()
+            written_tasks, oral_tasks = split_oral_tasks(tasks, oral_qids)
+            print(f"Письменных заданий: {len(written_tasks)}; устная часть вынесена отдельно: {len(oral_tasks)}.")
             if args.export_review_dir:
                 review_path = _write_review_queue(
-                    Path(args.export_review_dir).resolve(), code, tasks
+                    Path(args.export_review_dir).resolve(),
+                    code,
+                    written_tasks,
+                    oral_tasks,
+                    oral_map,
                 )
-                print(f"Очередь ручной классификации сохранена: {review_path}")
+                print(f"Очередь письменной классификации сохранена: {review_path}")
+                if oral_tasks:
+                    oral_path = review_path.with_name(f"{code}_oral_review_queue.json")
+                    print(f"Очередь устной части сохранена отдельно: {oral_path}")
 
             classifications = _load_classifications(classification_path, code)
-            classified_count = sum(1 for task in tasks if str(task["qid"]) in classifications)
-            print(f"Классифицировано по номеру ЕГЭ и теме: {classified_count}/{len(tasks)}; остальные не будут отнесены к номеру наугад.")
-            if args.confirm_import and classified_count < len(tasks) and not args.allow_unclassified:
+            classified_count = sum(1 for task in written_tasks if str(task["qid"]) in classifications)
+            print(f"Классифицировано письменных заданий по номеру ЕГЭ и теме: {classified_count}/{len(written_tasks)}; остальные не будут отнесены к номеру наугад.")
+            if args.confirm_import and classified_count < len(written_tasks) and not args.allow_unclassified:
                 raise RuntimeError(
-                    f"Импорт {code} остановлен: {len(tasks) - classified_count} заданий не имеют проверенной связки qid → номер ЕГЭ → тема. "
-                    "Заполните fipi_classifications.json либо явно укажите --allow-unclassified."
+                    f"Импорт {code} остановлен: {len(written_tasks) - classified_count} письменных заданий не имеют проверенной связки qid → номер ЕГЭ → тема. "
+                    "Заполните fipi_classifications_final.json либо явно укажите --allow-unclassified."
                 )
             if args.confirm_import:
-                count = _save_tasks(db_path, code, project, tasks, answer_keys, classifications)
+                count = _save_tasks(db_path, code, project, written_tasks, answer_keys, classifications, oral_qids)
                 total += count
-                print(f"Получено: {len(tasks)}; новых записано: {count}; повторные обновлены без дублирования.")
+                print(f"Получено письменных: {len(written_tasks)}; новых записано: {count}; повторные обновлены без дублирования.")
             else:
-                total += len(tasks)
-                for task in tasks[:3]:
+                total += len(written_tasks)
+                for task in written_tasks[:3]:
                     print(f"  qid={task['qid']} · GUID={task['guid']} · {task['question'][:120]}")
-                print(f"Предварительно найдено: {len(tasks)}. Для записи добавьте --confirm-import.")
+                print(f"Предварительно найдено письменных: {len(written_tasks)}. Для записи добавьте --confirm-import.")
 
     if args.confirm_import:
         print(f"\nИмпорт завершён. Новых карточек: {total}. База: {db_path}")
