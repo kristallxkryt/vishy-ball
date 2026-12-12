@@ -219,6 +219,8 @@ def validate_suggestions(payload: dict, structure: dict) -> tuple[list[str], int
             if not isinstance(suggestion, dict) or suggestion.get("requires_human_confirmation") is not True:
                 errors.append(f"{subject}/{qid}: candidate suggestions must require human confirmation")
                 continue
+            if suggestion.get("review_priority") not in {"strong_candidate", "medium_candidate", "low_signal"}:
+                errors.append(f"{subject}/{qid}: invalid review priority")
             candidates = suggestion.get("candidates")
             if not isinstance(candidates, list) or not candidates:
                 errors.append(f"{subject}/{qid}: candidates must be a non-empty list")
