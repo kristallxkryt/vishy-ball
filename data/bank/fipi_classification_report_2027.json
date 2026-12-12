@@ -186,7 +186,8 @@
     "Latest FIPI CI run 48993093961 passed the full parser/importer, answer-key provenance, remote checker, classification, quality-gate, retry-worker and AI-advisory test suite. Full backend CI run 48993093986 also passed.",
     "Added a CSV review workflow for the 756 unresolved classifications. It exposes up to three ranked candidates with official topics, then imports only explicit human confirmations with provenance. Added validated FIPI rubrics for Russian task 27 and Literature tasks 4, 5, 9, 10 and 11 (29 criteria total), plus a non-final AI advisory and separate validation-set calibration report. No API key was supplied, so no student answer has been sent to an AI API; all AI integration tests are mocked.",
     "Latest full FIPI workflow run 48994164807 passed all tests, the 16-queue dry-run and quality gate including official rubric validation. Latest backend workflow run 48994164805 passed.",
-    "Latest full-queue dry-run 48994555541 retained 844 deterministic mappings and increased useful exception suggestions to 514/756 using question-text fallback when KES was missing or uninformative. Of these, 137 are strong lexical candidates, 208 medium and 169 low-signal; all remain human-confirmation-only. 242 exceptions still have no useful ranked suggestion."
+    "Latest full-queue dry-run 48994555541 retained 844 deterministic mappings and increased useful exception suggestions to 514/756 using question-text fallback when KES was missing or uninformative. Of these, 137 are strong lexical candidates, 208 medium and 169 low-signal; all remain human-confirmation-only. 242 exceptions still have no useful ranked suggestion.",
+    "Corrected the initial full-queue counts after detecting that the 16 review queues also contained 177 oral-language QIDs already represented in fipi_oral_classifications.json. The current pipeline excludes those 177 from the written bank and validates the separation. Correct written-only result: 680/1423 auto-classified (47.79%), 743 written exceptions, 501 ranked suggestions, 242 without suggestions. Previous 844/1600 metric is superseded because it counted oral tasks."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -217,7 +218,7 @@
     "other_subjects": "В официальном документе ФИПИ указано отсутствие изменений структуры и содержания КИМ для остальных перечисленных предметов; отдельные формулировки и инструкции могут корректироваться."
   },
   "automation_pipeline": {
-    "status": "automated_pipeline_built_and_ci_verified_exception_review_and_rubric_calibration_available",
+    "status": "written_and_oral_parts_separated_classification_exception_workflow_ci_verified",
     "classifier": "scripts/auto_classify_fipi.py (unique KES-code to official exam-position mapping)",
     "importer": "scripts/import_fipi_bank.py",
     "behavior": [
@@ -234,7 +235,7 @@
     "tests": "tests/test_fipi_auto_classification.py covers exact KES matches, missing/ambiguous KES, invalid KIM positions, structure mismatches, missing provenance, and explicit auto-accepted provenance.",
     "ci": {
       "workflow": "FIPI automation tests",
-      "run_id": 48994555541,
+      "run_id": 48994828959,
       "result": "success",
       "job": "test-fipi-automation",
       "covered_tests": [
@@ -252,22 +253,25 @@
         "review-priority and evidence-source validation"
       ],
       "full_queue_dry_run": "success",
-      "quality_gate": "passed"
+      "quality_gate": "passed",
+      "oral_part_separation": "success"
     },
     "last_dry_run": {
-      "workflow_run_id": 48994555541,
+      "workflow_run_id": 48994828959,
       "queue_branch": "main",
       "structure_branch": "development",
       "queue_files": 16,
-      "total_items": 1600,
-      "auto_classified": 844,
-      "exceptions": 756,
-      "coverage_percent": 52.75,
-      "ranked_suggestions": 514,
-      "strong_suggestions": 137,
+      "total_queue_items": 1600,
+      "oral_excluded": 177,
+      "written_items": 1423,
+      "auto_classified_written": 680,
+      "written_exceptions": 743,
+      "written_coverage_percent": 47.79,
+      "ranked_written_suggestions": 501,
+      "strong_suggestions": 124,
       "medium_suggestions": 208,
       "low_signal_suggestions": 169,
-      "exceptions_without_suggestion": 242,
+      "written_exceptions_without_suggestion": 242,
       "quality_gate": "passed",
       "quality_gate_errors": 0,
       "validated_rubrics": {
@@ -276,11 +280,13 @@
         "criteria": 29
       },
       "sqlite_modified": false,
-      "note": "Current classifier dry-run. Unique KES-code matches are accepted by deterministic rule; ranked lexical suggestions can use KES or question-text fallback but always require human confirmation. Priority labels are not probabilities."
+      "note": "Oral-part QIDs are excluded using the official separate FIPI oral classification file. Previous dry-run totals included oral QIDs and are superseded. Current metrics describe written tasks only."
     },
     "per_subject": {
       "biology": {
-        "total": 100,
+        "queue": 100,
+        "oral_excluded": 0,
+        "written": 100,
         "auto_classified": 51,
         "exceptions": 49,
         "suggestions": 48,
@@ -289,7 +295,9 @@
         "low_signal": 12
       },
       "chemistry": {
-        "total": 100,
+        "queue": 100,
+        "oral_excluded": 0,
+        "written": 100,
         "auto_classified": 71,
         "exceptions": 29,
         "suggestions": 29,
@@ -298,8 +306,10 @@
         "low_signal": 9
       },
       "chinese": {
-        "total": 100,
-        "auto_classified": 81,
+        "queue": 100,
+        "oral_excluded": 24,
+        "written": 76,
+        "auto_classified": 57,
         "exceptions": 19,
         "suggestions": 19,
         "strong": 19,
@@ -307,17 +317,21 @@
         "low_signal": 0
       },
       "english": {
-        "total": 100,
-        "auto_classified": 87,
-        "exceptions": 13,
-        "suggestions": 13,
-        "strong": 13,
+        "queue": 100,
+        "oral_excluded": 28,
+        "written": 72,
+        "auto_classified": 72,
+        "exceptions": 0,
+        "suggestions": 0,
+        "strong": 0,
         "medium": 0,
         "low_signal": 0
       },
       "french": {
-        "total": 100,
-        "auto_classified": 100,
+        "queue": 100,
+        "oral_excluded": 43,
+        "written": 57,
+        "auto_classified": 57,
         "exceptions": 0,
         "suggestions": 0,
         "strong": 0,
@@ -325,7 +339,9 @@
         "low_signal": 0
       },
       "geography": {
-        "total": 100,
+        "queue": 100,
+        "oral_excluded": 0,
+        "written": 100,
         "auto_classified": 48,
         "exceptions": 52,
         "suggestions": 28,
@@ -334,8 +350,10 @@
         "low_signal": 17
       },
       "german": {
-        "total": 100,
-        "auto_classified": 99,
+        "queue": 100,
+        "oral_excluded": 43,
+        "written": 57,
+        "auto_classified": 56,
         "exceptions": 1,
         "suggestions": 0,
         "strong": 0,
@@ -343,7 +361,9 @@
         "low_signal": 0
       },
       "history": {
-        "total": 100,
+        "queue": 100,
+        "oral_excluded": 0,
+        "written": 100,
         "auto_classified": 5,
         "exceptions": 95,
         "suggestions": 92,
@@ -352,7 +372,9 @@
         "low_signal": 35
       },
       "informatics": {
-        "total": 100,
+        "queue": 100,
+        "oral_excluded": 0,
+        "written": 100,
         "auto_classified": 77,
         "exceptions": 23,
         "suggestions": 22,
@@ -361,7 +383,9 @@
         "low_signal": 0
       },
       "literature": {
-        "total": 100,
+        "queue": 100,
+        "oral_excluded": 0,
+        "written": 100,
         "auto_classified": 0,
         "exceptions": 100,
         "suggestions": 43,
@@ -370,7 +394,9 @@
         "low_signal": 17
       },
       "math-basic": {
-        "total": 100,
+        "queue": 100,
+        "oral_excluded": 0,
+        "written": 100,
         "auto_classified": 0,
         "exceptions": 100,
         "suggestions": 28,
@@ -379,7 +405,9 @@
         "low_signal": 14
       },
       "math-profile": {
-        "total": 100,
+        "queue": 100,
+        "oral_excluded": 0,
+        "written": 100,
         "auto_classified": 0,
         "exceptions": 100,
         "suggestions": 45,
@@ -388,7 +416,9 @@
         "low_signal": 16
       },
       "physics": {
-        "total": 100,
+        "queue": 100,
+        "oral_excluded": 0,
+        "written": 100,
         "auto_classified": 72,
         "exceptions": 28,
         "suggestions": 15,
@@ -397,7 +427,9 @@
         "low_signal": 7
       },
       "russian": {
-        "total": 100,
+        "queue": 100,
+        "oral_excluded": 0,
+        "written": 100,
         "auto_classified": 0,
         "exceptions": 100,
         "suggestions": 90,
@@ -406,7 +438,9 @@
         "low_signal": 16
       },
       "social-studies": {
-        "total": 100,
+        "queue": 100,
+        "oral_excluded": 0,
+        "written": 100,
         "auto_classified": 53,
         "exceptions": 47,
         "suggestions": 42,
@@ -415,8 +449,10 @@
         "low_signal": 26
       },
       "spanish": {
-        "total": 100,
-        "auto_classified": 100,
+        "queue": 100,
+        "oral_excluded": 39,
+        "written": 61,
+        "auto_classified": 61,
         "exceptions": 0,
         "suggestions": 0,
         "strong": 0,
@@ -501,6 +537,19 @@
       "checked_rubrics": 6,
       "checked_rubric_criteria": 29,
       "checked_ranked_suggestions": 482
+    },
+    "oral_part_separation": {
+      "source": "data/bank/fipi_oral_classifications.json",
+      "total_qids": 177,
+      "by_subject": {
+        "chinese": 24,
+        "english": 28,
+        "french": 43,
+        "german": 43,
+        "spanish": 39
+      },
+      "status": "excluded_from_written_classification_and_validated",
+      "quality_gate": "passed"
     }
   }
 }
