@@ -18,6 +18,9 @@ import time
 from pathlib import Path
 from urllib.parse import urljoin
 
+import truststore
+truststore.inject_into_ssl()
+
 import httpx
 from bs4 import BeautifulSoup, NavigableString, Tag
 
@@ -310,12 +313,16 @@ def _save_tasks(
                 task["question"],
                 answer,
                 (
-                    "Развёрнутый ответ будет проверяться по критериям."
+                    "Развёрнутый ответ будет проверяться преподавателем."
                     if task_type == "long_text"
                     else (
                         "Ответ сверяется с подтверждённым ключом."
                         if checking["grading"]["mode"] == "exact"
-                        else "Проверенный ключ пока не найден; автоматическая проверка отключена."
+                        else (
+                            "Краткий ответ проверяется через официальный сервис ФИПИ."
+                            if checking["grading"]["mode"] == "fipi_remote"
+                            else "Задание ожидает ручной проверки."
+                        )
                     )
                 ),
                 None,
