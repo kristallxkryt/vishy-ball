@@ -86,7 +86,7 @@ jobs:
 
       - name: Validate full FIPI dry-run output and source queues
         run: |
-          python scripts/validate_fipi_quality.py --structure data/bank/exam_structure_2027.json --classifications fipi-auto-dry-run.json --queues-dir review-data --report fipi-quality-gate.json
+          python scripts/validate_fipi_quality.py --structure data/bank/exam_structure_2027.json --classifications fipi-auto-dry-run.json --rubrics data/bank/fipi_rubrics_2027.json --queues-dir review-data --report fipi-quality-gate.json
 
       - name: Upload dry-run report
         uses: actions/upload-artifact@v4
