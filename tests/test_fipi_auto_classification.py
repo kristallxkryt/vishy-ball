@@ -20,7 +20,7 @@ importer = load_module("import_fipi_bank", "scripts/import_fipi_bank.py")
 
 
 def test_classifier_accepts_only_unique_official_kes_code():
-    allowed = {4: ["Орфоэпические нормы", "Постановка ударения"]}
+    allowed = {4: ["4.1 Орфоэпические нормы", "Постановка ударения"]}
     entry, status = classifier.classify_item(
         {"kes": ["4.1 Орфоэпические нормы"]}, allowed
     )
@@ -37,14 +37,14 @@ def test_classifier_rejects_missing_kes():
 
 def test_classifier_rejects_ambiguous_kes_code():
     allowed = {
-        4: ["Орфоэпические нормы"],
-        5: ["Орфоэпические нормы"],
+        4: ["4.1 Орфоэпические нормы"],
+        5: ["4.1 Орфоэпические нормы"],
     }
     entry, status = classifier.classify_item(
         {"kes": ["4.1 Орфоэпические нормы"]}, allowed
     )
     assert entry is None
-    assert status == "ambiguous_official_topic_match"
+    assert status == "ambiguous_kes_code_position"
 
 
 def test_importer_rejects_number_missing_from_official_structure(tmp_path):
@@ -166,7 +166,7 @@ def test_classifier_rejects_detected_position_not_in_structure():
             "parser_detected_exam_number": 99,
             "kes": ["4.1 Орфоэпические нормы"],
         },
-        {4: ["Орфоэпические нормы"]},
+        {4: ["4.1 Орфоэпические нормы"]},
     )
     assert entry is None
     assert status == "invalid_detected_exam_number"
