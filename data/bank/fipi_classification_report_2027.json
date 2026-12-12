@@ -8,22 +8,30 @@
   "summary": {
     "requested_13_subjects": {
       "queue": 1300,
-      "classified": 784,
-      "unresolved": 516
+      "classified": 817,
+      "unresolved": 483,
+      "oral": 177
     },
     "previously_classified_russian": {
       "queue": 100,
       "classified": 95,
-      "unresolved": 5,
-      "method": "KES and wording; draft mappings"
+      "unresolved": 5
     },
     "all_16_subjects": {
       "queue_items": 1600,
-      "importable_classifications": 879,
-      "unresolved": 721
+      "importable_classifications": 912,
+      "unresolved": 688
     },
     "oral_task_mappings": 177,
     "oral_task_mappings_by_subject": {
+      "physics": 0,
+      "chemistry": 0,
+      "informatics": 0,
+      "biology": 0,
+      "history": 0,
+      "geography": 0,
+      "social-studies": 0,
+      "literature": 0,
       "english": 28,
       "german": 43,
       "french": 43,
@@ -40,81 +48,81 @@
     },
     "physics": {
       "queue": 100,
-      "classified": 48,
-      "unresolved": 52,
-      "method": "Unique KES-to-position matches; ambiguous positions withheld"
+      "classified": 71,
+      "unresolved": 29,
+      "oral": 0
     },
     "chemistry": {
       "queue": 100,
       "classified": 84,
       "unresolved": 16,
-      "method": "KES and answer format mapped against 2027 task plan; ambiguous overlap withheld"
+      "oral": 0
     },
     "informatics": {
       "queue": 100,
       "classified": 71,
       "unresolved": 29,
-      "method": "Unique KES-to-task positions from 2027 plan; overlapping executor/game positions withheld"
+      "oral": 0
     },
     "biology": {
       "queue": 100,
       "classified": 98,
       "unresolved": 2,
-      "method": "KES, response type and task wording; provisional"
+      "oral": 0
     },
     "history": {
       "queue": 100,
       "classified": 75,
       "unresolved": 25,
-      "method": "Response type and source/map/image/argument prompt patterns; provisional"
+      "oral": 0
     },
     "geography": {
       "queue": 100,
-      "classified": 31,
-      "unresolved": 69,
-      "method": "Unique KES combinations from 2027 task plan; shared multi-position codes withheld"
+      "classified": 41,
+      "unresolved": 59,
+      "oral": 0
     },
     "social-studies": {
       "queue": 100,
       "classified": 46,
       "unresolved": 54,
-      "method": "Unique KES/topic and graph/constitution task patterns; ambiguous repeated positions withheld"
+      "oral": 0
     },
     "literature": {
       "queue": 100,
       "classified": 96,
       "unresolved": 4,
-      "method": "Genre, response format and prompt wording mapped to prose/lyric/essay blocks; provisional"
+      "oral": 0
     },
     "english": {
       "queue": 100,
       "classified": 54,
       "unresolved": 46,
-      "method": "Exact written positions 1, 2, 10 and 11 from KES codes; oral tasks kept separate"
+      "oral": 28
     },
     "german": {
       "queue": 100,
       "classified": 36,
       "unresolved": 64,
-      "method": "Exact written positions 1, 2, 10 and 11 from KES codes; oral tasks kept separate"
+      "oral": 43
     },
     "french": {
       "queue": 100,
       "classified": 38,
       "unresolved": 62,
-      "method": "Exact written positions 1, 2, 10 and 11 from KES codes; oral tasks kept separate"
+      "oral": 43
     },
     "spanish": {
       "queue": 100,
       "classified": 39,
       "unresolved": 61,
-      "method": "Exact written positions 1, 2, 10 and 11 from KES codes; oral tasks kept separate"
+      "oral": 39
     },
     "chinese": {
       "queue": 100,
       "classified": 68,
       "unresolved": 32,
-      "method": "KES-to-position mapping for unambiguous grammar/writing items; oral tasks kept separate"
+      "oral": 24
     }
   },
   "notes": [
