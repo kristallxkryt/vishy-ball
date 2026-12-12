@@ -141,7 +141,7 @@ def test_retry_finalizes_assigned_attempt_after_last_fipi_pending_item(tmp_path)
             (id,user_id,task_id,submitted_answer,is_correct,attempt_number,
              created_at,status,score,max_score,assignment_attempt_id)
             VALUES (2,7,1,'other',1,2,'2026-12-12T00:00:00+00:00',
-                    'reviewed',1,1,99)
+                    'checked',1,1,99)
         """)
     result = worker.retry_pending(
         db, apply=True, checker=lambda _config, _answer: True, delay=1
