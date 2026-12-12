@@ -510,6 +510,11 @@
         "topic": "1.1.6 Равноускоренное прямолинейное движение",
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       },
+      "404345": {
+        "exam_number": 11,
+        "topic": "3.2.7 Параллельное соединение проводников. Последовательное соединение проводников",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
       "4EF342": {
         "exam_number": 8,
         "topic": "2.2.9 Принципы действия тепловых машин. КПД",
@@ -743,6 +748,116 @@
       "0F98F4": {
         "exam_number": 7,
         "topic": "2.1.9 Уравнение p=nkT",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4EAC46": {
+        "exam_number": 11,
+        "topic": "3.2.6 Закон Ома для полной (замкнутой) электрической цепи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "05D648": {
+        "exam_number": 17,
+        "topic": "4.1.2 Фотоны. Энергия фотона. Импульс фотона",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7E024D": {
+        "exam_number": 11,
+        "topic": "3.2.7 Параллельное соединение проводников. Последовательное соединение проводников",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "72454E": {
+        "exam_number": 11,
+        "topic": "3.1.6 Принцип суперпозиции электрических полей",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7D7448": {
+        "exam_number": 17,
+        "topic": "4.1.2 Фотоны. Энергия фотона. Импульс фотона",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B2864C": {
+        "exam_number": 17,
+        "topic": "4.1.2 Фотоны. Энергия фотона. Импульс фотона",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "11044D": {
+        "exam_number": 4,
+        "topic": "1.5.1 Гармонические колебания материальной точки. Амплитуда и фаза колебаний. Кинематическое описание. Связь амплитуды колебаний смещения материальной точки с амплитудами колебаний её скорости и ускорения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1B3E4D": {
+        "exam_number": 1,
+        "topic": "1.1.7 Свободное падение. Ускорение свободного падения. Движение тела, брошенного под углом α к горизонту",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "15274C": {
+        "exam_number": 11,
+        "topic": "3.2.6 Закон Ома для полной (замкнутой) электрической цепи",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "17F546": {
+        "exam_number": 4,
+        "topic": "1.5.1 Гармонические колебания материальной точки. Амплитуда и фаза колебаний. Кинематическое описание. Связь амплитуды колебаний смещения материальной точки с амплитудами колебаний её скорости и ускорения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "DF724F": {
+        "exam_number": 4,
+        "topic": "1.5.1 Гармонические колебания материальной точки. Амплитуда и фаза колебаний. Кинематическое описание. Связь амплитуды колебаний смещения материальной точки с амплитудами колебаний её скорости и ускорения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D35A43": {
+        "exam_number": 11,
+        "topic": "3.2.7 Параллельное соединение проводников. Последовательное соединение проводников",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "50AA4D": {
+        "exam_number": 1,
+        "topic": "1.1.8 Криволинейное движение. Движение материальной точки по окружности",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A1AF4F": {
+        "exam_number": 17,
+        "topic": "4.1.2 Фотоны. Энергия фотона. Импульс фотона",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "AD5049": {
+        "exam_number": 8,
+        "topic": "2.2.11 Уравнение теплового баланса",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E52945": {
+        "exam_number": 1,
+        "topic": "1.1.7 Свободное падение. Ускорение свободного падения. Движение тела, брошенного под углом α к горизонту",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E43A49": {
+        "exam_number": 11,
+        "topic": "3.2.7 Параллельное соединение проводников. Последовательное соединение проводников",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "38F045": {
+        "exam_number": 1,
+        "topic": "1.1.3 Скорость материальной точки",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "86C04F": {
+        "exam_number": 12,
+        "topic": "3.3.2 Опыт Эрстеда. Магнитное поле проводника с током. Картина линий индукции магнитного поля длинного прямого проводника и замкнутого кольцевого проводника, катушки с током",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "8A3445": {
+        "exam_number": 1,
+        "topic": "1.1.8 Криволинейное движение. Движение материальной точки по окружности",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FDFAF7": {
+        "exam_number": 13,
+        "topic": "3.6.8 Ход луча, прошедшего линзу под произвольным углом к её главной оптической оси. Построение изображений точки и отрезка прямой в собирающих и рассеивающих линзах и их системах",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FcA2F2": {
+        "exam_number": 1,
+        "topic": "1.1.8 Криволинейное движение. Движение материальной точки по окружности",
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       }
     },
