@@ -107,3 +107,40 @@ def test_suggestion_quality_gate_requires_human_confirmation_and_official_positi
     payload["suggestions"]["russian"]["Q1"]["requires_human_confirmation"] = False
     errors, _ = quality.validate_suggestions(payload, structure)
     assert any("require human confirmation" in error for error in errors)
+
+
+
+def test_official_rubric_file_passes_quality_gate():
+    import json
+
+    payload = json.loads(
+        (ROOT / "data/bank/fipi_rubrics_2027.json").read_text(encoding="utf-8")
+    )
+    errors, summary = quality.validate_rubrics(payload)
+    assert errors == []
+    assert summary["rubrics"] == 6
+    assert summary["criteria"] == 32
+
+
+def test_rubric_quality_gate_rejects_bad_totals_and_auto_grading():
+    payload = {
+        "subjects": {
+            "demo": {
+                "1": {
+                    "source_url": "https://fipi.ru/rubric",
+                    "max_score": 2,
+                    "criteria": [
+                        {"id": "K1", "name": "Критерий", "description": "Описание", "max_score": 1}
+                    ],
+                    "ai_policy": {
+                        "advisory_only": True,
+                        "human_confirmation_required": False,
+                        "auto_grade_allowed": True,
+                    },
+                }
+            }
+        }
+    }
+    errors, _ = quality.validate_rubrics(payload)
+    assert any("do not sum" in error for error in errors)
+    assert any("must remain advisory" in error for error in errors)
