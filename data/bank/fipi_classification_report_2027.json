@@ -183,7 +183,8 @@
     "GitHub Actions run 48991433522 completed successfully: FIPI automation safety tests passed. A fresh live FIPI sample has not yet been downloaded and measured, so the real-world automatic classification coverage is still unknown.",
     "First complete GitHub Actions dry-run against all 16 main-branch review queues passed the read-only quality gate: 844/1600 unique KES-code mappings (52.75%), 756 exceptions, zero structural/provenance validation errors. The accepted mappings are rule-based classifications, not verified answer keys or proof of task semantic correctness.",
     "Added a read-only retry worker for FIPI pending attempts, including transactional progress updates and assignment finalization; default mode does not modify SQLite. Added optional AI rubric advisory using the OpenAI Responses API, with explicit opt-in before transmitting student answers and strict evidence/score validation; it remains advisory-only and requires official rubrics and calibration.",
-    "Latest FIPI CI run 48993093961 passed the full parser/importer, answer-key provenance, remote checker, classification, quality-gate, retry-worker and AI-advisory test suite. Full backend CI run 48993093986 also passed."
+    "Latest FIPI CI run 48993093961 passed the full parser/importer, answer-key provenance, remote checker, classification, quality-gate, retry-worker and AI-advisory test suite. Full backend CI run 48993093986 also passed.",
+    "Added a CSV review workflow for the 756 unresolved classifications. It exposes up to three ranked candidates with official topics, then imports only explicit human confirmations with provenance. Added validated FIPI rubrics for Russian task 27 and Literature tasks 4, 5, 9, 10 and 11 (29 criteria total), plus a non-final AI advisory and separate validation-set calibration report. No API key was supplied, so no student answer has been sent to an AI API; all AI integration tests are mocked."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -214,7 +215,7 @@
     "other_subjects": "В официальном документе ФИПИ указано отсутствие изменений структуры и содержания КИМ для остальных перечисленных предметов; отдельные формулировки и инструкции могут корректироваться."
   },
   "automation_pipeline": {
-    "status": "classification_and_quality_gate_passed_exception_work_in_progress",
+    "status": "automated_pipeline_built_and_ci_verified_exception_review_and_rubric_calibration_available",
     "classifier": "scripts/auto_classify_fipi.py (unique KES-code to official exam-position mapping)",
     "importer": "scripts/import_fipi_bank.py",
     "behavior": [
@@ -231,7 +232,7 @@
     "tests": "tests/test_fipi_auto_classification.py covers exact KES matches, missing/ambiguous KES, invalid KIM positions, structure mismatches, missing provenance, and explicit auto-accepted provenance.",
     "ci": {
       "workflow": "FIPI automation tests",
-      "run_id": 48993093961,
+      "run_id": 48994115365,
       "result": "success",
       "job": "test-fipi-automation",
       "covered_tests": [
@@ -240,13 +241,15 @@
         "tests/test_fipi_remote_check.py",
         "tests/test_fipi_quality_gate.py",
         "tests/test_retry_fipi_pending.py",
-        "tests/test_ai_rubric_advisory.py"
+        "tests/test_ai_rubric_advisory.py",
+        "tests/test_calibrate_ai_rubric.py",
+        "tests/test_review_fipi_exceptions.py"
       ],
       "full_queue_dry_run": "success",
       "quality_gate": "passed"
     },
     "last_dry_run": {
-      "workflow_run_id": 48993050077,
+      "workflow_run_id": 48994115365,
       "queue_branch": "main",
       "structure_branch": "development",
       "queue_files": 16,
@@ -258,8 +261,13 @@
       "exceptions_without_suggestion": 274,
       "quality_gate": "passed",
       "quality_gate_errors": 0,
+      "validated_rubrics": {
+        "subjects": 2,
+        "rubrics": 6,
+        "criteria": 29
+      },
       "sqlite_modified": false,
-      "note": "Actual GitHub Actions dry-run of the current KES-code classifier and weighted lexical suggestion ranker. Auto-classified entries are deterministic classification only, not verified answer keys or semantic confirmation. Suggestions are never accepted automatically."
+      "note": "Full GitHub Actions dry-run of the current classifier, ranked exception suggestions and quality gate. Suggestions are never auto-approved. Auto-classification does not verify answer keys or task semantic correctness."
     },
     "per_subject": {
       "biology": {
@@ -375,12 +383,47 @@
         "path": "scripts/validate_fipi_quality.py",
         "behavior": "Validates 16-subject exam structure, provenance, topic/position membership, queue integrity, and non-final suggestion safety.",
         "tests": "tests/test_fipi_quality_gate.py"
+      },
+      "calibration": {
+        "path": "scripts/calibrate_ai_rubric.py",
+        "behavior": "Reports criterion-level MAE, bias, exact-match and within-one-point rates on a separate validation split; never approves automatic grading.",
+        "tests": "tests/test_calibrate_ai_rubric.py"
       }
     },
     "backend_ci": {
       "run_id": 48993093986,
       "result": "success",
       "note": "Full backend compile, route, SQLite audit/migration and integration test workflow passed."
+    },
+    "exception_review": {
+      "path": "scripts/review_fipi_exceptions.py",
+      "export": "CSV includes up to three candidate positions, lexical scores, matched terms and official topics for each candidate.",
+      "import": "Accepts only QIDs in the exception queue, exact official exam number/topic membership and non-empty verified_by; emits human_verified provenance.",
+      "sqlite_modified": false,
+      "tests": "tests/test_review_fipi_exceptions.py"
+    },
+    "official_rubrics": {
+      "path": "data/bank/fipi_rubrics_2027.json",
+      "subjects": [
+        "russian",
+        "literature"
+      ],
+      "rubric_positions": {
+        "russian": [
+          27
+        ],
+        "literature": [
+          4,
+          5,
+          9,
+          10,
+          11
+        ]
+      },
+      "rubric_count": 6,
+      "criterion_count": 29,
+      "policy": "AI advisory only; teacher confirmation required; score dependencies and minimum essay word counts are applied deterministically.",
+      "validity_basis": "FIPI 2027 change summary indicates no changes for Russian and Literature; rubrics paraphrase the applicable 2026 FIPI marking criteria."
     }
   }
 }
