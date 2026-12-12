@@ -412,21 +412,29 @@ def test_rubric_loader_rejects_non_fipi_source_and_bad_score_total(tmp_path):
 
     payload = {
         "subjects": {
-            "demo": {
-                "1": {
+            "russian": {
+                "27": {
                     "source_url": "https://example.org/rubric",
+                    "max_score": 1,
+                    "criteria": [
+                        {"id": "K1", "name": "Критерий", "description": "Описание", "max_score": 1}
+                    ],
+                }
+            },
+            "literature": {
+                "11": {
+                    "source_url": "https://fipi.ru/rubric",
                     "max_score": 2,
                     "criteria": [
                         {"id": "K1", "name": "Критерий", "description": "Описание", "max_score": 1}
                     ],
                 }
-            }
+            },
         }
     }
     path = tmp_path / "rubrics.json"
     path.write_text(json.dumps(payload), encoding="utf-8")
     assert _load_rubrics(path) == {}
-
 
 
 def test_extended_response_detection_handles_russian_yo():
