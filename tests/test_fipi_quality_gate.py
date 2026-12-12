@@ -90,6 +90,7 @@ def test_suggestion_quality_gate_requires_human_confirmation_and_official_positi
             "russian": {
                 "Q1": {
                     "exception_reason": "ambiguous",
+                    "review_priority": "strong_candidate",
                     "requires_human_confirmation": True,
                     "candidates": [{
                         "exam_number": 1,
