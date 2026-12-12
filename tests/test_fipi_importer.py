@@ -323,6 +323,8 @@ def test_review_queue_export_is_explicitly_unclassified_and_local(tmp_path):
     assert payload["classification_status"] == "requires_human_review"
     item = payload["items"][0]
     assert item["parser_detected_exam_number"] == 16
-    assert item["reviewed_exam_number"] is None
-    assert item["topic"] is None
     assert item["qid"] == "q-review"
+    classification = payload["subjects"]["russian"]["q-review"]
+    assert classification["exam_number"] is None
+    assert classification["topic"] is None
+    assert classification["source_url"].startswith("https://fipi.ru/")
