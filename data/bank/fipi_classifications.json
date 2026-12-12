@@ -6027,6 +6027,16 @@
       }
     },
     "social-studies": {
+      "290002": {
+        "exam_number": 8,
+        "topic": "Социальные группы и стратификация",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "922209": {
+        "exam_number": 3,
+        "topic": "Сферы общественной жизни",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
       "F58D49": {
         "exam_number": 9,
         "topic": "2.8 Предприятие (фирма) в экономике. Цели предприятия. Экономические цели фирмы.  Производство. Факторы производства и факторные доходы. Альтернативная стоимость, способы и источники финансирования предприятий. Показатели деятельности фирмы. Издержки, их виды (необратимые издержки, постоянные и переменные издержки, средние и предельные издержки). Амортизационные отчисления. Выручка, прибыль. Экономическая эффективность. Эффект масштаба производства. Влияние конкуренции на деятельность фирмы",
@@ -6255,6 +6265,266 @@
       "EB7A03": {
         "exam_number": 9,
         "topic": "2.15 Налоговая система Российской Федерации. Налоги. Виды налогов. Принципы налогообложения в Российской Федерации. Функции налогов. Система налогов и сборов в Российской Федерации. Налоговые льготы и вычеты. Налогообложение и субсидирование. Фискальная политика государства.",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F83D4c": {
+        "exam_number": 8,
+        "topic": "Социальная структура",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "F93e43": {
+        "exam_number": 8,
+        "topic": "Социальная структура",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FB8C48": {
+        "exam_number": 10,
+        "topic": "Государство и политические режимы",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7E1B45": {
+        "exam_number": 2,
+        "topic": "Социализация",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "7D2245": {
+        "exam_number": 21,
+        "topic": "Факторы изменения спроса и предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BBBB4F": {
+        "exam_number": 8,
+        "topic": "Социальные группы и стратификация",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B4974E": {
+        "exam_number": 21,
+        "topic": "Факторы изменения спроса и предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B93846": {
+        "exam_number": 21,
+        "topic": "Факторы изменения спроса и предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "230e40": {
+        "exam_number": 15,
+        "topic": "Отрасли права",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "58614D": {
+        "exam_number": 15,
+        "topic": "Правоотношения и юридические факты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "57F048": {
+        "exam_number": 2,
+        "topic": "Познание и истина",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "A1C34C": {
+        "exam_number": 4,
+        "topic": "Культура, наука и образование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "CC554F": {
+        "exam_number": 4,
+        "topic": "Социальные институты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "CC164E": {
+        "exam_number": 8,
+        "topic": "Социальная структура",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "9FED4E": {
+        "exam_number": 6,
+        "topic": "Факторы производства",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6DB94A": {
+        "exam_number": 6,
+        "topic": "Типы рынков и экономические показатели",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "4AC9F7": {
+        "exam_number": 8,
+        "topic": "Социальная структура",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "FCF8FB": {
+        "exam_number": 6,
+        "topic": "Типы рынков и экономические показатели",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0D62F0": {
+        "exam_number": 7,
+        "topic": "Предпринимательство",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "085CFC": {
+        "exam_number": 2,
+        "topic": "Познание и истина",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "0A42F8": {
+        "exam_number": 6,
+        "topic": "Факторы производства",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B324FA": {
+        "exam_number": 6,
+        "topic": "Факторы производства",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BC03F6": {
+        "exam_number": 4,
+        "topic": "Культура, наука и образование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B950F6": {
+        "exam_number": 4,
+        "topic": "Культура, наука и образование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "BB56F8": {
+        "exam_number": 6,
+        "topic": "Факторы производства",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1e33F3": {
+        "exam_number": 16,
+        "topic": "Административное и уголовное право",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "2042F4": {
+        "exam_number": 21,
+        "topic": "Факторы изменения спроса и предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "21CCF6": {
+        "exam_number": 21,
+        "topic": "Факторы изменения спроса и предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D129FA": {
+        "exam_number": 6,
+        "topic": "Типы рынков и экономические показатели",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "506AF7": {
+        "exam_number": 4,
+        "topic": "Культура, наука и образование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "5D06FB": {
+        "exam_number": 15,
+        "topic": "Отрасли права",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "5C69F5": {
+        "exam_number": 21,
+        "topic": "Факторы изменения спроса и предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C16AF2": {
+        "exam_number": 15,
+        "topic": "Отрасли права",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "eA55F0": {
+        "exam_number": 6,
+        "topic": "Типы рынков и экономические показатели",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "6E07F0": {
+        "exam_number": 15,
+        "topic": "Правоотношения и юридические факты",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "3C62F2": {
+        "exam_number": 16,
+        "topic": "Гражданское, трудовое и семейное право",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "856EF5": {
+        "exam_number": 3,
+        "topic": "Формы и виды деятельности",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "Fe0702": {
+        "exam_number": 16,
+        "topic": "Административное и уголовное право",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "02A609": {
+        "exam_number": 4,
+        "topic": "Культура, наука и образование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "B0EB02": {
+        "exam_number": 21,
+        "topic": "Факторы изменения спроса и предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "1A9F08": {
+        "exam_number": 4,
+        "topic": "Культура, наука и образование",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "D4DB00": {
+        "exam_number": 15,
+        "topic": "Отрасли права",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "549B0F": {
+        "exam_number": 21,
+        "topic": "Факторы изменения спроса и предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "CD9D01": {
+        "exam_number": 8,
+        "topic": "Социальная структура",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C47B0C": {
+        "exam_number": 6,
+        "topic": "Типы рынков и экономические показатели",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C1870E": {
+        "exam_number": 21,
+        "topic": "Факторы изменения спроса и предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "C67B08": {
+        "exam_number": 6,
+        "topic": "Типы рынков и экономические показатели",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "961F0B": {
+        "exam_number": 2,
+        "topic": "Познание и истина",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "93E00A": {
+        "exam_number": 21,
+        "topic": "Факторы изменения спроса и предложения",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E7BA0F": {
+        "exam_number": 6,
+        "topic": "Типы рынков и экономические показатели",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E26500": {
+        "exam_number": 6,
+        "topic": "Типы рынков и экономические показатели",
+        "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      },
+      "E04E08": {
+        "exam_number": 10,
+        "topic": "Государство и политические режимы",
         "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
       }
     },
