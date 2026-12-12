@@ -1,0 +1,201 @@
+"""Read-only quality gate for the FIPI exam structure, classifications and review queues."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parents[1]
+EXPECTED_SUBJECTS = {
+    "russian", "math-basic", "math-profile", "physics", "chemistry",
+    "informatics", "biology", "history", "geography", "social-studies",
+    "literature", "english", "german", "french", "spanish", "chinese",
+}
+TRUSTED_HOSTS = {"fipi.ru", "www.fipi.ru", "ege.fipi.ru", "doc.fipi.ru"}
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def validate_structure(payload: dict) -> tuple[list[str], list[str], dict]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    subjects = payload.get("subjects")
+    if not isinstance(subjects, dict):
+        return ["structure.subjects must be an object"], warnings, {}
+    missing = sorted(EXPECTED_SUBJECTS - set(subjects))
+    extra = sorted(set(subjects) - EXPECTED_SUBJECTS)
+    if missing:
+        errors.append(f"Missing subjects: {', '.join(missing)}")
+    if extra:
+        warnings.append(f"Unexpected subjects: {', '.join(extra)}")
+    summary = {}
+    for subject, data in subjects.items():
+        groups = data.get("exam_numbers") if isinstance(data, dict) else None
+        if not isinstance(groups, list) or not groups:
+            errors.append(f"{subject}: exam_numbers must be a non-empty list")
+            continue
+        seen_numbers: set[int] = set()
+        total_topics = 0
+        for index, group in enumerate(groups):
+            if not isinstance(group, dict):
+                errors.append(f"{subject}: exam_numbers[{index}] must be an object")
+                continue
+            number = group.get("exam_number")
+            if not isinstance(number, int) or isinstance(number, bool) or number < 1:
+                errors.append(f"{subject}: invalid exam_number at index {index}")
+                continue
+            if number in seen_numbers:
+                errors.append(f"{subject}: duplicate exam_number {number}")
+            seen_numbers.add(number)
+            topics = group.get("topics")
+            if not isinstance(topics, list) or not topics:
+                errors.append(f"{subject} #{number}: topics must be a non-empty list")
+                continue
+            for topic in topics:
+                if not isinstance(topic, str) or not topic.strip():
+                    errors.append(f"{subject} #{number}: empty/non-string topic")
+                else:
+                    total_topics += 1
+        summary[subject] = {
+            "exam_positions": len(seen_numbers),
+            "topics": total_topics,
+            "numbers": sorted(seen_numbers),
+        }
+    source = str(payload.get("source_index") or payload.get("source") or "")
+    parsed = urlparse(source)
+    if parsed.scheme != "https" or parsed.hostname not in TRUSTED_HOSTS:
+        errors.append("Structure source must be an HTTPS FIPI URL")
+    return errors, warnings, summary
+
+
+def validate_classifications(payload: dict, structure: dict) -> tuple[list[str], dict]:
+    errors: list[str] = []
+    counts = {"total": 0, "accepted_by_rule": 0, "human_verified": 0}
+    subject_structures = structure.get("subjects", {})
+    subjects = payload.get("subjects", {})
+    if not isinstance(subjects, dict):
+        return ["classifications.subjects must be an object"], counts
+    for subject, entries in subjects.items():
+        if not isinstance(entries, dict):
+            errors.append(f"{subject}: classifications must be an object")
+            continue
+        groups = subject_structures.get(subject, {}).get("exam_numbers", [])
+        allowed = {
+            group.get("exam_number"): set(group.get("topics", []))
+            for group in groups if isinstance(group, dict)
+        }
+        for qid, entry in entries.items():
+            counts["total"] += 1
+            if not isinstance(entry, dict):
+                errors.append(f"{subject}/{qid}: entry must be an object")
+                continue
+            number = entry.get("exam_number")
+            topic = str(entry.get("topic") or "").strip()
+            source = urlparse(str(entry.get("source_url") or ""))
+            method = entry.get("classification_method")
+            status = entry.get("validation_status")
+            is_auto = status == "auto_accepted_by_rule" and method == "unique_official_kes_code_position"
+            is_human = entry.get("review_status") == "human_verified" and bool(str(entry.get("verified_by") or "").strip())
+            if not (is_auto or is_human):
+                errors.append(f"{subject}/{qid}: missing or invalid provenance")
+            elif is_auto:
+                counts["accepted_by_rule"] += 1
+            else:
+                counts["human_verified"] += 1
+            if not isinstance(number, int) or isinstance(number, bool) or number not in allowed:
+                errors.append(f"{subject}/{qid}: exam_number not in official structure")
+            elif topic not in allowed[number]:
+                errors.append(f"{subject}/{qid}: topic does not belong to exam_number {number}")
+            if source.scheme != "https" or source.hostname not in TRUSTED_HOSTS:
+                errors.append(f"{subject}/{qid}: untrusted source URL")
+    return errors, counts
+
+
+def validate_queues(queue_dir: Path) -> tuple[list[str], list[str], dict]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    summary = {"files": 0, "items": 0, "subjects": {}}
+    seen_subjects: set[str] = set()
+    for path in sorted(queue_dir.glob("*_review_queue.json")):
+        payload = read_json(path)
+        subject = str(payload.get("subject_code") or "")
+        items = payload.get("items")
+        summary["files"] += 1
+        if not subject or not isinstance(items, list):
+            errors.append(f"{path.name}: missing subject_code or items array")
+            continue
+        if subject in seen_subjects:
+            errors.append(f"{path.name}: duplicate queue for subject {subject}")
+        seen_subjects.add(subject)
+        qids: set[str] = set()
+        malformed = 0
+        for item in items:
+            if not isinstance(item, dict):
+                malformed += 1
+                continue
+            qid = str(item.get("qid") or "").strip()
+            if not qid or qid in qids or not str(item.get("guid") or "").strip():
+                malformed += 1
+            qids.add(qid)
+        if malformed:
+            errors.append(f"{path.name}: {malformed} malformed/duplicate queue items")
+        summary["items"] += len(items)
+        summary["subjects"][subject] = {
+            "items": len(items),
+            "with_kes": sum(bool(item.get("kes")) for item in items if isinstance(item, dict)),
+            "with_parser_position": sum(
+                isinstance(item.get("parser_detected_exam_number"), int)
+                and not isinstance(item.get("parser_detected_exam_number"), bool)
+                for item in items if isinstance(item, dict)
+            ),
+        }
+    missing = sorted(EXPECTED_SUBJECTS - seen_subjects)
+    if missing:
+        warnings.append(f"No review queue found for: {', '.join(missing)}")
+    return errors, warnings, summary
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Validate FIPI data without modifying the database.")
+    parser.add_argument("--structure", type=Path, default=ROOT / "data/bank/exam_structure_2027.json")
+    parser.add_argument("--classifications", type=Path)
+    parser.add_argument("--queues-dir", type=Path)
+    parser.add_argument("--report", type=Path)
+    args = parser.parse_args()
+
+    structure = read_json(args.structure)
+    errors, warnings, structure_summary = validate_structure(structure)
+    report = {
+        "status": "passed",
+        "read_only": True,
+        "sqlite_modified": False,
+        "structure": structure_summary,
+        "classifications": None,
+        "queues": None,
+        "errors": errors,
+        "warnings": warnings,
+    }
+    if args.classifications and args.classifications.exists():
+        class_errors, counts = validate_classifications(read_json(args.classifications), structure)
+        report["errors"].extend(class_errors)
+        report["classifications"] = counts
+    if args.queues_dir:
+        queue_errors, queue_warnings, queue_summary = validate_queues(args.queues_dir)
+        report["errors"].extend(queue_errors)
+        report["warnings"].extend(queue_warnings)
+        report["queues"] = queue_summary
+    if report["errors"]:
+        report["status"] = "failed"
+    serialized = json.dumps(report, ensure_ascii=False, indent=2) + "\\n"
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(serialized, encoding="utf-8")
+    print(serialized, end="")
+    return 1 if report["errors"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
