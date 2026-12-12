@@ -273,11 +273,21 @@ def _load_rubrics(path: Path | None = None) -> dict[str, dict[str, dict]]:
     subjects = payload.get("subjects", {})
     if not isinstance(subjects, dict):
         raise ValueError("Файл критериев ФИПИ должен содержать объект subjects.")
+    structure_path = ROOT / "data" / "bank" / "exam_structure_2027.json"
+    structure = json.loads(structure_path.read_text(encoding="utf-8")) if structure_path.exists() else {}
+    structure_subjects = structure.get("subjects", {})
     result: dict[str, dict[str, dict]] = {}
     for subject_code, positions in subjects.items():
         if not isinstance(positions, dict):
             continue
+        allowed_positions = {
+            str(group.get("exam_number"))
+            for group in structure_subjects.get(subject_code, {}).get("exam_numbers", [])
+            if isinstance(group, dict) and isinstance(group.get("exam_number"), int)
+        }
         for position, rubric in positions.items():
+            if str(position) not in allowed_positions:
+                continue
             if not isinstance(rubric, dict):
                 continue
             source_url = str(rubric.get("source_url", "")).strip()
