@@ -44,6 +44,7 @@ def test_export_suggestions_includes_official_topics_for_fast_confirmation(tmp_p
         row = next(csv.DictReader(stream))
     assert row["candidate_1_official_topics"] == "Правописание НЕ и НИ | Слитное написание"
     assert row["review_priority"] == "strong_candidate"
+    assert row["candidate_1_evidence_source"] == "kes"
 
 
 def test_import_human_decisions_requires_known_qid_and_exact_official_topic(tmp_path):
