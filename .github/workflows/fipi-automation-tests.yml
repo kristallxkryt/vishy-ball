@@ -68,9 +68,9 @@ jobs:
               auto += accepted
               lines.append(f"| {subject} | {count} | {accepted} | {count - accepted} |")
           lines.extend(["", f"**Total:** {auto}/{total} auto-classified. This is classification only; it does not verify answer keys or modify SQLite."])
-          Path("fipi-dry-run-summary.md").write_text("\\n".join(lines), encoding="utf-8")
+          Path("fipi-dry-run-summary.md").write_text("\n".join(lines), encoding="utf-8")
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-              summary.write("\\n".join(lines) + "\\n")
+              summary.write("\n".join(lines) + "\n")
           PY
 
       - name: Validate full FIPI dry-run output and source queues
