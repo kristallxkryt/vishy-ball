@@ -88,7 +88,7 @@ def main() -> int:
         parser.error("--min-samples must be positive")
     report = calibrate(json.loads(args.input.read_text(encoding="utf-8")), args.min_samples)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
 
