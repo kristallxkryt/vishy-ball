@@ -329,7 +329,9 @@ def _load_classifications(
             and parsed_source.hostname in {"fipi.ru", "www.fipi.ru", "ege.fipi.ru", "doc.fipi.ru"}
         )
         topic_is_in_structure = (
-            number not in allowed_topics or topic in allowed_topics[number]
+            not isinstance(number, int)
+            or number not in allowed_topics
+            or topic in allowed_topics[number]
         )
         if (isinstance(number, int) and 1 <= number <= 99 and topic
                 and trusted_source and topic_is_in_structure):
