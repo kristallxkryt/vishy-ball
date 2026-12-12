@@ -36,6 +36,13 @@ def register_and_login(client: TestClient, role: str):
     registered = client.post("/api/auth/register", json=payload)
     assert registered.status_code == 201, registered.text
 
+    if role == "teacher":
+        with get_connection() as connection:
+            connection.execute(
+                "UPDATE auth_users SET role = 'teacher' WHERE id = ?",
+                (registered.json()["user"]["id"],),
+            )
+
     logged_in = client.post(
         "/api/auth/login",
         json={
@@ -992,3 +999,20 @@ def test_admin_can_reactivate_inactive_bank_task():
         assert restored.status_code == 200, restored.text
         assert restored.json()["task"]["is_active"] is True
 
+
+
+
+def test_public_registration_cannot_self_assign_teacher_role():
+    with TestClient(app) as client:
+        username = f"self_teacher_{uuid4().hex[:10]}"
+        registered = client.post(
+            "/api/auth/register",
+            json={
+                "username": username,
+                "email": f"{username}@example.com",
+                "password": "StrongPass123",
+                "role": "teacher",
+            },
+        )
+        assert registered.status_code == 201, registered.text
+        assert registered.json()["user"]["role"] == "student"
