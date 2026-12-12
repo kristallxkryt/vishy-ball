@@ -24,7 +24,7 @@ python scripts/auto_classify_fipi.py --input-dir "$env:TEMP\fipi-review-all" --o
 
 ## 4. Импорт в SQLite — отдельный этап
 
-Перед импортом проверьте, что в JSON у каждой записи есть `validation_status: auto_verified` и `classification_method: exact_official_kes_topic_match`. Старые записи без provenance импортёр намеренно отклонит. Только после проверки отчёта и при отдельном решении запускайте импорт с параметром:
+Перед импортом проверьте, что в JSON у каждой записи есть `validation_status: auto_accepted_by_rule` и `classification_method: exact_official_kes_topic_match`. Старые записи без provenance импортёр намеренно отклонит. Только после проверки отчёта и при отдельном решении запускайте импорт с параметром:
 
 ```powershell
 --classification data/bank/fipi_auto_classifications.json --confirm-import
