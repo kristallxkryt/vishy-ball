@@ -32,5 +32,42 @@ jobs:
           cache: pip
       - name: Install test dependencies
         run: python -m pip install --upgrade pytest httpx beautifulsoup4 truststore
+      - name: Check out existing review queues (read-only)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: review-data
+
       - name: Run FIPI automation tests
         run: python -m pytest -q tests/test_fipi_auto_classification.py
+
+      - name: Dry-run classifier against all 16 subject queues
+        run: |
+          python scripts/auto_classify_fipi.py --input-dir review-data --output fipi-auto-dry-run.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("fipi-auto-dry-run.json").read_text(encoding="utf-8"))
+          lines = ["## FIPI classification dry-run", "", "| Subject | Queue | Auto-classified | Exceptions |", "|---|---:|---:|---:|"]
+          total = auto = 0
+          for subject, stats in sorted(report["statistics"].items()):
+              count = int(stats.get("queue", 0))
+              accepted = int(stats.get("auto_classified", 0))
+              total += count
+              auto += accepted
+              lines.append(f"| {subject} | {count} | {accepted} | {count - accepted} |")
+          lines.extend(["", f"**Total:** {auto}/{total} auto-classified. This is classification only; it does not verify answer keys or modify SQLite."])
+          Path("fipi-dry-run-summary.md").write_text("\\n".join(lines), encoding="utf-8")
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("\\n".join(lines) + "\\n")
+          PY
+
+      - name: Upload dry-run report
+        uses: actions/upload-artifact@v4
+        with:
+          name: fipi-auto-classification-dry-run
+          path: |
+            fipi-auto-dry-run.json
+            fipi-dry-run-summary.md
+          if-no-files-found: error
