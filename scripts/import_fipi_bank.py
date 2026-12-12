@@ -610,9 +610,11 @@ def _save_tasks(
     tasks: list[dict],
     answer_keys: dict[str, dict] | None = None,
     classifications: dict[str, dict] | None = None,
+    oral_qids: set[str] | None = None,
 ) -> int:
     answer_keys = answer_keys or {}
     classifications = classifications or {}
+    oral_qids = oral_qids or set()
     rubrics = _load_rubrics()
     inserted = 0
     conn = sqlite3.connect(db_path, timeout=15)
@@ -620,6 +622,8 @@ def _save_tasks(
         conn.execute("PRAGMA foreign_keys = ON")
         for task in tasks:
             qid = task["qid"]
+            if str(qid) in oral_qids:
+                continue
             source = (
                 f"ФИПИ — Открытый банк заданий ЕГЭ; qid={qid}; GUID={task['guid']}; "
                 f"https://ege.fipi.ru/bank/index.php?proj={project}"
