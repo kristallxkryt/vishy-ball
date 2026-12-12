@@ -7,9 +7,15 @@
   "full_task_corpus_imported": false,
   "summary": {
     "requested_13_subjects": {
-      "queue": 1400,
-      "classified": 879,
-      "unresolved": 521
+      "queue": 1300,
+      "classified": 784,
+      "unresolved": 516
+    },
+    "previously_classified_russian": {
+      "queue": 100,
+      "classified": 95,
+      "unresolved": 5,
+      "method": "KES and wording; draft mappings"
     },
     "all_16_subjects": {
       "queue_items": 1600,
