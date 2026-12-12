@@ -118,7 +118,7 @@ def validate_classifications(payload: dict, structure: dict) -> tuple[list[str],
     return errors, counts
 
 
-def validate_rubrics(payload: dict) -> tuple[list[str], dict]:
+def validate_rubrics(payload: dict, structure: dict | None = None) -> tuple[list[str], dict]:
     errors: list[str] = []
     summary = {"subjects": 0, "rubrics": 0, "criteria": 0}
     subjects = payload.get("subjects", {})
@@ -129,8 +129,17 @@ def validate_rubrics(payload: dict) -> tuple[list[str], dict]:
         if not isinstance(positions, dict):
             errors.append(f"{subject}: rubric positions must be an object")
             continue
+        allowed_positions = None
+        if structure is not None:
+            allowed_positions = {
+                str(group.get("exam_number"))
+                for group in structure.get("subjects", {}).get(subject, {}).get("exam_numbers", [])
+                if isinstance(group, dict)
+            }
         for position, rubric in positions.items():
             summary["rubrics"] += 1
+            if allowed_positions is not None and str(position) not in allowed_positions:
+                errors.append(f"{subject}/{position}: rubric position is not in official exam structure")
             if not isinstance(rubric, dict):
                 errors.append(f"{subject}/{position}: rubric must be an object")
                 continue
@@ -305,7 +314,7 @@ def main() -> int:
         report["classifications"] = counts
         report["suggestions"] = {"human_confirmation_required": suggestion_count}
     if args.rubrics and args.rubrics.exists():
-        rubric_errors, rubric_summary = validate_rubrics(read_json(args.rubrics))
+        rubric_errors, rubric_summary = validate_rubrics(read_json(args.rubrics), structure)
         report["errors"].extend(rubric_errors)
         report["rubrics"] = rubric_summary
     if args.queues_dir:
