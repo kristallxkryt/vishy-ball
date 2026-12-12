@@ -73,6 +73,24 @@ def test_unverified_or_missing_key_keeps_short_answer_manual():
     assert answer == ""
 
 
+def test_short_fipi_answer_uses_official_remote_checker():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    task = {
+        "qid": "903",
+        "guid": "GUID903",
+        "answer_type": "Краткий ответ",
+        "question": "Найдите значение выражения.",
+    }
+    task_type, config, answer = _checking_for_task(task, {}, "PROJECT903")
+
+    assert task_type == "text"
+    assert config["grading"]["mode"] == "fipi_remote"
+    assert config["fipi_guid"] == "GUID903"
+    assert config["fipi_project"] == "PROJECT903"
+    assert answer == ""
+
+
 def test_verified_answer_key_enables_exact_checking():
     from scripts.import_fipi_bank import _checking_for_task
 
