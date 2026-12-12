@@ -1013,5 +1013,4 @@ def test_public_registration_cannot_self_assign_teacher_role():
                 "role": "teacher",
             },
         )
-        assert registered.status_code == 201, registered.text
-        assert registered.json()["user"]["role"] == "student"
+        assert registered.status_code == 422, registered.text
