@@ -20,6 +20,7 @@ def test_export_suggestions_includes_official_topics_for_fast_confirmation(tmp_p
             "russian": {
                 "Q1": {
                     "exception_reason": "ambiguous",
+                    "review_priority": "strong_candidate",
                     "candidates": [{
                         "exam_number": 1,
                         "title": "Орфография",
@@ -42,6 +43,7 @@ def test_export_suggestions_includes_official_topics_for_fast_confirmation(tmp_p
     with path.open(encoding="utf-8-sig", newline="") as stream:
         row = next(csv.DictReader(stream))
     assert row["candidate_1_official_topics"] == "Правописание НЕ и НИ | Слитное написание"
+    assert row["review_priority"] == "strong_candidate"
 
 
 def test_import_human_decisions_requires_known_qid_and_exact_official_topic(tmp_path):
