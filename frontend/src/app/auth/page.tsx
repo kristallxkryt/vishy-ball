@@ -12,7 +12,6 @@ function AuthForm() {
   const [mode, setMode] = useState<"login" | "register">(
     searchParams.get("mode") === "register" ? "register" : "login",
   );
-  const [role, setRole] = useState<"student" | "teacher">("student");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -27,7 +26,7 @@ function AuthForm() {
       if (mode === "register") {
         await apiRequest("/api/auth/register", {
           method: "POST",
-          body: JSON.stringify({ username, password, role }),
+          body: JSON.stringify({ username, password }),
         });
       }
       const result = await apiRequest<LoginResponse>("/api/auth/login", {
@@ -59,7 +58,7 @@ function AuthForm() {
         <div className="mt-9 text-center">
           <p className="eyebrow">{mode === "login" ? "С возвращением" : "Первый шаг к цели"}</p>
           <h1 className="mt-3 text-3xl font-black tracking-tight">{mode === "login" ? "Войти в аккаунт" : "Создать аккаунт"}</h1>
-          <p className="mt-3 text-sm leading-6 text-muted">{mode === "login" ? "Продолжай подготовку с того места, где остановился." : "Выбери роль и присоединяйся к платформе."}</p>
+          <p className="mt-3 text-sm leading-6 text-muted">{mode === "login" ? "Продолжай подготовку с того места, где остановился." : "Создай аккаунт и начни подготовку к экзамену."}</p>
         </div>
         <div className="mt-8 grid grid-cols-2 rounded-xl border border-white/[0.08] bg-black/20 p-1">
           <button type="button" onClick={() => { setMode("login"); setError(""); }} className={`rounded-lg py-2.5 text-sm font-bold transition ${mode === "login" ? "bg-white/10 text-white" : "text-muted hover:text-white"}`}>Вход</button>
@@ -69,7 +68,7 @@ function AuthForm() {
           {mode === "register" && (
             <>
               <label className="block text-xs font-bold text-white/75">Имя пользователя<input required minLength={3} maxLength={32} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Например, student_01" className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3.5 text-sm outline-none transition placeholder:text-muted/60 focus:border-lime/60" /></label>
-              <div className="block text-xs font-bold text-white/75">Тип аккаунта<div className="mt-2 grid grid-cols-2 gap-2">{(["student", "teacher"] as const).map((value) => <button key={value} type="button" onClick={() => setRole(value)} className={`rounded-xl border px-3 py-3 text-sm font-bold transition ${role === value ? "border-lime/50 bg-lime/10 text-lime" : "border-white/10 bg-black/20 text-muted hover:text-white"}`}>{value === "student" ? "Ученик" : "Учитель"}</button>)}</div></div>
+              <p className="text-xs leading-5 text-muted">Учётную запись учителя назначает администратор.</p>
             </>
           )}
           {mode === "login" && <label className="block text-xs font-bold text-white/75">Логин<input required value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Имя пользователя" className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3.5 text-sm outline-none transition placeholder:text-muted/60 focus:border-lime/60" /></label>}
