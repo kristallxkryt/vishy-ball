@@ -39,3 +39,10 @@ node_modules/
 out/
 dist/
 *.tsbuildinfo
+
+# Generated FIPI and AI advisory reports (may contain student-answer excerpts)
+data/bank/fipi_auto_classifications.json
+data/bank/ai_rubric_advisory.json
+fipi-auto-dry-run.json
+fipi-quality-gate.json
+fipi-dry-run-summary.md
