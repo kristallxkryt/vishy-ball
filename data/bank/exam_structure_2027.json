@@ -1683,7 +1683,16 @@
             "Анализ данных и построение модели"
           ],
           "part": 1,
-          "answer_type": "short"
+          "answer_type": "short",
+          "answer_format": {
+            "kind": "two_numbers_one_line",
+            "number_count": 2,
+            "line_count": 1,
+            "separator": "single_space",
+            "example": "123 456",
+            "source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_EGE_2027.pdf",
+            "note": "For EGE 2027 task 27, the answer is one line containing two numbers, replacing the previous two-line answer form."
+          }
         }
       ],
       "year": 2027,
