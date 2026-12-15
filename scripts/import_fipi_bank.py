@@ -299,6 +299,13 @@ def _is_extended_response(task: dict) -> bool:
         or "напишите сочинение" in question
     )
 
+def _is_short_answer(task: dict) -> bool:
+    """Only explicitly declared short-answer tasks may use solve.php."""
+    answer_type = str(task.get("answer_type", "")).casefold().replace("ё", "е")
+    return "краткий ответ" in answer_type or "короткий ответ" in answer_type or answer_type == "short answer"
+
+
+
 
 def _load_rubrics(path: Path | None = None) -> dict[str, dict[str, dict]]:
     """Load official subject/position rubrics after validating source and score totals."""
@@ -447,6 +454,25 @@ def _checking_for_task(
             })
         config["grading"] = grading
         return "long_text", config, ""
+
+    # Do not infer the answer format from the question text or from a missing
+    # metadata field. Unknown FIPI answer types are held for review instead of
+    # being sent to solve.php with a guessed serialization.
+    if not _is_short_answer(task):
+        return (
+            "text",
+            {
+                "grading": {"mode": "manual", "max_score": 1},
+                "source": "fipi_open_bank",
+                "fipi_guid": task.get("guid", ""),
+                "fipi_qid": task.get("qid", ""),
+                "note": (
+                    "Формат ответа ФИПИ не распознан как «Краткий ответ». "
+                    "Автоматическая проверка отключена до подтверждения формата."
+                ),
+            },
+            "",
+        )
 
     key = answer_keys.get(str(task["qid"]))
     if key and key["answers"]:
