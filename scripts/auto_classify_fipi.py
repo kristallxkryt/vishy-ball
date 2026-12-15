@@ -139,6 +139,50 @@ def classify_literature_specification_form(
     }
 
 
+MATH_SPECIFICATION_URL = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
+
+
+def classify_math_basic_task_form(
+    item: dict,
+    allowed: dict[int, list[str]],
+    titles: dict[int, str] | None = None,
+) -> dict | None:
+    """Accept only unambiguous basic-math task forms named in the official specification."""
+    answer_type = normalize(item.get("answer_type") or "")
+    question = normalize(item.get("question") or "")
+    if "краткий ответ" not in answer_type:
+        return None
+
+    number = None
+    evidence = ""
+    if "вероятност" in question and ("найдите вероятность" in question or "вероятность того" in question):
+        number = 5
+        evidence = "The question explicitly asks for an event probability; the official basic-math specification assigns probability to task 5."
+    elif re.search(r"найдите корень уравнения|решите уравнение", question):
+        number = 17
+        evidence = "The question explicitly asks to solve an equation or find its root; the official basic-math specification assigns equations to task 17."
+    elif "производн" in question and ("касательн" in question or "график функции" in question):
+        number = 7
+        evidence = "The question explicitly asks about a function derivative/its tangent graph; the official basic-math specification assigns functions and derivatives to task 7."
+
+    if number is None or number not in allowed:
+        return None
+    title = (titles or {}).get(number, "")
+    if not title:
+        return None
+    return {
+        "exam_number": number,
+        "topic": title,
+        "source_url": MATH_SPECIFICATION_URL,
+        "classification_method": "official_math_basic_specification_task_form",
+        "classification_evidence": evidence,
+        "requires_human_review": False,
+        "validation_status": "auto_accepted_by_rule",
+        "answer_key_verified": False,
+        "task_semantic_validation": "not_performed",
+    }
+
+
 def classify_item(
     item: dict,
     allowed: dict[int, list[str]],
@@ -149,6 +193,10 @@ def classify_item(
         literature_entry = classify_literature_specification_form(item, allowed, titles)
         if literature_entry is not None:
             return literature_entry, "auto_classified_literature_specification"
+    if subject == "math-basic":
+        math_entry = classify_math_basic_task_form(item, allowed, titles)
+        if math_entry is not None:
+            return math_entry, "auto_classified_math_basic_specification"
     kes_values = item.get("kes") or []
     if not isinstance(kes_values, list) or not any(str(x).strip() for x in kes_values):
         return None, "missing_kes"
