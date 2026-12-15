@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from checking_routes import check_fipi_remote
+from fipi_remote import check_fipi_remote
 from scripts.import_fipi_bank import (
     BASE_URL,
     SUBJECTS,
@@ -164,7 +164,7 @@ def main() -> int:
 
     report = run(subjects, args.sample_limit, args.delay)
     args.report.write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
