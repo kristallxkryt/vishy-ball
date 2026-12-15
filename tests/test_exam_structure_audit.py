@@ -77,6 +77,26 @@ class ExamStructureAuditTests(unittest.TestCase):
         errors, _ = audit_structure(payload)
         self.assertTrue(any("пропущены номера заданий 2" in error for error in errors))
 
+
+    def test_rejects_russian_archive_as_another_subject_source(self):
+        payload = {
+            "subjects": {
+                code: {
+                    "source": (
+                        "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ru_11_2027.zip"
+                        if code == "physics" else OFFICIAL_SOURCE
+                    ),
+                    "exam_numbers": [
+                        {"exam_number": 1, "title": "Позиция 1", "topics": ["Тема"]},
+                    ],
+                }
+                for code in EXPECTED_SUBJECTS
+            }
+        }
+        errors, _ = audit_structure(payload)
+        self.assertTrue(any("ссылка ведёт на архив русского языка" in error for error in errors))
+
+
     def test_rejects_non_fipi_source(self):
         payload = {
             "source_index": "https://example.com/specification.pdf",
