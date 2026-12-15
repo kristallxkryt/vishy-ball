@@ -3,7 +3,7 @@ from __future__ import annotations
 import io
 import zipfile
 
-from scripts.download_fipi_specs_2027 import _safe_pdf_name, extract_pdfs
+from scripts.download_fipi_specs_2027 import _is_specification_document, _safe_pdf_name, extract_pdfs
 
 
 def test_safe_pdf_name_rejects_path_traversal_and_non_pdf():
@@ -12,6 +12,9 @@ def test_safe_pdf_name_rejects_path_traversal_and_non_pdf():
     assert _safe_pdf_name("/absolute/file.pdf") is None
     assert _safe_pdf_name("notes.txt") is None
     assert _safe_pdf_name("docs/specification.pdf") == "specification.pdf"
+    assert _is_specification_document("МА-11 ЕГЭ 2027 СПЕЦ.pdf")
+    assert _is_specification_document("ЛИ-11 ЕГЭ 2027 КОДИФ.pdf")
+    assert not _is_specification_document("МА-11 ЕГЭ 2027 ДЕМО.pdf")
 
 
 def test_extract_pdfs_extracts_only_valid_bounded_pdf_files(tmp_path):
