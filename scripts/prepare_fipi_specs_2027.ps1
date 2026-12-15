@@ -1,5 +1,6 @@
 # Run the official FIPI specification preparation pipeline.
 # All downloaded files and reports stay in the Windows TEMP directory.
+# Partial FIPI outages must not prevent processing documents that downloaded successfully.
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $Python = Join-Path $RepoRoot ".venv\Scripts\python.exe"
@@ -12,16 +13,48 @@ if (-not (Test-Path $Python)) {
 
 Write-Host "Step 1/3: Download official FIPI 2027 archives..."
 & $Python (Join-Path $PSScriptRoot "download_fipi_specs_2027.py") --output $Output
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$DownloadExitCode = $LASTEXITCODE
 
-Write-Host "Step 2/3: Extract searchable text from specification PDFs..."
+$Manifest = Join-Path $Output "manifest.json"
+if (-not (Test-Path $Manifest)) {
+    Write-Error "FIPI manifest was not created. Download stage cannot continue."
+    exit 1
+}
+if ($DownloadExitCode -ne 0) {
+    Write-Warning "Some FIPI archives could not be downloaded. Continuing with available archives."
+}
+
+Write-Host "Step 2/3: Extract searchable text from available specification PDFs..."
 & $Python (Join-Path $PSScriptRoot "extract_fipi_spec_text.py") --input $Output
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$ExtractExitCode = $LASTEXITCODE
+
+$TextReport = Join-Path $Output "specification_text_report.json"
+if (-not (Test-Path $TextReport)) {
+    Write-Error "Specification text report was not created. Cannot build position evidence."
+    exit 1
+}
+if ($ExtractExitCode -ne 0) {
+    Write-Warning "Some PDF files could not be extracted. Continuing with successfully processed documents."
+}
 
 Write-Host "Step 3/3: Build evidence report for official exam positions..."
 & $Python (Join-Path $PSScriptRoot "analyze_fipi_spec_positions.py") --input $Output
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$AnalyzeExitCode = $LASTEXITCODE
 
-Write-Host "Preparation completed."
-Write-Host "Report: $Output\position_evidence_report.json"
+$PositionReport = Join-Path $Output "position_evidence_report.json"
+if (-not (Test-Path $PositionReport)) {
+    Write-Error "Position evidence report was not created."
+    exit 1
+}
+
+Write-Host "Preparation pipeline finished."
+Write-Host "Manifest: $Manifest"
+Write-Host "Text report: $TextReport"
+Write-Host "Position report: $PositionReport"
 Write-Host "No SQLite database or task bank was modified."
+
+if ($DownloadExitCode -ne 0 -or $ExtractExitCode -ne 0 -or $AnalyzeExitCode -ne 0) {
+    Write-Warning "Pipeline produced partial results. Review manifest.json and specification_text_report.json before using the evidence."
+    exit 1
+}
+exit 0
