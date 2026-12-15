@@ -1,8 +1,6 @@
 name: FIPI live answer-checking verification
 
 on:
-  push:
-    branches: [stage-1-question-bank]
   workflow_dispatch:
   schedule:
     - cron: "30 4 * * 1"
