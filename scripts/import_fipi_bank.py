@@ -755,6 +755,7 @@ def _load_classifications(
             and method in {
                 "unique_official_kes_code_position",
                 "official_fipi_page_position",
+                "official_literature_specification_task_form",
             }
         ) or (
             review_status == "human_verified"
