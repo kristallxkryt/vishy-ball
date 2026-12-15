@@ -35,7 +35,7 @@ jobs:
         run: python scripts/download_fipi_specs_2027.py --subjects all --output "$RUNNER_TEMP/vishy-ball-fipi-2027"
       - name: Extract specification text
         id: extract
-        if: steps.download.outcome == 'success'
+        if: always() && steps.download.outcome != 'cancelled'
         run: python scripts/extract_fipi_spec_text.py --input "$RUNNER_TEMP/vishy-ball-fipi-2027"
       - name: Analyze official position references
         id: analyze
@@ -76,7 +76,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fipi-spec-text-diagnostic
-          path: ${{ runner.temp }}/vishy-ball-fipi-2027/specification_text_report.json
+          path: |
+            ${{ runner.temp }}/vishy-ball-fipi-2027/specification_text_report.json
+            ${{ runner.temp }}/vishy-ball-fipi-2027/manifest.json
           retention-days: 1
       - name: Report source availability
         if: always()
@@ -85,12 +87,14 @@ jobs:
           EXTRACT_OUTCOME: ${{ steps.extract.outcome }}
           ANALYZE_OUTCOME: ${{ steps.analyze.outcome }}
         run: |
-          if [ "$DOWNLOAD_OUTCOME" = "success" ] && [ "$EXTRACT_OUTCOME" = "success" ] && [ "$ANALYZE_OUTCOME" = "success" ]; then
-            echo "Official FIPI archives downloaded, text extracted, and position evidence indexed in the isolated runner."
+          if [ "$EXTRACT_OUTCOME" = "success" ] && [ "$ANALYZE_OUTCOME" = "success" ] && [ "$DOWNLOAD_OUTCOME" = "success" ]; then
+            echo "All requested FIPI archives downloaded, text extracted, and official position evidence indexed."
+          elif [ "$EXTRACT_OUTCOME" = "success" ] && [ "$ANALYZE_OUTCOME" = "success" ]; then
+            echo "Some FIPI archives failed to download; successfully retrieved specifications were extracted and analyzed. Inspect the manifest for individual statuses."
           elif [ "$DOWNLOAD_OUTCOME" = "success" ]; then
-            echo "Official FIPI archives downloaded, but PDF text extraction needs attention (for example, scanned or rotated pages)."
+            echo "FIPI archives downloaded, but PDF text extraction or analysis needs attention."
           else
-            echo "Official FIPI archive host was not reachable from this runner. The tested local pipeline remains available for Windows."
+            echo "FIPI download was incomplete. Inspect the generated manifest for per-subject errors."
           fi
 
 
