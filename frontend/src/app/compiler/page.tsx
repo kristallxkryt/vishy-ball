@@ -15,8 +15,8 @@ const send = (type, text) => parent.postMessage({ type, text: text == null ? "" 
 async function boot() {
   try {
     runtime = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" });
-    runtime.setStdout({ batched: (line) => send("stdout", line + "\\n") });
-    runtime.setStderr({ batched: (line) => send("stderr", line + "\\n") });
+    runtime.setStdout({ batched: (line) => send("stdout", line) });
+    runtime.setStderr({ batched: (line) => send("stderr", line) });
     send("ready", "");
   } catch (error) {
     send("error", error && error.message ? error.message : error);
