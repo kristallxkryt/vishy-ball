@@ -212,3 +212,22 @@ def test_oral_qids_are_separate_and_all_queue_overlaps_are_accounted(tmp_path):
     payload["subjects"]["english"]["ORAL-1"] = {}
     errors, _ = quality.validate_oral_exclusions(payload, oral, tmp_path)
     assert any("mixed into written" in error for error in errors)
+
+
+
+def test_informatics_2027_task_27_uses_single_line_two_number_format():
+    import json
+
+    structure = json.loads(
+        (ROOT / "data/bank/exam_structure_2027.json").read_text(encoding="utf-8")
+    )
+    task = next(
+        item for item in structure["subjects"]["informatics"]["exam_numbers"]
+        if item["exam_number"] == 27
+    )
+    answer_format = task["answer_format"]
+    assert answer_format["kind"] == "two_numbers_one_line"
+    assert answer_format["number_count"] == 2
+    assert answer_format["line_count"] == 1
+    assert answer_format["separator"] == "single_space"
+    assert answer_format["source_url"].startswith("https://doc.fipi.ru/")
