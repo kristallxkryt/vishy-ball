@@ -178,3 +178,63 @@ def test_remote_evaluation_accepts_only_explicit_correct_status(monkeypatch):
     assert result["status"] == "checked"
     assert result["is_correct"] == 1
     assert result["score"] == result["max_score"] == 1.0
+
+
+def test_fipi_answer_encoding_builds_binary_mask_in_source_order():
+    controls = [
+        {"id": "choice-a:1"},
+        {"id": "choice-b:1"},
+        {"id": "choice-c:1"},
+        {"id": "choice-d:1"},
+    ]
+    assert checking_routes.encode_fipi_answer(
+        "multiple_choice",
+        ["choice-b:1", "choice-d:1"],
+        {"fipi_answer_encoding": "binary_mask", "fipi_controls": controls},
+    ) == "0101"
+    assert checking_routes.encode_fipi_answer(
+        "single_choice",
+        "choice-c:1",
+        {"fipi_answer_encoding": "binary_mask", "fipi_controls": controls},
+    ) == "0010"
+
+
+def test_fipi_answer_encoding_builds_matching_string_in_form_order():
+    config = {
+        "fipi_answer_encoding": "concatenated_select_values",
+        "fipi_controls": [
+            {"name": "left", "options": [{"value": "1"}, {"value": "2"}]},
+            {"name": "right", "options": [{"value": "3"}, {"value": "4"}]},
+        ],
+    }
+    assert checking_routes.encode_fipi_answer(
+        "matching", {"right": "4", "left": "2"}, config
+    ) == "24"
+
+
+def test_fipi_answer_encoding_rejects_unknown_selection_and_incomplete_matching():
+    import pytest
+    from fastapi import HTTPException
+
+    with pytest.raises(HTTPException):
+        checking_routes.encode_fipi_answer(
+            "multiple_choice",
+            ["not-an-option"],
+            {
+                "fipi_answer_encoding": "binary_mask",
+                "fipi_controls": [{"id": "a:1"}],
+            },
+        )
+
+    with pytest.raises(HTTPException):
+        checking_routes.encode_fipi_answer(
+            "matching",
+            {"left": "1"},
+            {
+                "fipi_answer_encoding": "concatenated_select_values",
+                "fipi_controls": [
+                    {"name": "left", "options": [{"value": "1"}]},
+                    {"name": "right", "options": [{"value": "2"}]},
+                ],
+            },
+        )
