@@ -62,7 +62,7 @@ jobs:
           LIMIT: ${{ inputs.limit }}
           DELAY: ${{ inputs.delay }}
         run: |
-          python scripts/import_fipi_bank.py --subjects "$SUBJECT" --limit "$LIMIT" --delay "$DELAY" --export-review-dir "$RUNNER_TEMP/fipi-inventory"
+          python scripts/import_fipi_bank.py --subjects "$SUBJECT" --limit "$LIMIT" --delay "$DELAY" --metadata-only --export-review-dir "$RUNNER_TEMP/fipi-inventory"
       - name: Classify by official 2027 structure (no answer inference)
         run: |
           python scripts/auto_classify_fipi.py --input-dir "$RUNNER_TEMP/fipi-inventory" --output fipi-inventory-classification.json
