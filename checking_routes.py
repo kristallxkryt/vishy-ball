@@ -1141,9 +1141,69 @@ def finalize_assignment_attempt(
             """, (assignment_attempt_id,))
 
 
+def prepare_assignment_grading(assignment_attempt_id: int, user_id: int):
+    """Read answers and evaluate them before opening the write transaction.
+
+    FIPI network requests may take several seconds. Keeping them outside the
+    SQLite write transaction prevents one student's exam from locking writes
+    for the entire application.
+    """
+    with get_connection() as conn:
+        attempt = get_assignment_attempt_for_checking(conn, assignment_attempt_id)
+        if attempt["student_id"] != user_id:
+            raise HTTPException(status_code=403, detail="Это не ваша попытка.")
+        if attempt["status"] != "in_progress":
+            raise HTTPException(status_code=409, detail="Эта попытка уже была отправлена.")
+
+        rows = conn.execute("""
+            SELECT vt.task_id, t.id, t.subject_code, t.topic, t.answer,
+                   t.hint, t.explanation, t.task_type, t.checking_config_json,
+                   ans.answer AS submitted_answer
+            FROM variant_tasks vt
+            JOIN tasks t ON t.id = vt.task_id
+            LEFT JOIN assignment_answers ans
+              ON ans.task_id = vt.task_id AND ans.attempt_id = ?
+            WHERE vt.variant_id = ?
+            ORDER BY vt.position
+        """, (assignment_attempt_id, attempt["variant_id"])).fetchall()
+
+        if not rows:
+            raise HTTPException(status_code=400, detail="В назначенном варианте нет заданий.")
+        missing = [row["task_id"] for row in rows if row["submitted_answer"] is None]
+        if missing:
+            raise HTTPException(status_code=400, detail={
+                "message": "Не на все задания сохранены ответы.",
+                "missing_task_ids": missing,
+                "missing_count": len(missing),
+            })
+        existing = conn.execute(
+            "SELECT COUNT(*) AS total FROM task_attempts WHERE assignment_attempt_id = ?",
+            (assignment_attempt_id,),
+        ).fetchone()["total"]
+        if existing:
+            raise HTTPException(status_code=409, detail="Ответы этой попытки уже переданы на проверку.")
+        snapshots = [dict(row) for row in rows]
+
+    prepared = []
+    for task in snapshots:
+        submitted = decode_assignment_answer(task["submitted_answer"])
+        result = evaluate_answer(task, submitted)
+        prepared.append({
+            "task_id": task["task_id"],
+            "submitted_answer": task["submitted_answer"],
+            "subject_code": task["subject_code"],
+            "topic": task["topic"],
+            "task_type": task["task_type"],
+            "checking_config_json": task["checking_config_json"],
+            "result": result,
+        })
+    return prepared
+
+
 def process_assignment_submission(
     conn,
-    assignment_attempt_id: int
+    assignment_attempt_id: int,
+    prepared_results: list[dict] | None = None
 ):
     """
     Проверяет сохранённые ответы назначенного варианта
@@ -1232,16 +1292,33 @@ def process_assignment_submission(
 
     now = now_iso()
     created_attempts = []
+    prepared_by_id = {
+        item["task_id"]: item for item in (prepared_results or [])
+    }
+    if prepared_results is not None and set(prepared_by_id) != {
+        row["task_id"] for row in tasks
+    }:
+        raise HTTPException(status_code=409, detail="Состав варианта изменился во время проверки.")
 
     for task in tasks:
-        submitted = decode_assignment_answer(
-            task["submitted_answer"]
-        )
-
-        result = evaluate_answer(
-            task,
-            submitted
-        )
+        submitted = decode_assignment_answer(task["submitted_answer"])
+        if prepared_results is None:
+            result = evaluate_answer(task, submitted)
+        else:
+            prepared = prepared_by_id[task["task_id"]]
+            unchanged = (
+                prepared["submitted_answer"] == task["submitted_answer"]
+                and prepared["subject_code"] == task["subject_code"]
+                and prepared["topic"] == task["topic"]
+                and prepared["task_type"] == task["task_type"]
+                and prepared["checking_config_json"] == task["checking_config_json"]
+            )
+            if not unchanged:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Ответ или настройки задания изменились во время проверки. Отправьте работу повторно.",
+                )
+            result = prepared["result"]
 
         attempt_number = get_next_attempt_number(
             conn,
@@ -1314,7 +1391,8 @@ def grade_assignment_attempt(
     conn,
     assignment_attempt_id: int,
     user_id: int,
-    now: str
+    now: str,
+    prepared_results: list[dict] | None = None
 ):
     """
     Проверяет ответы назначенной попытки.
@@ -1340,7 +1418,8 @@ def grade_assignment_attempt(
 
     return process_assignment_submission(
         conn,
-        assignment_attempt_id
+        assignment_attempt_id,
+        prepared_results=prepared_results
     )
 
 
