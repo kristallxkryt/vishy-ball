@@ -59,7 +59,7 @@ export default function CompilerPage() {
   const stdoutRef = useRef("");
   const expectedAtRunRef = useRef("");
   const [code, setCode] = useState(starterCode);
-  const [stdin, setStdin] = useState("6\\n12 7 19 4 15 8\\n");
+  const [stdin, setStdin] = useState("6\n12 7 19 4 15 8\n");
   const [expectedOutput, setExpectedOutput] = useState("3");
   const [output, setOutput] = useState("");
   const [runtimeReady, setRuntimeReady] = useState(false);
