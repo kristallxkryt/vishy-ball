@@ -51,8 +51,7 @@ def test_extract_pdfs_does_not_overwrite_duplicate_basenames(tmp_path):
 
 
 def test_spec_pdf_text_extraction_keeps_page_numbers(monkeypatch, tmp_path):
-    import pypdf
-    from scripts.extract_fipi_spec_text import extract_pdf
+    import scripts.extract_fipi_spec_text as extractor
 
     class FakePage:
         def __init__(self, value):
@@ -65,8 +64,8 @@ def test_spec_pdf_text_extraction_keeps_page_numbers(monkeypatch, tmp_path):
         def __init__(self, path):
             self.pages = [FakePage("Задание 1\\nФормат ответа"), FakePage(""), FakePage("Задание 2")]
 
-    monkeypatch.setattr(pypdf, "PdfReader", FakeReader)
-    result = extract_pdf(tmp_path / "spec.pdf")
+    monkeypatch.setattr(extractor, "PdfReader", FakeReader)
+    result = extractor.extract_pdf(tmp_path / "spec.pdf")
 
     assert result["pages_total"] == 3
     assert result["pages_with_text"] == 2
