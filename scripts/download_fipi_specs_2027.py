@@ -52,7 +52,7 @@ def download_archive(client: httpx.Client, url: str, destination: Path) -> dict:
             chunks.append(chunk)
             digest.update(chunk)
     data = b"".join(chunks)
-    if not data.startswith(b"PK\\x03\\x04"):
+    if not data.startswith(b"PK\x03\x04"):
         raise ValueError("Источник не вернул ZIP-архив ФИПИ.")
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(data)
