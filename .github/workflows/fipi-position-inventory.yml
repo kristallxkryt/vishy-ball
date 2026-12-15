@@ -69,6 +69,7 @@ jobs:
       - name: Export review and per-position distribution
         run: |
           python scripts/review_fipi_exceptions.py --input fipi-inventory-classification.json --export-csv fipi-inventory-review.csv
+          python scripts/select_fipi_position_quotas.py --queues-dir "$RUNNER_TEMP/fipi-inventory" --classifications fipi-inventory-classification.json --limit-per-position 100 --output fipi-inventory-position-quota.json
           python - <<'PY'
           import csv
           import json
@@ -94,6 +95,29 @@ jobs:
                           "parser_detected_diagnostic": values.get("parser_detected", 0),
                       })
           PY
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("fipi-inventory-position-quota.json").read_text(encoding="utf-8"))
+          with Path("fipi-inventory-quota.csv").open("w", newline="", encoding="utf-8-sig") as handle:
+              writer = csv.DictWriter(handle, fieldnames=[
+                  "subject", "exam_number", "verified_available",
+                  "selected_up_to_100", "shortfall_to_100", "over_quota"
+              ])
+              writer.writeheader()
+              for subject, stats in sorted(report.get("subjects", {}).items()):
+                  for exam_number, values in sorted(stats.get("positions", {}).items(), key=lambda pair: int(pair[0])):
+                      writer.writerow({
+                          "subject": subject,
+                          "exam_number": exam_number,
+                          "verified_available": values.get("available_verified", 0),
+                          "selected_up_to_100": values.get("selected", 0),
+                          "shortfall_to_100": values.get("shortfall", 0),
+                          "over_quota": values.get("over_quota", 0),
+                      })
+          PY
       - name: Validate inventory and generate summary
         run: |
           python scripts/validate_fipi_quality.py --structure data/bank/exam_structure_2027.json --classifications fipi-inventory-classification.json --rubrics data/bank/fipi_rubrics_2027.json --queues-dir "$RUNNER_TEMP/fipi-inventory" --report fipi-inventory-quality.json
@@ -103,6 +127,7 @@ jobs:
           from pathlib import Path
 
           report = json.loads(Path("fipi-inventory-classification.json").read_text(encoding="utf-8"))
+          quota = json.loads(Path("fipi-inventory-position-quota.json").read_text(encoding="utf-8"))
           lines = [
               "# FIPI read-only per-position inventory",
               "",
@@ -127,7 +152,9 @@ jobs:
               "",
               f"**Totals:** {total_written} written tasks; {total_auto} deterministic mappings; {total_suggestions} unapproved review suggestions.",
               "",
-              "**Safety:** answer_keys_verified=false; sqlite_modified=false.",
+              f"**Quota (up to 100 verified tasks per official position):** {sum(value['selected_total'] for value in quota['subjects'].values())} selected; {sum(1 for value in quota['subjects'].values() for pos in value['positions'].values() if pos['shortfall'] > 0)} positions still below 100 in this sample.",
+              "",
+              "**Safety:** answer_keys_verified=false; sqlite_modified=false."
           ])
           summary = "\n".join(lines) + "\n"
           Path("fipi-inventory-summary.md").write_text(summary, encoding="utf-8")
@@ -142,6 +169,8 @@ jobs:
             fipi-inventory-classification.json
             fipi-inventory-review.csv
             fipi-inventory-position-counts.csv
+            fipi-inventory-position-quota.json
+            fipi-inventory-quota.csv
             fipi-inventory-quality.json
             fipi-inventory-summary.md
           if-no-files-found: error
