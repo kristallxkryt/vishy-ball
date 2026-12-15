@@ -331,7 +331,7 @@ def test_dry_run_reports_classified_and_suggested_tasks_by_exam_position(tmp_pat
     queue = {
         "subject_code": "demo",
         "items": [
-            {"qid": "Q1", "guid": "G1", "kes": ["Алгебра логики"]},
+            {"qid": "Q1", "guid": "G1", "kes": ["Таблицы истинности"]},
             {"qid": "Q2", "guid": "G2", "kes": ["Неизвестный код"], "question": "Таблицы истинности"},
         ],
     }
