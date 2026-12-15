@@ -245,8 +245,15 @@ def _parse_page(html: str) -> list[dict]:
         exam_number = None
         exam_number_source = None
         kes: list[str] = []
+        info_rows: list[dict[str, str]] = []
 
-        # Only explicit positions published on the official FIPI page are auto-accepted.
+        # Preserve official page attributes for diagnostics. Only exact numeric
+        # position attributes are eligible for automatic classification.
+        block_attributes = {
+            str(key): " ".join(value) if isinstance(value, list) else str(value)
+            for key, value in block.attrs.items()
+            if str(key).lower().startswith(("data-", "aria-"))
+        }
         for attr_name in ("data-exam-number", "data-task-number", "data-kim-number", "data-position"):
             raw_number = block.get(attr_name)
             match = re.fullmatch(r"\s*(\d{1,2})\s*", str(raw_number or ""))
@@ -256,26 +263,32 @@ def _parse_page(html: str) -> list[dict]:
                 break
 
         info = soup.find(id=f"i{qid}")
+        info_present = isinstance(info, Tag)
         if isinstance(info, Tag):
             for row in info.select("table tr"):
-                cells = row.find_all("td")
+                cells = row.find_all(["td", "th"])
                 if len(cells) < 2:
                     continue
                 label = cells[0].get_text(" ", strip=True).lower().rstrip(":")
                 value = cells[1].get_text(" ", strip=True)
+                if not label and not value:
+                    continue
+                info_rows.append({"label": label, "value": value})
                 if "тип ответа" in label:
                     answer_type = value
                 elif any(marker in label for marker in (
                     "номер задания", "позиция в ким", "номер в ким",
-                    "номер задания в ким", "позиция задания"
+                    "номер задания в ким", "позиция задания", "позиция ким",
+                    "номер позиции", "позиция в экзаменационной работе"
                 )):
-                    match = re.fullmatch(r"\s*(\d{1,2})\s*", value)
+                    # Do not extract a number from arbitrary prose: only a
+                    # dedicated official position field with a numeric value.
+                    match = re.fullmatch(r"\s*(?:№\s*)?(\d{1,2})\s*", value)
                     if match:
                         exam_number = int(match.group(1))
                         exam_number_source = f"fipi_info_table:{label}"
                 elif "кэс" in label:
                     kes.append(value)
-
 
         fipi_interaction, options = _parse_fipi_interaction(block)
         tasks.append({
@@ -289,6 +302,9 @@ def _parse_page(html: str) -> list[dict]:
             "exam_number": exam_number,
             "exam_number_source": exam_number_source,
             "kes": kes,
+            "fipi_info_present": info_present,
+            "fipi_info_rows": info_rows,
+            "fipi_block_attributes": block_attributes,
         })
     return tasks
 
@@ -917,6 +933,9 @@ def _write_review_queue(
             "answer_type": task.get("answer_type", ""),
             "question": task.get("question", ""),
             "kes": task.get("kes", []),
+            "fipi_info_present": task.get("fipi_info_present", False),
+            "fipi_info_rows": task.get("fipi_info_rows", []),
+            "fipi_block_attributes": task.get("fipi_block_attributes", {}),
             "classification_status": "requires_review" if not exam_number or not topic else "classified",
         })
         # Already classified entries are retained for audit but do not require manual review.
@@ -929,6 +948,9 @@ def _write_review_queue(
             "parser_detected_exam_number": task.get("exam_number"),
             "question": task.get("question", ""),
             "kes": task.get("kes", []),
+            "fipi_info_present": task.get("fipi_info_present", False),
+            "fipi_info_rows": task.get("fipi_info_rows", []),
+            "fipi_block_attributes": task.get("fipi_block_attributes", {}),
         }
     payload = {
         "schema_version": 1,
