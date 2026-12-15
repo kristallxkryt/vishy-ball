@@ -609,7 +609,7 @@ def _auto_classify_unique_kes_positions(
     payload = json.loads(structure_file.read_text(encoding="utf-8"))
     subject = payload.get("subjects", {}).get(subject_code, {})
     code_to_targets: dict[str, set[tuple[int, str]]] = {}
-    code_pattern = re.compile(r"(?<!\d)(\d{1,2}\.\d{1,2}\.\d{1,2})(?!\d)")
+    code_pattern = re.compile(r"(?<!\d)(\d{1,2}(?:\.\d{1,2}){1,2})(?!\d)")
     for group in subject.get("exam_numbers", []):
         if not isinstance(group, dict) or not isinstance(group.get("exam_number"), int):
             continue
