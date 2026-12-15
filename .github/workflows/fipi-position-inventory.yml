@@ -1,0 +1,147 @@
+name: FIPI per-position inventory (read-only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      subject:
+        description: Subject to inventory
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - russian
+          - math-basic
+          - math-profile
+          - physics
+          - chemistry
+          - informatics
+          - biology
+          - history
+          - geography
+          - social-studies
+          - literature
+          - english
+          - german
+          - french
+          - spanish
+          - chinese
+      limit:
+        description: Maximum tasks to sample per subject (1–5000)
+        type: number
+        required: true
+        default: 1000
+      delay:
+        description: Delay between FIPI pages in seconds (minimum 1)
+        type: number
+        required: true
+        default: 2
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Fetch read-only sample queues
+        env:
+          SUBJECT: ${{ inputs.subject }}
+          LIMIT: ${{ inputs.limit }}
+          DELAY: ${{ inputs.delay }}
+        run: |
+          python scripts/import_fipi_bank.py --subjects "$SUBJECT" --limit "$LIMIT" --delay "$DELAY" --export-review-dir "$RUNNER_TEMP/fipi-inventory"
+      - name: Classify by official 2027 structure (no answer inference)
+        run: |
+          python scripts/auto_classify_fipi.py --input-dir "$RUNNER_TEMP/fipi-inventory" --output fipi-inventory-classification.json
+      - name: Export review and per-position distribution
+        run: |
+          python scripts/review_fipi_exceptions.py --input fipi-inventory-classification.json --export-csv fipi-inventory-review.csv
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("fipi-inventory-classification.json").read_text(encoding="utf-8"))
+          with Path("fipi-inventory-position-counts.csv").open("w", newline="", encoding="utf-8-sig") as handle:
+              writer = csv.DictWriter(handle, fieldnames=[
+                  "subject", "exam_number", "auto_classified",
+                  "top_suggestion_only", "parser_detected_diagnostic"
+              ])
+              writer.writeheader()
+              for subject, stats in sorted(report.get("statistics", {}).items()):
+                  for exam_number, values in sorted(
+                      stats.get("by_exam_number", {}).items(),
+                      key=lambda pair: int(pair[0])
+                  ):
+                      writer.writerow({
+                          "subject": subject,
+                          "exam_number": exam_number,
+                          "auto_classified": values.get("auto_classified", 0),
+                          "top_suggestion_only": values.get("top_suggestion", 0),
+                          "parser_detected_diagnostic": values.get("parser_detected", 0),
+                      })
+          PY
+      - name: Validate inventory and generate summary
+        run: |
+          python scripts/validate_fipi_quality.py --structure data/bank/exam_structure_2027.json --classifications fipi-inventory-classification.json --rubrics data/bank/fipi_rubrics_2027.json --queues-dir "$RUNNER_TEMP/fipi-inventory" --report fipi-inventory-quality.json
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report = json.loads(Path("fipi-inventory-classification.json").read_text(encoding="utf-8"))
+          lines = [
+              "# FIPI read-only per-position inventory",
+              "",
+              "This report is a sample, not a complete census unless the FIPI listing ended before the requested limit.",
+              "No task corpus is uploaded; no SQLite import is performed; no answer keys are inferred.",
+              "",
+              "| Subject | Fetched | Written | Oral excluded | Auto-classified | Review suggestions |",
+              "|---|---:|---:|---:|---:|---:|",
+          ]
+          total_written = total_auto = total_suggestions = 0
+          for subject, stats in sorted(report.get("statistics", {}).items()):
+              fetched = int(stats.get("queue", 0))
+              oral = int(stats.get("oral_excluded", 0))
+              written = max(0, fetched - oral)
+              auto = int(stats.get("auto_classified", 0))
+              suggestions = int(stats.get("suggestions", 0))
+              total_written += written
+              total_auto += auto
+              total_suggestions += suggestions
+              lines.append(f"| {subject} | {fetched} | {written} | {oral} | {auto} | {suggestions} |")
+          lines.extend([
+              "",
+              f"**Totals:** {total_written} written tasks; {total_auto} deterministic mappings; {total_suggestions} unapproved review suggestions.",
+              "",
+              "**Safety:** answer_keys_verified=false; sqlite_modified=false.",
+          ])
+          summary = "\n".join(lines) + "\n"
+          Path("fipi-inventory-summary.md").write_text(summary, encoding="utf-8")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+              handle.write(summary)
+          PY
+      - name: Upload metadata-only inventory reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: fipi-per-position-inventory
+          path: |
+            fipi-inventory-classification.json
+            fipi-inventory-review.csv
+            fipi-inventory-position-counts.csv
+            fipi-inventory-quality.json
+            fipi-inventory-summary.md
+          if-no-files-found: error
