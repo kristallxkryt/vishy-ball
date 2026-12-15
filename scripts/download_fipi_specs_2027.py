@@ -32,7 +32,7 @@ ARCHIVES = {
     "spanish": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/iya_11_2027.zip",
     "chinese": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/kya_11_2027.zip",
 }
-MAX_ARCHIVE_BYTES = 30 * 1024 * 1024
+MAX_ARCHIVE_BYTES = 120 * 1024 * 1024
 MAX_PDF_BYTES = 20 * 1024 * 1024
 MAX_TOTAL_EXTRACTED_BYTES = 100 * 1024 * 1024
 
@@ -132,6 +132,8 @@ def main() -> int:
                 info = {"url": url, "status": "error", "error": str(exc)}
             manifest["archives"][name] = info
             print(f"{name}: {info['status']} ({len(info.get('pdfs', []))} PDF)")
+            if info.get("error"):
+                print(f"  Download error: {info['error']}")
             time.sleep(1)
     args.output.mkdir(parents=True, exist_ok=True)
     manifest_path = args.output / "manifest.json"
