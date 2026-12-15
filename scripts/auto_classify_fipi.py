@@ -1,9 +1,9 @@
 """Conservative, deterministic auto-classification for FIPI review queues.
 
-Accepts unique official KES-to-position matches and small sets of explicit
-literature and basic-math task forms stated in the official 2027 specifications.
-Ambiguous cases remain exceptions. This script never generates answer keys
-or writes to SQLite.
+Accepts unique official KES-to-position matches, using the official response
+format to disambiguate paired profile-math positions, and explicit literature
+and basic-math task forms from the 2027 specifications. Ambiguous cases remain
+exceptions. This script never generates answer keys or writes to SQLite.
 """
 from __future__ import annotations
 
@@ -626,7 +626,7 @@ def main() -> int:
         "schema_version": 1,
         "source": OFFICIAL_INDEX,
         "status": "provisional_automated_classification",
-        "policy": "Accepted mappings come only from unique official KES-to-position matches or explicit literature/basic-math task forms documented in official 2027 specifications. Ambiguous or unsupported cases remain exceptions. This is not a probability score or a claim that the answer is verified. Legacy mappings are never copied into this output because their review provenance is unknown.",
+        "policy": "Accepted mappings come only from unique official KES-to-position matches (using official profile-math answer format where needed) or explicit literature/basic-math task forms documented in official 2027 specifications. Ambiguous or unsupported cases remain exceptions. This is not a probability score or a claim that the answer is verified. Legacy mappings are never copied into this output because their review provenance is unknown.",
         "subjects": merged,
         "statistics": stats,
         "suggestions": suggestions,
