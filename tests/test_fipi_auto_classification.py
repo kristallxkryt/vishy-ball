@@ -591,3 +591,106 @@ def test_importer_accepts_official_literature_specification_task_form(tmp_path):
 
     loaded = importer._load_classifications(mappings_path, "literature", structure_path)
     assert loaded["Q-LIT-10"]["exam_number"] == 10
+
+
+
+def test_math_basic_specification_task_form_classifies_only_explicit_forms():
+    allowed = {
+        5: ["Вероятность"],
+        7: ["Функции и производная"],
+        17: ["Уравнения"],
+    }
+    titles = {number: topics[0] for number, topics in allowed.items()}
+
+    probability = classifier.classify_math_basic_task_form(
+        {
+            "answer_type": "Краткий ответ",
+            "question": "Найдите вероятность того, что событие произойдёт.",
+        },
+        allowed,
+        titles,
+    )
+    assert probability["exam_number"] == 5
+
+    equation = classifier.classify_math_basic_task_form(
+        {
+            "answer_type": "Краткий ответ",
+            "question": "Найдите корень уравнения 3x - 8 = 5.",
+        },
+        allowed,
+        titles,
+    )
+    assert equation["exam_number"] == 17
+
+    derivative = classifier.classify_math_basic_task_form(
+        {
+            "answer_type": "Краткий ответ",
+            "question": "Найдите значение производной по графику функции и касательной.",
+        },
+        allowed,
+        titles,
+    )
+    assert derivative["exam_number"] == 7
+
+    vague = classifier.classify_math_basic_task_form(
+        {"answer_type": "Краткий ответ", "question": "Найдите значение выражения."},
+        allowed,
+        titles,
+    )
+    assert vague is None
+
+    extended = classifier.classify_math_basic_task_form(
+        {"answer_type": "Развернутый ответ", "question": "Найдите вероятность события."},
+        allowed,
+        titles,
+    )
+    assert extended is None
+
+
+def test_subject_aware_classifier_uses_basic_math_specification_rule():
+    allowed = {5: ["Вероятность"]}
+    entry, status = classifier.classify_item(
+        {
+            "answer_type": "Краткий ответ",
+            "question": "Найдите вероятность того, что событие произойдёт.",
+            "kes": [],
+        },
+        allowed,
+        {5: "Вероятность"},
+        "math-basic",
+    )
+    assert status == "auto_classified_math_basic_specification"
+    assert entry["exam_number"] == 5
+    assert entry["classification_method"] == "official_math_basic_specification_task_form"
+
+
+def test_importer_accepts_official_basic_math_specification_task_form(tmp_path):
+    structure_path = tmp_path / "structure.json"
+    mappings_path = tmp_path / "mappings.json"
+    structure_path.write_text(json.dumps({
+        "subjects": {
+            "math-basic": {
+                "exam_numbers": [{
+                    "exam_number": 17,
+                    "title": "Уравнения",
+                    "topics": ["Рациональные и иррациональные уравнения"],
+                }]
+            }
+        }
+    }), encoding="utf-8")
+    mappings_path.write_text(json.dumps({
+        "subjects": {
+            "math-basic": {
+                "Q-MATH-17": {
+                    "exam_number": 17,
+                    "topic": "Уравнения",
+                    "source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip",
+                    "classification_method": "official_math_basic_specification_task_form",
+                    "validation_status": "auto_accepted_by_rule",
+                }
+            }
+        }
+    }), encoding="utf-8")
+
+    loaded = importer._load_classifications(mappings_path, "math-basic", structure_path)
+    assert loaded["Q-MATH-17"]["exam_number"] == 17
