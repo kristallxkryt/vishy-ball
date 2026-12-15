@@ -51,7 +51,7 @@ jobs:
 
           root = Path(os.environ["RUNNER_TEMP"]) / "vishy-ball-fipi-2027"
           report = json.loads((root / "position_evidence_report.json").read_text(encoding="utf-8"))
-          lines = ["## FIPI specification extraction", "", "| Subject | Document | Pages with text | Position references |", "|---|---|---:|---|"]
+          lines = ["## FIPI specification extraction", "", "| Subject | Document | Pages with text | Position references | Official plan |", "|---|---|---:|---|---|"]
           for document in report["documents"]:
               positions = []
               for item in document.get("positions", []):
