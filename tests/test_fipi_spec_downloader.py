@@ -3,7 +3,7 @@ from __future__ import annotations
 import io
 import zipfile
 
-from scripts.download_fipi_specs_2027 import _is_specification_document, _safe_pdf_name, extract_pdfs
+from scripts.download_fipi_specs_2027 import ARCHIVES, _is_specification_document, _safe_pdf_name, extract_pdfs
 
 
 def test_safe_pdf_name_rejects_path_traversal_and_non_pdf():
@@ -201,3 +201,13 @@ def test_literature_specification_parser_extracts_all_five_task_groups():
     ]
     assert validate_literature_task_groups(groups)["numbers_complete"] is True
     assert all(group["direct_qid_mapping"] is False for group in groups)
+
+
+def test_downloader_covers_all_available_official_subject_archives():
+    expected = {
+        "mathematics", "physics", "chemistry", "informatics", "biology",
+        "history", "geography", "social-studies", "literature", "english",
+        "german", "french", "spanish", "chinese",
+    }
+    assert set(ARCHIVES) == expected
+    assert all(url.startswith("https://doc.fipi.ru/") for url in ARCHIVES.values())
