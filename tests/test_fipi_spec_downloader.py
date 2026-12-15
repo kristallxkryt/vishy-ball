@@ -82,7 +82,7 @@ def test_download_archive_rejects_redirects_outside_fipi(tmp_path):
             return None
 
         def iter_bytes(self):
-            yield b"PK\\x03\\x04payload"
+            yield bytes((80, 75, 3, 4)) + b"payload"
 
     class FakeClient:
         def stream(self, *args, **kwargs):
@@ -94,7 +94,7 @@ def test_download_archive_rejects_redirects_outside_fipi(tmp_path):
 
 
 def test_download_archive_saves_bytes_and_sha256(tmp_path):
-    payload = b"PK\\x03\\x04test archive payload"
+    payload = bytes((80, 75, 3, 4)) + b"test archive payload"
 
     class FakeResponse:
         url = "https://doc.fipi.ru/archive.zip"
