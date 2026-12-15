@@ -19,7 +19,7 @@ class ExamStructureAuditTests(unittest.TestCase):
         errors, reports = audit_structure(payload)
         self.assertEqual(errors, [])
         self.assertEqual(len(reports), 16)
-        self.assertEqual(sum(row["exam_numbers"] for row in reports), 421)
+        self.assertEqual(sum(row["exam_numbers"] for row in reports), 450)
 
     def test_reports_missing_subjects(self):
         errors, reports = audit_structure({"subjects": {}})
