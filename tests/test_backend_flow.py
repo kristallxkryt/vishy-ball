@@ -1034,3 +1034,53 @@ def test_public_registration_can_create_teacher_but_not_admin():
             },
         )
         assert forbidden.status_code == 422, forbidden.text
+
+def test_admin_user_filters_and_role_change_revokes_sessions():
+    with TestClient(app) as client:
+        admin = register_and_login(client, "student")
+        teacher = register_and_login(client, "teacher")
+        student = register_and_login(client, "student")
+
+        with get_connection() as connection:
+            connection.execute(
+                "UPDATE auth_users SET role = 'admin' WHERE id = ?",
+                (admin["id"],),
+            )
+
+        teachers = client.get(
+            f"/api/users?role=teacher&status=active&q={teacher['username']}",
+            headers=admin["headers"],
+        )
+        assert teachers.status_code == 200, teachers.text
+        teacher_rows = teachers.json()["users"]
+        assert any(item["id"] == teacher["id"] for item in teacher_rows)
+        assert all(item["role"] == "teacher" and item["is_active"] for item in teacher_rows)
+
+        blocked = client.patch(
+            f"/api/users/{student['id']}/status",
+            headers=admin["headers"],
+            json={"is_active": False},
+        )
+        assert blocked.status_code == 200, blocked.text
+
+        blocked_rows = client.get(
+            f"/api/users?status=blocked&q={student['username']}",
+            headers=admin["headers"],
+        )
+        assert blocked_rows.status_code == 200, blocked_rows.text
+        assert any(
+            item["id"] == student["id"] and not item["is_active"]
+            for item in blocked_rows.json()["users"]
+        )
+
+        changed_role = client.patch(
+            f"/api/users/{teacher['id']}/role",
+            headers=admin["headers"],
+            json={"role": "student"},
+        )
+        assert changed_role.status_code == 200, changed_role.text
+        assert changed_role.json()["revoked_sessions"] >= 1
+
+        old_session = client.get("/api/auth/me", headers=teacher["headers"])
+        assert old_session.status_code == 401
+
