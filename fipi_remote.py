@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from fastapi import HTTPException
+
 import truststore
 truststore.inject_into_ssl()
 
