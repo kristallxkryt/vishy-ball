@@ -759,6 +759,11 @@ def main() -> None:
         action="store_true",
         help="Записать полученные задания в SQLite. Без флага выполняется только предварительный просмотр.",
     )
+    parser.add_argument(
+        "--metadata-only",
+        action="store_true",
+        help="Не выводить текст заданий в консоль; подходит для read-only инвентаризации и CI.",
+    )
     args = parser.parse_args()
 
     if not 1 <= args.limit <= 5000:
@@ -846,7 +851,10 @@ def main() -> None:
             else:
                 total += len(written_tasks)
                 for task in written_tasks[:3]:
-                    print(f"  qid={task['qid']} · GUID={task['guid']} · {task['question'][:120]}")
+                    if args.metadata_only:
+                        print(f"  qid={task['qid']} · GUID={task['guid']} · KES={len(task.get('kes') or [])} · parser_position={task.get('parser_detected_exam_number')}")
+                    else:
+                        print(f"  qid={task['qid']} · GUID={task['guid']} · {task['question'][:120]}")
                 print(f"Предварительно найдено письменных: {len(written_tasks)}. Для записи добавьте --confirm-import.")
 
     if args.confirm_import:
