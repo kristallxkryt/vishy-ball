@@ -73,20 +73,20 @@ export default function CompilerPage() {
       if (!data || typeof data.type !== "string") return;
       if (data.type === "ready") {
         setRuntimeReady(true);
-        setOutput("Python готов. Можно запускать код.\\n");
+        setOutput("Python готов. Можно запускать код.\n");
       } else if (data.type === "stdout" || data.type === "stderr" || data.type === "error") {
         const value = typeof data.text === "string" ? data.text : "";
         if (data.type === "stdout") stdoutRef.current += value;
-        setOutput((current) => (current + (data.type === "error" ? value + "\\n" : value)).slice(-24000));
+        setOutput((current) => (current + (data.type === "error" ? value + "\n" : value)).slice(-24000));
       } else if (data.type === "done") {
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
         setBusy(false);
         const expected = expectedAtRunRef.current;
         if (expected.trim() !== "") {
-          const normalize = (value: string) => value.replace(/\\r\\n/g, "\\n").trimEnd();
+          const normalize = (value: string) => value.replace(/\r\n/g, "\n").trimEnd();
           const passed = normalize(stdoutRef.current) === normalize(expected);
-          setOutput((current) => current + (passed ? "\\n✓ Вывод совпадает с ожидаемым.\\n" : "\\n✗ Вывод отличается от ожидаемого.\\n"));
+          setOutput((current) => current + (passed ? "\n✓ Вывод совпадает с ожидаемым.\n" : "\n✗ Вывод отличается от ожидаемого.\n"));
         }
       }
     }
@@ -105,7 +105,7 @@ export default function CompilerPage() {
     setBusy(true);
     iframeRef.current?.contentWindow?.postMessage({ type: "run", code, stdin }, "*");
     timeoutRef.current = setTimeout(() => {
-      setOutput((current) => current + "\\nПревышено ограничение времени (8 секунд). Среда перезапущена.\\n");
+      setOutput((current) => current + "\nПревышено ограничение времени (8 секунд). Среда перезапущена.\n");
       setBusy(false);
       setRuntimeReady(false);
       timeoutRef.current = null;
@@ -119,7 +119,7 @@ export default function CompilerPage() {
     stdoutRef.current = "";
     setRuntimeReady(false);
     setBusy(false);
-    setOutput("Перезапускаем изолированную среду Python…\\n");
+    setOutput("Перезапускаем изолированную среду Python…\n");
     setRuntimeKey((value) => value + 1);
   }
 
