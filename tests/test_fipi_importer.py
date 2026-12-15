@@ -808,3 +808,55 @@ def test_unknown_present_fipi_form_is_not_assumed_to_be_raw_text():
     assert task_type == "text"
     assert config["grading"]["mode"] == "manual"
     assert answer == ""
+
+
+
+def test_fipi_parser_preserves_all_info_rows_and_diagnostic_attributes():
+    html = """
+    <html><body>
+      <div class="qblock" id="qmeta" data-position="12" data-custom-tag="official">
+        <input type="hidden" name="guid" value="GUIDMETA" />
+        <table><tr><td class="cell_0">Условие задания.</td></tr></table>
+      </div>
+      <div id="imeta"><table>
+        <tr><th>Тип ответа</th><th>Краткий ответ</th></tr>
+        <tr><td>Номер задания в КИМ</td><td>12</td></tr>
+        <tr><td>Дополнительное поле</td><td>Значение для диагностики</td></tr>
+        <tr><td>КЭС</td><td>1.2</td></tr>
+      </table></div>
+    </body></html>
+    """
+    task = _parse_page(html)[0]
+
+    assert task["exam_number"] == 12
+    assert task["exam_number_source"] == "fipi_page_attribute:data-position"
+    assert task["fipi_info_present"] is True
+    assert {"label": "дополнительное поле", "value": "Значение для диагностики"} in task["fipi_info_rows"]
+    assert task["fipi_block_attributes"]["data-custom-tag"] == "official"
+
+
+def test_review_queue_exports_fipi_diagnostic_metadata(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _write_review_queue
+
+    target = _write_review_queue(
+        tmp_path,
+        "math-basic",
+        [{
+            "qid": "q-meta",
+            "guid": "GUID-META",
+            "answer_type": "Краткий ответ",
+            "question": "Условие.",
+            "kes": ["1.2"],
+            "fipi_info_present": True,
+            "fipi_info_rows": [{"label": "дополнительное поле", "value": "позиция 4"}],
+            "fipi_block_attributes": {"data-custom": "source-value"},
+        }],
+    )
+    payload = json.loads(target.read_text(encoding="utf-8"))
+    item = payload["items"][0]
+
+    assert item["fipi_info_present"] is True
+    assert item["fipi_info_rows"][0]["value"] == "позиция 4"
+    assert item["fipi_block_attributes"]["data-custom"] == "source-value"
+    assert payload["subjects"]["math-basic"]["q-meta"]["fipi_info_rows"] == item["fipi_info_rows"]
