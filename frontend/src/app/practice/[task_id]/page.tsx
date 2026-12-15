@@ -188,7 +188,7 @@ export default function PracticePage() {
             ) : (
               <div className="mt-8">
                 <label htmlFor="answer" className="mb-2 block text-sm font-bold">Твой ответ</label>
-                <textarea id="answer" value={answer} onChange={(event) => setAnswer(event.target.value)} rows={3} placeholder="Введи ответ здесь…" className="w-full rounded-2xl border border-white/10 bg-[#171e27] p-4 text-sm leading-6 outline-none transition placeholder:text-muted focus:border-lime/50" />
+                <textarea id="answer" value={answer} onChange={(event) => setAnswer(event.target.value)} rows={3} placeholder={task.subject_code === "informatics" && task.exam_number === 27 ? "Два числа в одной строке через пробел…" : "Введи ответ здесь…"} className="w-full rounded-2xl border border-white/10 bg-[#171e27] p-4 text-sm leading-6 outline-none transition placeholder:text-muted focus:border-lime/50" />
               </div>
             )}
 
