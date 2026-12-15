@@ -2,6 +2,16 @@ from __future__ import annotations
 
 import zipfile
 
+from scripts.download_fipi_specs_2027 import (
+    ARCHIVES,
+    _is_specification_document,
+    _safe_pdf_name,
+    download_archive,
+    extract_pdfs,
+)rom __future__ import annotations
+
+import zipfile
+
 from scripts.download_fipi_specs_2027 import (\n    ARCHIVES,\n    _is_specification_document,\n    _safe_pdf_name,\n    download_archive,\n    extract_pdfs,\n)
 
 
