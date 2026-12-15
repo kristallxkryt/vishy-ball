@@ -6,6 +6,7 @@ from pathlib import Path
 from scripts.import_fipi_bank import (
     _auto_classify_official_page_positions,
     _auto_classify_unique_kes_positions,
+    _load_classifications,
 )
 
 
