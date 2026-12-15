@@ -612,6 +612,26 @@
       "read_only": true,
       "sqlite_modified": false,
       "note": "The workflow is committed on development and performs a read-only sample of 10 tasks per subject. The weekly cron will not execute until this workflow exists on the repository default branch; manual dispatch can be selected on development. No dispatch action is available in this integration session."
+    },
+    "position_inventory": {
+      "status": "workflow_ready_pending_dispatch",
+      "workflow": ".github/workflows/fipi-position-inventory.yml",
+      "default_limit_per_subject": 1000,
+      "maximum_limit_per_subject": 5000,
+      "minimum_page_delay_seconds": 1,
+      "modes": [
+        "single_subject",
+        "all_16_subjects"
+      ],
+      "sqlite_modified": false,
+      "task_text_uploaded": false,
+      "note": "The inventory workflow must be dispatched from GitHub Actions. Its sample counts are not yet available; current 100-item-per-subject review queues are not a full bank inventory."
+    },
+    "position_quota": {
+      "requested_per_exam_position": 100,
+      "status": "not_yet_verified",
+      "rule": "Select up to 100 only from deterministically classified or human-verified tasks; never fill a position with an unapproved suggestion.",
+      "availability_basis": "Requires the new read-only inventory workflow output."
     }
   }
 }
