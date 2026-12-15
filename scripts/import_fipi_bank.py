@@ -801,6 +801,8 @@ def main() -> None:
         parser.error("--limit должен быть от 1 до 5000 на предмет.")
     if args.metadata_only and args.confirm_import:
         parser.error("--metadata-only можно использовать только в режиме предварительного просмотра.")
+    if args.position_quota and args.allow_unclassified:
+        parser.error("--position-quota нельзя комбинировать с --allow-unclassified.")
     if args.delay < 1:
         parser.error("--delay не может быть меньше 1 секунды.")
 
