@@ -69,7 +69,7 @@ jobs:
       - name: Export review and per-position distribution
         run: |
           python scripts/review_fipi_exceptions.py --input fipi-inventory-classification.json --export-csv fipi-inventory-review.csv
-          python scripts/select_fipi_position_quotas.py --queues-dir "$RUNNER_TEMP/fipi-inventory" --classifications fipi-inventory-classification.json --limit-per-position 100 --output fipi-inventory-position-quota.json
+          python scripts/select_fipi_position_quotas.py --classifications fipi-inventory-classification.json --limit-per-position 100 --output fipi-inventory-position-quota.json
           python - <<'PY'
           import csv
           import json
