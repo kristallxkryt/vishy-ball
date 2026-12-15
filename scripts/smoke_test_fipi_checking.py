@@ -79,7 +79,7 @@ def run(subject_codes: list[str], sample_limit: int, delay: float) -> dict:
             with httpx.Client(
                 base_url=BASE_URL,
                 headers=headers,
-                timeout=httpx.Timeout(20.0, connect=8.0),
+                timeout=httpx.Timeout(10.0, connect=5.0),
                 follow_redirects=True,
                 verify=True,
             ) as client:
