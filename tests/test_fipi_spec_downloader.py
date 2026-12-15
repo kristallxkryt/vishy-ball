@@ -178,3 +178,26 @@ def test_math_exam_plan_parser_extracts_official_position_codes_and_scores():
     )
     assert validation["numbers_complete"] is True
     assert validation["direct_qid_mapping"] is False
+
+
+
+def test_literature_specification_parser_extracts_all_five_task_groups():
+    from scripts.analyze_fipi_spec_positions import (
+        parse_literature_task_groups,
+        validate_literature_task_groups,
+    )
+
+    pages = [
+        {"page": 7, "text": "Первый комплекс заданий (1–5). Задания 1–3 требуют краткого ответа."},
+        {"page": 9, "text": "Задания 4.1/4.2 и 5 требуют развёрнутого ответа."},
+        {"page": 9, "text": "Второй комплекс заданий (6–10). Задания 6–8 требуют краткого ответа."},
+        {"page": 9, "text": "Задания 9.1/9.2 и 10 требуют развёрнутого ответа."},
+        {"page": 10, "text": "Часть 2 содержит сочинения на выбор (11.1–11.5)."},
+    ]
+    groups = parse_literature_task_groups(pages)
+
+    assert [group["positions"] for group in groups] == [
+        [1, 2, 3], [4, 5], [6, 7, 8], [9, 10], [11]
+    ]
+    assert validate_literature_task_groups(groups)["numbers_complete"] is True
+    assert all(group["direct_qid_mapping"] is False for group in groups)
