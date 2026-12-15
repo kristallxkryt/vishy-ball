@@ -140,6 +140,8 @@ def _parse_fipi_interaction(block: Tag) -> tuple[dict, list[dict] | dict]:
                 if not value:
                     continue
                 option_label = option.get_text(" ", strip=True) or value
+                if value == "0" and option_label.strip().casefold() in {"—", "-", "выберите", "выберите вариант"}:
+                    continue
                 select_options.append({"value": value, "label": option_label})
                 matching_right.setdefault(value, {"id": value, "label": option_label})
             if not select_options:
