@@ -723,6 +723,61 @@ def calculate_rule_score(
 # CHECK ONE ANSWER
 # =========================================================
 
+
+def encode_fipi_answer(task_type: str, submitted: Any, config: dict) -> str:
+    """Encode structured UI answers exactly as the FIPI form expects."""
+    encoding = config.get("fipi_answer_encoding", "raw_text")
+    controls = config.get("fipi_controls", [])
+
+    if not isinstance(controls, list) or any(not isinstance(item, dict) for item in controls):
+        raise HTTPException(status_code=500, detail="Некорректная схема ответа ФИПИ.")
+
+    if encoding == "raw_text":
+        if not isinstance(submitted, str):
+            raise HTTPException(status_code=422, detail="Для этого задания нужен текстовый ответ.")
+        return submitted
+
+    if encoding == "binary_mask":
+        if task_type == "single_choice":
+            if not isinstance(submitted, str) or not submitted:
+                raise HTTPException(status_code=422, detail="Выбери один вариант ответа.")
+            selected = {submitted}
+        elif task_type == "multiple_choice":
+            if not isinstance(submitted, list) or not submitted or not all(isinstance(item, str) for item in submitted):
+                raise HTTPException(status_code=422, detail="Выбери один или несколько вариантов ответа.")
+            if len(submitted) != len(set(submitted)):
+                raise HTTPException(status_code=422, detail="В ответе есть повторяющиеся варианты.")
+            selected = set(submitted)
+        else:
+            raise HTTPException(status_code=500, detail="Тип выбора ФИПИ не совпадает с форматом ответа.")
+
+        allowed = {str(control.get("id", "")) for control in controls}
+        if not allowed or "" in allowed or not selected.issubset(allowed):
+            raise HTTPException(status_code=422, detail="Выбранный вариант отсутствует в исходной форме ФИПИ.")
+        return "".join("1" if str(control["id"]) in selected else "0" for control in controls)
+
+    if encoding == "concatenated_select_values":
+        if not isinstance(submitted, dict) or not all(isinstance(key, str) and isinstance(value, str) for key, value in submitted.items()):
+            raise HTTPException(status_code=422, detail="Заполни все поля соответствия.")
+        names = [str(control.get("name", "")) for control in controls]
+        if not names or any(not name for name in names) or set(submitted) != set(names):
+            raise HTTPException(status_code=422, detail="Заполни каждый пункт соответствия ровно один раз.")
+        encoded = []
+        for control in controls:
+            name = str(control["name"])
+            value = submitted[name]
+            allowed_values = {
+                str(option.get("value", ""))
+                for option in control.get("options", [])
+                if isinstance(option, dict)
+            }
+            if not value or value not in allowed_values:
+                raise HTTPException(status_code=422, detail=f"Недопустимый вариант соответствия для поля {name}.")
+            encoded.append(value)
+        return "".join(encoded)
+
+    raise HTTPException(status_code=500, detail="Неизвестный формат ответа ФИПИ.")
+
 def evaluate_answer(task, submitted: Any):
     """
     Возвращает результат проверки.
@@ -777,7 +832,8 @@ def evaluate_answer(task, submitted: Any):
         score = max_score if correct else 0.0
 
     elif grading["mode"] == "fipi_remote":
-        correct = check_fipi_remote(config, submitted)
+        fipi_answer = encode_fipi_answer(task_type, submitted, config)
+        correct = check_fipi_remote(config, fipi_answer)
         if correct is None:
             return {
                 "status": "pending_review",
