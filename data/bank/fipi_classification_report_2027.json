@@ -614,7 +614,7 @@
       "note": "The workflow is committed on development and performs a read-only sample of 10 tasks per subject. The weekly cron will not execute until this workflow exists on the repository default branch; manual dispatch can be selected on development. No dispatch action is available in this integration session."
     },
     "position_inventory": {
-      "status": "workflow_ready_pending_dispatch",
+      "status": "retrying_read_only",
       "workflow": ".github/workflows/fipi-position-inventory.yml",
       "default_limit_per_subject": 1000,
       "maximum_limit_per_subject": 5000,
@@ -625,7 +625,14 @@
       ],
       "sqlite_modified": false,
       "task_text_uploaded": false,
-      "note": "The inventory workflow must be dispatched from GitHub Actions. Its sample counts are not yet available; current 100-item-per-subject review queues are not a full bank inventory."
+      "note": "A first all-subject attempt hit a transient/blocked FIPI connection timeout. Importer now retries transient transport errors with bounded backoff and a 60-second timeout; a Russian-only 100-task connectivity check is running. The workflow uploads no question text and never passes --confirm-import.",
+      "workflow_run_id": 49625862934,
+      "last_attempt": {
+        "run_id": 49624773871,
+        "result": "failed_on_initial_fipi_connection_timeout",
+        "sqlite_modified": false,
+        "task_text_uploaded": false
+      }
     },
     "position_quota": {
       "requested_per_exam_position": 100,
