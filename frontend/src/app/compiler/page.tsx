@@ -51,10 +51,12 @@ window.addEventListener("message", event => {
   if (event.source !== parent || !event.data || event.data.type !== "run" || !worker) return;
   worker.postMessage({ type: "run", code: String(event.data.code || ""), stdin: String(event.data.stdin || "") });
 });
-window.addEventListener("beforeunload", () => {
+const cleanup = () => {
   if (worker) worker.terminate();
   if (workerUrl) URL.revokeObjectURL(workerUrl);
-});
+};
+window.addEventListener("pagehide", cleanup);
+window.addEventListener("beforeunload", cleanup);
 boot();
 </script>
 </body>
@@ -152,7 +154,7 @@ export default function CompilerPage() {
       <div className="mx-auto max-w-[1180px] px-5 py-8 sm:px-8 sm:py-11">
         <p className="eyebrow">ИНФОРМАТИКА · ПРАКТИКА КОДА</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-          <div><h1 className="text-3xl font-black sm:text-4xl">Python-песочница</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-muted">Запускай Python 3 прямо в браузере. Поддерживаются input(), вывод в консоль и проверка результата по ожидаемому выводу. Код выполняется в отдельном sandbox-iframe и не отправляется на сервер платформы.</p></div>
+          <div><h1 className="text-3xl font-black sm:text-4xl">Python-песочница</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-muted">Запускай Python 3 прямо в браузере. Поддерживаются input(), вывод в консоль и проверка результата по ожидаемому выводу. Код выполняется в отдельном Web Worker внутри sandbox-iframe и не отправляется на сервер платформы.</p></div>
           <span className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs text-muted"><span className={runtimeReady ? "h-2 w-2 rounded-full bg-slate-200" : "h-2 w-2 rounded-full bg-slate-500"} />{runtimeReady ? "Среда готова" : "Загрузка Python…"}</span>
         </div>
         <div className="mt-7 grid gap-4 lg:grid-cols-[1.15fr_.85fr]">
