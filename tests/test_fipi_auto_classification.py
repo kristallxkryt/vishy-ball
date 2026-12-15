@@ -307,3 +307,50 @@ def test_additional_domain_hints_cover_russian_literature_math_and_physics():
     }
     for subject, question in examples.items():
         assert classifier.domain_hint_tokens(subject, question), subject
+
+
+
+def test_dry_run_reports_classified_and_suggested_tasks_by_exam_position(tmp_path, monkeypatch):
+    import sys
+
+    input_dir = tmp_path / "queues"
+    input_dir.mkdir()
+    structure_path = tmp_path / "structure.json"
+    oral_path = tmp_path / "oral.json"
+    output_path = tmp_path / "auto.json"
+    structure = {
+        "subjects": {
+            "demo": {
+                "exam_numbers": [
+                    {"exam_number": 2, "title": "Алгебра логики", "topics": ["Таблицы истинности"]},
+                    {"exam_number": 3, "title": "Графики функций", "topics": ["Производная"]},
+                ]
+            }
+        }
+    }
+    queue = {
+        "subject_code": "demo",
+        "items": [
+            {"qid": "Q1", "guid": "G1", "kes": ["Алгебра логики"]},
+            {"qid": "Q2", "guid": "G2", "kes": ["Неизвестный код"], "question": "Таблицы истинности"},
+        ],
+    }
+    structure_path.write_text(json.dumps(structure), encoding="utf-8")
+    oral_path.write_text(json.dumps({"subjects": {}}), encoding="utf-8")
+    (input_dir / "demo_review_queue.json").write_text(json.dumps(queue), encoding="utf-8")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "auto_classify_fipi.py",
+            "--input-dir", str(input_dir),
+            "--structure", str(structure_path),
+            "--oral-classifications", str(oral_path),
+            "--output", str(output_path),
+        ],
+    )
+    assert classifier.main() == 0
+    result = json.loads(output_path.read_text(encoding="utf-8"))
+    by_position = result["statistics"]["demo"]["by_exam_number"]
+    assert by_position["2"]["auto_classified"] == 1
+    assert by_position["2"]["top_suggestion"] == 1
