@@ -865,8 +865,14 @@ def _auto_classify_unique_kes_positions(
             continue
         resolved_numbers: set[int] = set()
         unambiguous = True
+        answer_type = str(task.get("answer_type") or "").casefold().replace("ё", "е")
         for code in task_codes:
-            targets = code_to_numbers.get(code, set())
+            targets = set(code_to_numbers.get(code, set()))
+            if subject_code == "math-profile":
+                if "краткий ответ" in answer_type:
+                    targets = {number for number in targets if 1 <= number <= 12}
+                elif "развернут" in answer_type:
+                    targets = {number for number in targets if 13 <= number <= 19}
             if len(targets) != 1:
                 unambiguous = False
                 break
