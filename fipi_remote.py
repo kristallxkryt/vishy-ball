@@ -16,11 +16,10 @@ import httpx
 
 
 def check_fipi_remote(config: dict, submitted: Any) -> bool | None:
-    """Ask FIPI to validate one short answer; never retrieve or guess its key.
+    """Validate one FIPI short answer through a warmed PHP session.
 
-    Returns True/False for FIPI's explicit correct/incorrect statuses, or None
-    when the official service is unavailable or returns an unknown status.
-    TLS verification stays enabled. No answer is sent for manual/long-text tasks.
+    FIPI status 3 means correct and 2 means incorrect. Statuses 0/1 and every
+    unknown payload remain unverified; they never award points.
     """
     guid = str(config.get("fipi_guid", "")).strip()
     project = str(config.get("fipi_project", "")).strip()
@@ -36,32 +35,50 @@ def check_fipi_remote(config: dict, submitted: Any) -> bool | None:
             "AppleWebKit/537.36 (KHTML, like Gecko) "
             "Chrome/120.0.0.0 Safari/537.36"
         ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "ru-RU,ru;q=0.9",
     }
     try:
         with httpx.Client(
             base_url=base_url,
             headers=headers,
-            timeout=httpx.Timeout(12.0, connect=6.0),
+            timeout=httpx.Timeout(20.0, connect=8.0),
             follow_redirects=True,
             verify=True,
         ) as client:
-            page = client.get(
-                "questions.php",
-                params={"proj": project, "page": 0, "pagesize": 10},
+            # FIPI's solve.php relies on a PHP session initialized by visiting
+            # the bank, the selected project, and its questions page in order.
+            index_page = client.get("index.php")
+            index_page.raise_for_status()
+
+            project_page = client.get(
+                "index.php",
+                params={"proj": project},
             )
-            page.raise_for_status()
-            fields = {
-                "guid": (None, guid),
-                "answer": (None, submitted),
-                "ajax": (None, "1"),
-                "proj": (None, project),
-            }
+            project_page.raise_for_status()
+
+            questions_page = client.get(
+                "questions.php",
+                params={
+                    "proj": project,
+                    "page": 0,
+                    "pagesize": 5,
+                    "init_filter_themes": 1,
+                },
+            )
+            questions_page.raise_for_status()
+
             response = client.post(
                 "solve.php",
-                files=fields,
+                data={
+                    "proj": project,
+                    "guid": guid,
+                    "answer": submitted,
+                    "chkcode": "",
+                    "ajax": "1",
+                },
                 headers={
-                    "Referer": str(page.url),
+                    "Referer": str(questions_page.url),
                     "Origin": "https://ege.fipi.ru",
                 },
             )
@@ -70,11 +87,8 @@ def check_fipi_remote(config: dict, submitted: Any) -> bool | None:
     except (httpx.HTTPError, UnicodeError):
         return None
 
-    # FIPI solve.php status codes: 3 = correct, 2 = incorrect.
-    # Unknown statuses remain pending; never infer correctness.
     if status == "3":
         return True
     if status == "2":
         return False
     return None
-
