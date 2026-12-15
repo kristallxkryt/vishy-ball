@@ -668,6 +668,7 @@ def _write_review_queue(
     tasks: list[dict],
     oral_tasks: list[dict] | None = None,
     oral_classifications: dict[str, dict] | None = None,
+    classifications: dict[str, dict] | None = None,
 ) -> Path:
     """Write a local-only review file; this never imports tasks into SQLite."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -676,8 +677,15 @@ def _write_review_queue(
     )
     items = []
     classification_template: dict[str, dict] = {}
+    classifications = classifications or {}
+    unresolved_count = 0
     for task in tasks:
         qid = str(task["qid"])
+        classification = classifications.get(qid, {})
+        exam_number = classification.get("exam_number")
+        topic = classification.get("topic")
+        if not exam_number or not topic:
+            unresolved_count += 1
         items.append({
             "qid": qid,
             "guid": str(task["guid"]),
@@ -685,13 +693,15 @@ def _write_review_queue(
             "answer_type": task.get("answer_type", ""),
             "question": task.get("question", ""),
             "kes": task.get("kes", []),
+            "classification_status": "requires_review" if not exam_number or not topic else "classified",
         })
-        # The subjects mapping matches the importer's classification-file schema.
-        # Extra preview fields are ignored by _load_classifications.
+        # Already classified entries are retained for audit but do not require manual review.
         classification_template[qid] = {
-            "exam_number": None,
-            "topic": None,
-            "source_url": source_url,
+            "exam_number": exam_number,
+            "topic": topic,
+            "source_url": classification.get("source_url", source_url),
+            "classification_method": classification.get("classification_method", ""),
+            "validation_status": classification.get("validation_status", ""),
             "parser_detected_exam_number": task.get("exam_number"),
             "question": task.get("question", ""),
             "kes": task.get("kes", []),
@@ -699,10 +709,11 @@ def _write_review_queue(
     payload = {
         "schema_version": 1,
         "subject_code": subject_code,
-        "classification_status": "requires_human_review",
+        "classification_status": "requires_human_review" if unresolved_count else "fully_classified",
+        "unresolved_count": unresolved_count,
         "warning": (
-            "parser_detected_exam_number is diagnostic only. "
-            "Fill exam_number and topic only after checking the official specification."
+            "Only entries with classification_status=requires_review need attention. "
+            "parser_detected_exam_number is diagnostic only and is not accepted as proof."
         ),
         "subjects": {subject_code: classification_template},
         "items": items,
@@ -972,6 +983,12 @@ def main() -> None:
             oral_qids = set(oral_map) if isinstance(oral_map, dict) else set()
             written_tasks, oral_tasks = split_oral_tasks(tasks, oral_qids)
             print(f"Письменных заданий: {len(written_tasks)}; устная часть вынесена отдельно: {len(oral_tasks)}.")
+            classifications = _load_classifications(classification_path, code)
+            page_classifications = _auto_classify_official_page_positions(written_tasks, code)
+            kes_classifications = _auto_classify_unique_kes_positions(written_tasks, code)
+            automatic_classifications = {**kes_classifications, **page_classifications}
+            for qid, classification in automatic_classifications.items():
+                classifications.setdefault(qid, classification)
             if args.export_review_dir:
                 review_path = _write_review_queue(
                     Path(args.export_review_dir).resolve(),
@@ -979,18 +996,12 @@ def main() -> None:
                     written_tasks,
                     oral_tasks,
                     oral_map,
+                    classifications,
                 )
-                print(f"Очередь письменной классификации сохранена: {review_path}")
+                print(f"Очередь классификации сохранена: {review_path}")
                 if oral_tasks:
                     oral_path = review_path.with_name(f"{code}_oral_review_queue.json")
                     print(f"Очередь устной части сохранена отдельно: {oral_path}")
-
-            classifications = _load_classifications(classification_path, code)
-            page_classifications = _auto_classify_official_page_positions(written_tasks, code)
-            kes_classifications = _auto_classify_unique_kes_positions(written_tasks, code)
-            automatic_classifications = {**kes_classifications, **page_classifications}
-            for qid, classification in automatic_classifications.items():
-                classifications.setdefault(qid, classification)
             print(
                 f"Автоматически классифицировано по явному номеру ФИПИ: "
                 f"{len(page_classifications)}; по однозначному коду КЭС: "
