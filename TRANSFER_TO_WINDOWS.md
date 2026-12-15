@@ -41,7 +41,7 @@ python -m uvicorn main:app --reload
 
 ```powershell
 cd C:\Projects\vishy-ball\frontend
-Copy-Item .env.example .env.local -ErrorAction SilentlyContinue
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 npm run dev
 ```
 
