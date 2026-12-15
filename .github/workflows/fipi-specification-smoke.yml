@@ -84,3 +84,30 @@ jobs:
           else
             echo "Official FIPI archive host was not reachable from this runner. The tested local pipeline remains available for Windows."
           fi
+
+
+  windows-powershell-syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse PowerShell 5.1 preparation scripts
+        shell: powershell
+        run: |
+          $files = @(
+            "scripts/prepare_fipi_specs_2027.ps1",
+            "scripts/prepare_fipi_bank_2027.ps1"
+          )
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD $file),
+              [ref]$tokens,
+              [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_.ToString() }
+              exit 1
+            }
+            Write-Host "PowerShell syntax OK: $file"
+          }
