@@ -192,7 +192,8 @@
     "Updated the fallback ranker to consult question text when KES produces no usable candidate. Latest full queue run 48995266303 increased written-task suggestions from 501 to 544 while retaining 680/1423 deterministic mappings and 177 oral exclusions; 199 written exceptions remain without a useful suggestion.",
     "Added subject-specific keyword hints from official 2027 exam-structure topics for mathematics, physics, geography, literature and Russian. Current dry-run now provides a ranked candidate for 672 of 743 written exceptions (95.01% of all written tasks have either a deterministic mapping or at least one candidate); only 71 exceptions have no candidate. All candidate suggestions remain non-final and require human confirmation.",
     "Added Social Studies task 25 rubric (6 points, 3 criteria). The latest FIPI CI run 48995702966 passed all tests, all-16-subject dry-run and quality gate with 7 rubrics/32 criteria. A separate scheduled/manual live-FIPI workflow has been added; its first live run remains pending.",
-    "Latest full FIPI workflow run 49620934190 passed 64 automation tests, all-16-subject dry-run, CSV exception export, and quality gate. The artifact includes fipi-exceptions-review.csv with 672 review rows and original KES metadata; it is a review aid only and does not change SQLite. Latest frontend Python sandbox build checks are being run separately."
+    "Latest full FIPI workflow run 49620934190 passed 64 automation tests, all-16-subject dry-run, CSV exception export, and quality gate. The artifact includes fipi-exceptions-review.csv with 672 review rows and original KES metadata; it is a review aid only and does not change SQLite. Latest frontend Python sandbox build checks are being run separately.",
+    "Latest full-queue run 49621899147 passed all FIPI tests, read-only dry-run and quality gate after adding subject-specific hints for History, Biology, Chemistry, Informatics and Social Studies. Deterministic mappings remain 680/1423; ranked exception suggestions increased from 672 to 677, leaving 66 written exceptions without a candidate. The review CSV artifact contains 677 rows and original KES metadata; all suggestions remain human-confirmation-only."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -265,12 +266,12 @@
         "rubrics": 7,
         "criteria": 32
       },
-      "workflow_run_id": 49620934190,
+      "workflow_run_id": 49621899147,
       "review_csv_export": "success",
-      "review_csv_artifact_id": 16916783794
+      "review_csv_artifact_id": 16916509962
     },
     "last_dry_run": {
-      "workflow_run_id": 49620934190,
+      "workflow_run_id": 49621899147,
       "queue_branch": "main",
       "structure_branch": "development",
       "queue_files": 16,
@@ -280,11 +281,11 @@
       "auto_classified_written": 680,
       "written_exceptions": 743,
       "written_coverage_percent": 47.79,
-      "ranked_written_suggestions": 672,
+      "ranked_written_suggestions": 677,
       "strong_suggestions": 132,
       "medium_suggestions": 252,
-      "low_signal_suggestions": 288,
-      "written_exceptions_without_suggestion": 71,
+      "low_signal_suggestions": 293,
+      "written_exceptions_without_suggestion": 66,
       "quality_gate": "passed",
       "quality_gate_errors": 0,
       "validated_rubrics": {
@@ -293,10 +294,10 @@
         "criteria": 32
       },
       "sqlite_modified": false,
-      "note": "Latest complete read-only run 48995702966: oral-part QIDs are excluded using the separate official oral classification file. 680/1423 written tasks have deterministic mappings; 672 of the remaining 743 have ranked candidates. Candidates are not approved mappings. No SQLite was modified.",
-      "machine_coverage_with_candidate_percent": 95.01,
-      "review_csv_artifact_id": 16916783794,
-      "review_csv_rows": 672,
+      "note": "Latest full read-only run 49621899147 after expanded domain hints: 680/1423 written tasks have deterministic mappings; 677 of the remaining 743 have ranked candidates. 66 exceptions still have no candidate. Candidate suggestions are not approved mappings. No SQLite was modified.",
+      "machine_coverage_with_candidate_percent": 95.36,
+      "review_csv_artifact_id": 16916509962,
+      "review_csv_rows": 677,
       "review_csv_includes": [
         "subject_code",
         "qid",
@@ -394,10 +395,10 @@
         "written": 100,
         "auto_classified": 5,
         "exceptions": 95,
-        "suggestions": 92,
+        "suggestions": 95,
         "strong": 7,
         "medium": 50,
-        "low_signal": 35
+        "low_signal": 38
       },
       "informatics": {
         "queue": 100,
@@ -471,10 +472,10 @@
         "written": 100,
         "auto_classified": 53,
         "exceptions": 47,
-        "suggestions": 45,
+        "suggestions": 47,
         "strong": 14,
         "medium": 2,
-        "low_signal": 29
+        "low_signal": 31
       },
       "spanish": {
         "queue": 100,
@@ -529,15 +530,15 @@
       "review_priority": {
         "strong_candidate": 132,
         "medium_candidate": 252,
-        "low_signal": 288,
+        "low_signal": 293,
         "note": "Priority is lexical/subject-hint review ordering, not a probability and never auto-accepts a classification."
       },
       "ci_artifact": {
-        "run_id": 49620934190,
-        "artifact_id": 16916783794,
+        "run_id": 49621899147,
+        "artifact_id": 16916509962,
         "name": "fipi-auto-classification-dry-run",
         "review_csv": "fipi-exceptions-review.csv",
-        "rows": 672
+        "rows": 677
       }
     },
     "official_rubrics": {
@@ -575,7 +576,7 @@
       "checked_tasks": 1600,
       "checked_rubrics": 7,
       "checked_rubric_criteria": 32,
-      "checked_ranked_suggestions": 672
+      "checked_ranked_suggestions": 677
     },
     "oral_part_separation": {
       "source": "data/bank/fipi_oral_classifications.json",
