@@ -117,14 +117,16 @@ def _parse_page(html: str) -> list[dict]:
 
         answer_type = ""
         exam_number = None
+        exam_number_source = None
         kes: list[str] = []
 
-        # FIPI page revisions may expose the KIM position in data attributes.
+        # Only explicit positions published on the official FIPI page are auto-accepted.
         for attr_name in ("data-exam-number", "data-task-number", "data-kim-number", "data-position"):
             raw_number = block.get(attr_name)
             match = re.fullmatch(r"\s*(\d{1,2})\s*", str(raw_number or ""))
             if match:
                 exam_number = int(match.group(1))
+                exam_number_source = f"fipi_page_attribute:{attr_name}"
                 break
 
         info = soup.find(id=f"i{qid}")
@@ -144,6 +146,7 @@ def _parse_page(html: str) -> list[dict]:
                     match = re.fullmatch(r"\s*(\d{1,2})\s*", value)
                     if match:
                         exam_number = int(match.group(1))
+                        exam_number_source = f"fipi_info_table:{label}"
                 elif "кэс" in label:
                     kes.append(value)
 
@@ -155,6 +158,7 @@ def _parse_page(html: str) -> list[dict]:
             "media": media,
             "answer_type": answer_type,
             "exam_number": exam_number,
+            "exam_number_source": exam_number_source,
             "kes": kes,
         })
     return tasks
@@ -528,7 +532,10 @@ def _load_classifications(
         verified_by = str(entry.get("verified_by", "")).strip()
         provenance_is_valid = (
             validation_status == "auto_accepted_by_rule"
-            and method == "unique_official_kes_code_position"
+            and method in {
+                "unique_official_kes_code_position",
+                "official_fipi_page_position",
+            }
         ) or (
             review_status == "human_verified"
             and bool(verified_by)
@@ -543,6 +550,50 @@ def _load_classifications(
                 "classification_method": method or "human_verified",
                 "validation_status": validation_status or review_status,
             }
+    return result
+
+
+def _auto_classify_official_page_positions(
+    tasks: list[dict],
+    subject_code: str,
+    structure_path: Path | None = None,
+) -> dict[str, dict]:
+    """Accept only explicit KIM positions exposed by official FIPI pages; never infer from KES alone."""
+    structure_file = structure_path or (ROOT / "data" / "bank" / "exam_structure_2027.json")
+    if not structure_file.exists():
+        return {}
+    payload = json.loads(structure_file.read_text(encoding="utf-8"))
+    subject = payload.get("subjects", {}).get(subject_code, {})
+    groups = {
+        group.get("exam_number"): group
+        for group in subject.get("exam_numbers", [])
+        if isinstance(group, dict) and isinstance(group.get("exam_number"), int)
+    }
+    result: dict[str, dict] = {}
+    for task in tasks:
+        qid = str(task.get("qid") or "").strip()
+        number = task.get("exam_number")
+        source = str(task.get("exam_number_source") or "")
+        group = groups.get(number)
+        if (
+            not qid or not isinstance(number, int) or isinstance(number, bool)
+            or not source.startswith(("fipi_page_attribute:", "fipi_info_table:"))
+            or not isinstance(group, dict)
+        ):
+            continue
+        topics = group.get("topics")
+        if not isinstance(topics, list) or not topics:
+            continue
+        topic = str(topics[0]).strip()
+        if not topic:
+            continue
+        result[qid] = {
+            "exam_number": number,
+            "topic": topic,
+            "source_url": "https://ege.fipi.ru/bank/",
+            "classification_method": "official_fipi_page_position",
+            "validation_status": "auto_accepted_by_rule",
+        }
     return result
 
 
@@ -881,6 +932,13 @@ def main() -> None:
                     print(f"Очередь устной части сохранена отдельно: {oral_path}")
 
             classifications = _load_classifications(classification_path, code)
+            automatic_classifications = _auto_classify_official_page_positions(written_tasks, code)
+            for qid, classification in automatic_classifications.items():
+                classifications.setdefault(qid, classification)
+            print(
+                f"Автоматически классифицировано по явному номеру на странице ФИПИ: "
+                f"{len(automatic_classifications)}."
+            )
             import_tasks = written_tasks
             if quota_payload is not None:
                 import_tasks = _filter_tasks_by_position_quota(written_tasks, quota_payload, code)
