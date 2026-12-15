@@ -784,3 +784,27 @@ def test_importer_configures_structured_fipi_tasks_for_remote_checking():
     assert config["fipi_answer_encoding"] == "binary_mask"
     assert config["fipi_controls"] == task["fipi_interaction"]["controls"]
     assert answer == ""
+
+
+def test_unknown_present_fipi_form_is_not_assumed_to_be_raw_text():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    task_type, config, answer = _checking_for_task(
+        {
+            "qid": "UNKNOWN-FORM",
+            "guid": "0123456789ABCDEF0123456789ABCDEF",
+            "answer_type": "Краткий ответ",
+            "fipi_interaction": {
+                "kind": "unknown",
+                "answer_encoding": "unknown",
+                "controls": [],
+                "form_present": True,
+            },
+        },
+        {},
+        "PROJECT",
+    )
+
+    assert task_type == "text"
+    assert config["grading"]["mode"] == "manual"
+    assert answer == ""
