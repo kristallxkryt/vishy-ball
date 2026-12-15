@@ -63,6 +63,13 @@ jobs:
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
               handle.write(text + "\n")
           PY
+      - name: Upload temporary specification text for analysis
+        if: steps.extract.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fipi-spec-text-diagnostic
+          path: ${{ runner.temp }}/vishy-ball-fipi-2027/specification_text_report.json
+          retention-days: 1
       - name: Report source availability
         if: always()
         env:
