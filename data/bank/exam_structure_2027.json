@@ -307,7 +307,7 @@
     },
     "math-basic": {
       "name": "Математика (базовый уровень)",
-      "source": "https://tchk-center.ru/assets/blog/ege/matematika-bazovaya/specification.pdf",
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
       "exam_numbers": [
         {
           "exam_number": 1,
@@ -523,7 +523,7 @@
     },
     "math-profile": {
       "name": "Математика (профильный уровень)",
-      "source": "https://tchk-center.ru/assets/blog/ege-2027-math-profile-specification-fipi.pdf",
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
       "exam_numbers": [
         {
           "exam_number": 1,
