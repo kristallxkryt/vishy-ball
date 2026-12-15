@@ -54,7 +54,10 @@ def build_quota_report(
             continue
         official_positions = subject_structures[subject].get("exam_numbers", [])
         allowed_topics = {
-            group["exam_number"]: set(str(topic).strip() for topic in group.get("topics", []) if str(topic).strip())
+            group["exam_number"]: {
+                *(str(topic).strip() for topic in group.get("topics", []) if str(topic).strip()),
+                *([str(group.get("title") or "").strip()] if str(group.get("title") or "").strip() else []),
+            }
             for group in official_positions
             if isinstance(group, dict)
             and isinstance(group.get("exam_number"), int)
