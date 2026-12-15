@@ -626,6 +626,11 @@ def _auto_classify_unique_kes_positions(
             topic_text = str(topic).strip()
             for code in set(code_pattern.findall(topic_text)):
                 code_to_numbers.setdefault(code, set()).add(number)
+        explicit_codes = group.get("kes_codes", [])
+        if isinstance(explicit_codes, list):
+            for value in explicit_codes:
+                for code in set(code_pattern.findall(str(value))):
+                    code_to_numbers.setdefault(code, set()).add(number)
 
     result: dict[str, dict] = {}
     for task in tasks:
