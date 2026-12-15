@@ -12,7 +12,7 @@ import json
 import re
 import sys
 import unicodedata
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -400,6 +400,7 @@ def main() -> int:
             continue
         target = merged.setdefault(subject, {})
         counts: Counter[str] = Counter()
+        position_counts: dict[str, Counter[str]] = defaultdict(Counter)
         for item in queue.get("items", []):
             qid = str(item.get("qid", "")).strip()
             if not qid:
@@ -418,13 +419,18 @@ def main() -> int:
             if qid in target:
                 counts["already_classified"] += 1
                 continue
+            detected_position = item.get("parser_detected_exam_number")
+            if isinstance(detected_position, int) and not isinstance(detected_position, bool) and detected_position in allowed:
+                position_counts[str(detected_position)]["parser_detected"] += 1
             entry, status = classify_item(item, allowed)
             counts[status] += 1
             if entry:
                 target[qid] = entry
+                position_counts[str(entry["exam_number"])]["auto_classified"] += 1
             else:
                 ranked = suggest_candidates(item, structure, subject)
                 if ranked:
+                    position_counts[str(ranked[0]["exam_number"])]["top_suggestion"] += 1
                     top_score = ranked[0]["token_overlap_score"]
                     margin = top_score - ranked[1]["token_overlap_score"] if len(ranked) > 1 else top_score
                     priority = (
@@ -452,6 +458,10 @@ def main() -> int:
             "strong_suggestions": priority_counts.get("strong_candidate", 0),
             "medium_suggestions": priority_counts.get("medium_candidate", 0),
             "low_signal_suggestions": priority_counts.get("low_signal", 0),
+            "by_exam_number": {
+                number: dict(position_counts[number])
+                for number in sorted(position_counts, key=lambda value: int(value))
+            },
         }
 
     output = {
