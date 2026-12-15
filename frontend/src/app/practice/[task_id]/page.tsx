@@ -17,7 +17,7 @@ type Task = {
   task_type: string;
   exam_number: number | null;
   variant_label: string | null;
-  options: Option[];
+  options: unknown;
   media: Array<{ url?: string; alt?: string; type?: string }>;
 };
 type CheckResult = {
@@ -68,7 +68,7 @@ export default function PracticePage() {
   const isMultipleChoice = task?.task_type === "multiple_choice";
   const isStructured = task && ["matching", "ordering"].includes(task.task_type);
 
-  const normalizedOptions = useMemo(() => (task?.options || []).map((option, index) => ({
+  const normalizedOptions = useMemo(() => (Array.isArray(task?.options) ? task.options : []).map((option, index) => ({
     id: String(option.id ?? option.value ?? index + 1),
     label: String(option.label ?? option.text ?? option.content ?? option.value ?? option.id ?? `Вариант ${index + 1}`),
   })), [task]);
