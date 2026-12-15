@@ -87,7 +87,7 @@ def check_fipi_remote(config: dict, submitted: Any) -> bool | None:
                 },
             )
             response.raise_for_status()
-            status = response.content.decode("cp1251", errors="strict").strip().lstrip("\\ufeff")
+            status = response.content.decode("cp1251", errors="strict").strip()
     except (httpx.HTTPError, UnicodeError):
         return None
 
