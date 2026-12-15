@@ -12,14 +12,7 @@ if (-not (Test-Path $Python)) {
 
 Write-Host "Step 1/3: Download official FIPI 2027 archives..."
 & $Python (Join-Path $PSScriptRoot "download_fipi_specs_2027.py") --output $Output
-$DownloadExitCode = $LASTEXITCODE
-if (-not (Test-Path (Join-Path $Output "manifest.json"))) {
-    Write-Error "FIPI download did not produce a manifest."
-    exit 1
-}
-if ($DownloadExitCode -ne 0) {
-    Write-Warning "Some official archives were unavailable. Continuing with successfully downloaded subjects."
-}
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "Step 2/3: Extract searchable text from specification PDFs..."
 & $Python (Join-Path $PSScriptRoot "extract_fipi_spec_text.py") --input $Output
@@ -32,7 +25,3 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host "Preparation completed."
 Write-Host "Report: $Output\position_evidence_report.json"
 Write-Host "No SQLite database or task bank was modified."
-if ($DownloadExitCode -ne 0) {
-    Write-Warning "The report is partial. Check manifest.json for per-subject download errors."
-    exit 1
-}
