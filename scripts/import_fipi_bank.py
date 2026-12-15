@@ -597,6 +597,60 @@ def _auto_classify_official_page_positions(
     return result
 
 
+def _auto_classify_unique_kes_positions(
+    tasks: list[dict],
+    subject_code: str,
+    structure_path: Path | None = None,
+) -> dict[str, dict]:
+    """Accept KES mappings only when they resolve to one exact official position/topic."""
+    structure_file = structure_path or (ROOT / "data" / "bank" / "exam_structure_2027.json")
+    if not structure_file.exists():
+        return {}
+    payload = json.loads(structure_file.read_text(encoding="utf-8"))
+    subject = payload.get("subjects", {}).get(subject_code, {})
+    code_to_targets: dict[str, set[tuple[int, str]]] = {}
+    code_pattern = re.compile(r"(?<!\d)(\d{1,2}\.\d{1,2}\.\d{1,2})(?!\d)")
+    for group in subject.get("exam_numbers", []):
+        if not isinstance(group, dict) or not isinstance(group.get("exam_number"), int):
+            continue
+        number = group["exam_number"]
+        for topic in group.get("topics", []):
+            topic_text = str(topic).strip()
+            for code in set(code_pattern.findall(topic_text)):
+                code_to_targets.setdefault(code, set()).add((number, topic_text))
+
+    result: dict[str, dict] = {}
+    for task in tasks:
+        qid = str(task.get("qid") or "").strip()
+        raw_kes = task.get("kes", [])
+        if not qid or not isinstance(raw_kes, list) or not raw_kes:
+            continue
+        task_codes: set[str] = set()
+        for value in raw_kes:
+            task_codes.update(code_pattern.findall(str(value)))
+        if not task_codes:
+            continue
+        resolved: set[tuple[int, str]] = set()
+        unambiguous = True
+        for code in task_codes:
+            targets = code_to_targets.get(code, set())
+            if len(targets) != 1:
+                unambiguous = False
+                break
+            resolved.update(targets)
+        if not unambiguous or len(resolved) != 1:
+            continue
+        number, topic = next(iter(resolved))
+        result[qid] = {
+            "exam_number": number,
+            "topic": topic,
+            "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+            "classification_method": "unique_official_kes_code_position",
+            "validation_status": "auto_accepted_by_rule",
+        }
+    return result
+
+
 def split_oral_tasks(tasks: list[dict], oral_qids: set[str]) -> tuple[list[dict], list[dict]]:
     written: list[dict] = []
     oral: list[dict] = []
@@ -932,11 +986,15 @@ def main() -> None:
                     print(f"Очередь устной части сохранена отдельно: {oral_path}")
 
             classifications = _load_classifications(classification_path, code)
-            automatic_classifications = _auto_classify_official_page_positions(written_tasks, code)
+            page_classifications = _auto_classify_official_page_positions(written_tasks, code)
+            kes_classifications = _auto_classify_unique_kes_positions(written_tasks, code)
+            automatic_classifications = {**kes_classifications, **page_classifications}
             for qid, classification in automatic_classifications.items():
                 classifications.setdefault(qid, classification)
             print(
-                f"Автоматически классифицировано по явному номеру на странице ФИПИ: "
+                f"Автоматически классифицировано по явному номеру ФИПИ: "
+                f"{len(page_classifications)}; по однозначному коду КЭС: "
+                f"{len(kes_classifications)}; всего уникальных автоматических связок: "
                 f"{len(automatic_classifications)}."
             )
             import_tasks = written_tasks
