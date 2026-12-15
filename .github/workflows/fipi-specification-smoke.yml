@@ -58,10 +58,13 @@ jobs:
                   pages = sorted({str(evidence["page"]) for evidence in item.get("evidence", [])})
                   positions.append(f'{item["exam_number"]} (p. {", ".join(pages)})')
               plan = document.get("exam_plan_validation")
-              plan_summary = (
-                  f'{plan["positions_found"]}/{plan["expected_positions"]} complete={plan["numbers_complete"]}'
-                  if plan else "-"
-              )
+              literature_plan = document.get("literature_groups_validation")
+              if plan:
+                  plan_summary = f'{plan["positions_found"]}/{plan["expected_positions"]} complete={plan["numbers_complete"]}'
+              elif literature_plan:
+                  plan_summary = f'{literature_plan["positions_found"]}/{literature_plan["expected_positions"]} complete={literature_plan["numbers_complete"]}'
+              else:
+                  plan_summary = "-"
               lines.append(f'| {document["subject"]} | {document["file"]} | {document.get("pages_with_text", 0)} | {", ".join(positions) or "none"} | {plan_summary} |')
           text = "\n".join(lines)
           print(text)
