@@ -179,7 +179,8 @@ def build_report(text_report: dict, structure: dict) -> dict:
                     "matched_phrase": item["matched_phrase"],
                     "context": item["context"],
                 })
-        catalog = structure.get("subjects", {}).get(subject, {}).get("exam_numbers", [])
+        catalog_subject = subject
+        catalog = structure.get("subjects", {}).get(catalog_subject, {}).get("exam_numbers", [])
         allowed = {
             int(group["exam_number"]): group
             for group in catalog
@@ -196,7 +197,7 @@ def build_report(text_report: dict, structure: dict) -> dict:
                 "status": "evidence_found_needs_qid_match" if group else "number_not_in_catalog",
             })
         file_name = str(document.get("file") or "")
-        exam_plan = parse_math_exam_plan(document.get("pages", [])) if subject == "mathematics" and "спец" in file_name.casefold() else []
+        exam_plan = parse_math_exam_plan(document.get("pages", [])) if subject in {"math-basic", "math-profile"} and "спец" in file_name.casefold() else []
         literature_groups = parse_literature_task_groups(document.get("pages", [])) if subject == "literature" and "спец" in file_name.casefold() else []
         documents.append({
             "subject": subject,
