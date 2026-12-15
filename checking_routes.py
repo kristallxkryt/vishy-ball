@@ -1403,96 +1403,62 @@ def submit_assignment_for_checking(
     assignment_attempt_id: int,
     current_user=Depends(get_current_user)
 ):
-    """
-    Внутренний этап завершения назначенной работы.
-
-    Основной маршрут отправки:
-    POST /api/assignments/{assignment_id}/submit
-
-    Этот маршрут оставлен для внутренней интеграции
-    и прямого завершения попытки через checking.
-    """
-
     if current_user["role"] != "student":
-        raise HTTPException(
-            status_code=403,
-            detail="Доступ разрешён только ученикам."
-        )
+        raise HTTPException(status_code=403, detail="Доступ разрешён только ученикам.")
 
     with get_connection() as conn:
-        conn.execute("BEGIN IMMEDIATE")
-
-        attempt = get_assignment_attempt_for_checking(
-            conn,
-            assignment_attempt_id
-        )
-
+        attempt = get_assignment_attempt_for_checking(conn, assignment_attempt_id)
         if attempt["student_id"] != current_user["id"]:
-            raise HTTPException(
-                status_code=403,
-                detail="Это не ваша попытка."
-            )
-
+            raise HTTPException(status_code=403, detail="Это не ваша попытка.")
         membership = conn.execute("""
-            SELECT 1
-            FROM class_members
-            WHERE class_id = ?
-              AND student_id = ?
-              AND status = 'active'
-        """, (
-            attempt["class_id"],
-            current_user["id"]
-        )).fetchone()
-
+            SELECT 1 FROM class_members
+            WHERE class_id = ? AND student_id = ? AND status = 'active'
+        """, (attempt["class_id"], current_user["id"])).fetchone()
         if membership is None:
-            raise HTTPException(
-                status_code=403,
-                detail="Вы больше не состоите в этом классе."
-            )
+            raise HTTPException(status_code=403, detail="Вы больше не состоите в этом классе.")
 
-        # Закрытие назначения запрещает новые попытки,
-        # но не мешает завершить уже начатую работу.
+    prepared_grading = prepare_assignment_grading(
+        assignment_attempt_id=assignment_attempt_id,
+        user_id=current_user["id"],
+    )
+
+    submitted_at = now_iso()
+    with get_connection() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        attempt = get_assignment_attempt_for_checking(conn, assignment_attempt_id)
+        if attempt["student_id"] != current_user["id"]:
+            raise HTTPException(status_code=403, detail="Это не ваша попытка.")
+        if attempt["status"] != "in_progress":
+            raise HTTPException(status_code=409, detail="Эта попытка уже была отправлена.")
+        membership = conn.execute("""
+            SELECT 1 FROM class_members
+            WHERE class_id = ? AND student_id = ? AND status = 'active'
+        """, (attempt["class_id"], current_user["id"])).fetchone()
+        if membership is None:
+            raise HTTPException(status_code=403, detail="Вы больше не состоите в этом классе.")
+
         created_attempts = process_assignment_submission(
-            conn,
-            assignment_attempt_id
+            conn, assignment_attempt_id, prepared_results=prepared_grading
         )
-
-        submitted_at = now_iso()
-
         cursor = conn.execute("""
             UPDATE assignment_attempts
-            SET status = 'submitted',
-                submitted_at = ?
-            WHERE id = ?
-              AND status = 'in_progress'
-        """, (
-            submitted_at,
-            assignment_attempt_id
-        ))
-
+            SET status = 'submitted', submitted_at = ?
+            WHERE id = ? AND status = 'in_progress'
+        """, (submitted_at, assignment_attempt_id))
         if cursor.rowcount != 1:
-            raise HTTPException(
-                status_code=409,
-                detail="Попытка уже была отправлена."
-            )
-
-        finalize_assignment_attempt(
-            conn,
-            assignment_attempt_id
-        )
-
-        final_status = conn.execute("""
-            SELECT status
-            FROM assignment_attempts
-            WHERE id = ?
-        """, (assignment_attempt_id,)).fetchone()["status"]
+            raise HTTPException(status_code=409, detail="Попытка уже была отправлена.")
+        finalize_assignment_attempt(conn, assignment_attempt_id)
+        final_status = conn.execute(
+            "SELECT status FROM assignment_attempts WHERE id = ?",
+            (assignment_attempt_id,),
+        ).fetchone()["status"]
 
     return {
         "message": "Работа отправлена на проверку.",
         "assignment_attempt_id": assignment_attempt_id,
         "status": final_status,
         "submitted_at": submitted_at,
-        "tasks": created_attempts
+        "tasks": created_attempts,
     }
 
 
