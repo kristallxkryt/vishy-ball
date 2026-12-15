@@ -14,7 +14,7 @@ class UniqueKesClassificationTests(unittest.TestCase):
             "subjects": {
                 "demo": {
                     "exam_numbers": [
-                        {"exam_number": 1, "topics": ["1.1 Основы", "1.1.2 Частный код"]},
+                        {"exam_number": 1, "topics": ["3.5 Основы", "1.1.2 Частный код"]},
                         {"exam_number": 2, "topics": ["2.4 Другая тема"]},
                         {"exam_number": 3, "topics": ["1.1 Общая тема"]},
                     ]
@@ -34,7 +34,7 @@ class UniqueKesClassificationTests(unittest.TestCase):
         )
 
     def test_unique_two_level_code_is_accepted(self):
-        result = self.classify(["1.1"])
+        result = self.classify(["3.5"])
         self.assertEqual(result["q1"]["exam_number"], 1)
         self.assertEqual(
             result["q1"]["classification_method"],
