@@ -21,7 +21,7 @@ def read_json(path: Path) -> dict:
 def export_suggestions(payload: dict, output: Path, structure: dict) -> int:
     fields = [
         "subject_code", "qid", "exception_reason", "review_priority",
-        "parser_detected_exam_number", "kes_metadata",
+        "fipi_guid", "parser_detected_exam_number", "kes_metadata",
         "candidate_1_exam_number", "candidate_1_title", "candidate_1_official_topics", "candidate_1_evidence_source", "candidate_1_score", "candidate_1_terms",
         "candidate_2_exam_number", "candidate_2_title", "candidate_2_official_topics", "candidate_2_evidence_source", "candidate_2_score", "candidate_2_terms",
         "candidate_3_exam_number", "candidate_3_title", "candidate_3_official_topics", "candidate_3_evidence_source", "candidate_3_score", "candidate_3_terms",
@@ -38,6 +38,7 @@ def export_suggestions(payload: dict, output: Path, structure: dict) -> int:
                 "qid": qid,
                 "exception_reason": suggestion.get("exception_reason", ""),
                 "review_priority": priority,
+                "fipi_guid": suggestion.get("fipi_guid", ""),
                 "parser_detected_exam_number": suggestion.get("parser_detected_exam_number", ""),
                 "kes_metadata": " | ".join(str(value) for value in suggestion.get("kes_metadata", [])),
             }
