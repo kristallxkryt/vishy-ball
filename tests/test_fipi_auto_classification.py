@@ -354,3 +354,75 @@ def test_dry_run_reports_classified_and_suggested_tasks_by_exam_position(tmp_pat
     by_position = result["statistics"]["demo"]["by_exam_number"]
     assert by_position["2"]["auto_classified"] == 1
     assert by_position["2"]["top_suggestion"] == 1
+
+
+def test_importer_auto_accepts_explicit_fipi_page_position(tmp_path):
+    structure = {
+        "subjects": {
+            "demo": {
+                "exam_numbers": [
+                    {"exam_number": 1, "topics": ["Тема один"]}
+                ]
+            }
+        }
+    }
+    structure_path = tmp_path / "structure.json"
+    structure_path.write_text(json.dumps(structure), encoding="utf-8")
+    tasks = [{
+        "qid": "Q1",
+        "exam_number": 1,
+        "exam_number_source": "fipi_info_table:номер задания в ким",
+        "kes": [],
+    }]
+    result = importer._auto_classify_official_page_positions(
+        tasks, "demo", structure_path
+    )
+    assert result["Q1"]["exam_number"] == 1
+    assert result["Q1"]["topic"] == "Тема один"
+    assert result["Q1"]["classification_method"] == "official_fipi_page_position"
+
+
+def test_importer_does_not_infer_position_from_kes_without_explicit_metadata(tmp_path):
+    structure = {
+        "subjects": {
+            "demo": {
+                "exam_numbers": [
+                    {"exam_number": 1, "topics": ["Тема один"]}
+                ]
+            }
+        }
+    }
+    structure_path = tmp_path / "structure.json"
+    structure_path.write_text(json.dumps(structure), encoding="utf-8")
+    tasks = [{
+        "qid": "Q1",
+        "exam_number": None,
+        "exam_number_source": None,
+        "kes": ["1.1"],
+    }]
+    assert importer._auto_classify_official_page_positions(
+        tasks, "demo", structure_path
+    ) == {}
+
+
+def test_importer_rejects_explicit_position_outside_official_structure(tmp_path):
+    structure = {
+        "subjects": {
+            "demo": {
+                "exam_numbers": [
+                    {"exam_number": 1, "topics": ["Тема один"]}
+                ]
+            }
+        }
+    }
+    structure_path = tmp_path / "structure.json"
+    structure_path.write_text(json.dumps(structure), encoding="utf-8")
+    tasks = [{
+        "qid": "Q1",
+        "exam_number": 99,
+        "exam_number_source": "fipi_page_attribute:data-exam-number",
+        "kes": ["1.1"],
+    }]
+    assert importer._auto_classify_official_page_positions(
+        tasks, "demo", structure_path
+    ) == {}
