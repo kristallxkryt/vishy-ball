@@ -79,6 +79,7 @@ jobs:
           path: |
             ${{ runner.temp }}/vishy-ball-fipi-2027/specification_text_report.json
             ${{ runner.temp }}/vishy-ball-fipi-2027/manifest.json
+            ${{ runner.temp }}/vishy-ball-fipi-2027/position_evidence_report.json
           retention-days: 1
           if-no-files-found: warn
       - name: Report source availability
