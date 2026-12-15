@@ -1172,7 +1172,8 @@
         }
       ],
       "year": 2027,
-      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
+      "source_index_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "chemistry": {
       "name": "Химия",
@@ -1567,7 +1568,8 @@
           "to": 34,
           "answer_type": "extended"
         }
-      }
+      },
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "informatics": {
       "name": "Информатика",
@@ -1850,7 +1852,8 @@
           "to": 27,
           "answer_type": "short"
         }
-      }
+      },
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "biology": {
       "name": "Биология",
@@ -2196,7 +2199,8 @@
           "to": 28,
           "answer_type": "extended"
         }
-      }
+      },
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "history": {
       "name": "История",
@@ -2494,7 +2498,8 @@
           "to": 22,
           "answer_type": "extended"
         }
-      }
+      },
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "geography": {
       "name": "География",
@@ -2818,7 +2823,8 @@
           "to": 29,
           "answer_type": "extended"
         }
-      }
+      },
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "social-studies": {
       "name": "Обществознание",
@@ -3111,7 +3117,8 @@
           "to": 25,
           "answer_type": "extended"
         }
-      }
+      },
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "literature": {
       "name": "Литература",
@@ -3283,7 +3290,8 @@
           "to": 11,
           "answer_type": "extended"
         }
-      }
+      },
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "english": {
       "name": "Английский язык",
@@ -3724,7 +3732,8 @@
           "to": 4,
           "description": "Отдельная нумерация устной части."
         }
-      }
+      },
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "german": {
       "name": "Немецкий язык",
@@ -4165,7 +4174,8 @@
           "to": 4,
           "description": "Отдельная нумерация устной части."
         }
-      }
+      },
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "french": {
       "name": "Французский язык",
@@ -4606,7 +4616,8 @@
           "to": 4,
           "description": "Отдельная нумерация устной части."
         }
-      }
+      },
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "spanish": {
       "name": "Испанский язык",
@@ -5047,7 +5058,8 @@
           "to": 4,
           "description": "Отдельная нумерация устной части."
         }
-      }
+      },
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "chinese": {
       "name": "Китайский язык",
@@ -5401,7 +5413,8 @@
           "to": 3,
           "description": "Отдельная нумерация устной части."
         }
-      }
+      },
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     }
   },
   "metadata": {
