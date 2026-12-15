@@ -7,7 +7,6 @@ import { ArrowLeft, CheckCircle2, Code2, GraduationCap, Send, Target } from "luc
 import { apiRequest } from "@/lib/api";
 import StructuredTaskAnswer from "@/components/StructuredTaskAnswer";
 
-type Option = { id?: string | number; value?: string | number; label?: string; text?: string; content?: string };
 type Task = {
   id: number;
   subject_code: string;
