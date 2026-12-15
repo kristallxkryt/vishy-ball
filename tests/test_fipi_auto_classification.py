@@ -294,3 +294,16 @@ def test_new_subject_domain_hints_cover_history_biology_chemistry_informatics_an
     for subject, question in examples.items():
         hints = classifier.domain_hint_tokens(subject, question)
         assert len(hints) >= 2, subject
+
+
+
+def test_additional_domain_hints_cover_russian_literature_math_and_physics():
+    examples = {
+        "math-basic": "Вычислите значение выражения с логарифмами и корнями.",
+        "math-profile": "Решите уравнение с параметром.",
+        "physics": "Определите период механических колебаний маятника.",
+        "literature": "Определите размер стихотворения и особенности рифмовки.",
+        "russian": "Укажите слово с нарушением нормы ударения.",
+    }
+    for subject, question in examples.items():
+        assert classifier.domain_hint_tokens(subject, question), subject
