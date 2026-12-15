@@ -50,6 +50,20 @@ def validate_structure(payload: dict) -> tuple[list[str], list[str], dict]:
             if number in seen_numbers:
                 errors.append(f"{subject}: duplicate exam_number {number}")
             seen_numbers.add(number)
+            if subject == "informatics" and number == 27:
+                answer_format = group.get("answer_format")
+                if (
+                    not isinstance(answer_format, dict)
+                    or answer_format.get("kind") != "two_numbers_one_line"
+                    or answer_format.get("number_count") != 2
+                    or answer_format.get("line_count") != 1
+                    or answer_format.get("separator") != "single_space"
+                ):
+                    errors.append("informatics #27: missing or invalid 2027 single-line two-number answer format")
+                else:
+                    answer_source = urlparse(str(answer_format.get("source_url") or ""))
+                    if answer_source.scheme != "https" or answer_source.hostname not in TRUSTED_HOSTS:
+                        errors.append("informatics #27: answer-format source must be official FIPI HTTPS")
             topics = group.get("topics")
             if not isinstance(topics, list) or not topics:
                 errors.append(f"{subject} #{number}: topics must be a non-empty list")
