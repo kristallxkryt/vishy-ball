@@ -1184,3 +1184,49 @@ def test_practice_hint_then_solution_and_private_topic_statistics():
         assert other_stats.json()["total_answered"] == 0
         assert other_stats.json()["subjects"] == []
 
+
+
+
+def test_mock_exam_blocks_incomplete_or_wrong_answer_format_bank(tmp_path, monkeypatch):
+    structure = tmp_path / "exam_structure.json"
+    structure.write_text(json.dumps({
+        "subjects": {"russian": {"exam_numbers": [
+            {"exam_number": 77, "answer_type": "matching"},
+            {"exam_number": 78, "answer_type": "short"},
+        ]}}
+    }), encoding="utf-8")
+    monkeypatch.setattr(mock_exams_routes, "EXAM_STRUCTURE_PATH", structure)
+
+    with TestClient(app) as client:
+        student = register_and_login(client, "student")
+        with get_connection() as connection:
+            connection.execute(
+                """
+                INSERT INTO tasks (
+                    subject_code, topic, question, answer, task_type,
+                    exam_number, variant_label, is_active
+                )
+                VALUES ('russian', 'Тестовая тема', 'Тестовое условие', 'ответ',
+                        'text', 77, 'Неполный вариант', 1)
+                """
+            )
+
+        catalog = client.get(
+            "/api/mock-exams/russian",
+            headers=student["headers"],
+        )
+        assert catalog.status_code == 200, catalog.text
+        payload = catalog.json()
+        assert payload["bank_is_complete"] is False
+        assert payload["missing_numbers"] == [77, 78]
+        preset = next(item for item in payload["presets"] if item["variant_label"] == "Неполный вариант")
+        assert preset["is_complete"] is False
+        assert preset["missing_numbers"] == [77, 78]
+
+        generated = client.post(
+            "/api/mock-exams/russian/generate",
+            headers=student["headers"],
+            json={"mode": "bank_mix"},
+        )
+        assert generated.status_code == 409, generated.text
+        assert generated.json()["detail"]["missing_numbers"] == [77, 78]
