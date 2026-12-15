@@ -210,7 +210,7 @@ def test_question_text_fallback_only_suggests_and_never_auto_classifies():
         "subjects": {
             "demo": {
                 "exam_numbers": [
-                    {"exam_number": 2, "title": "Алгебра логики", "topics": ["Таблицы истинности"]},
+                    {"exam_number": 2, "title": "Алгебра логики", "topics": ["2.1 Алгебра логики", "Таблицы истинности"]},
                     {"exam_number": 3, "title": "Графики функций", "topics": ["Производная"]},
                 ]
             }
