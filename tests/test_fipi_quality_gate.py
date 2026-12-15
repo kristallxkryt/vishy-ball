@@ -293,3 +293,24 @@ def test_classification_quality_gate_accepts_official_literature_task_form():
     )
     assert errors == []
     assert counts["accepted_by_rule"] == 1
+
+
+
+def test_classification_quality_gate_accepts_official_basic_math_task_form():
+    structure = valid_structure()
+    structure["subjects"]["math-basic"]["exam_numbers"][0]["title"] = "Официальное название позиции"
+    entry = {
+        "exam_number": 1,
+        "topic": "Официальное название позиции",
+        "source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip",
+        "classification_method": "official_math_basic_specification_task_form",
+        "validation_status": "auto_accepted_by_rule",
+        "answer_key_verified": False,
+        "task_semantic_validation": "not_performed",
+    }
+    errors, counts = quality.validate_classifications(
+        {"subjects": {"math-basic": {"Q-MATH": entry}}},
+        structure,
+    )
+    assert errors == []
+    assert counts["accepted_by_rule"] == 1
