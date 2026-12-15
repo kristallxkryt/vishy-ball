@@ -860,3 +860,42 @@ def test_review_queue_exports_fipi_diagnostic_metadata(tmp_path):
     assert item["fipi_info_rows"][0]["value"] == "позиция 4"
     assert item["fipi_block_attributes"]["data-custom"] == "source-value"
     assert payload["subjects"]["math-basic"]["q-meta"]["fipi_info_rows"] == item["fipi_info_rows"]
+
+
+
+def test_importer_disambiguates_math_profile_kes_by_official_response_type(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _auto_classify_unique_kes_positions
+
+    structure_path = tmp_path / "math-profile-structure.json"
+    structure_path.write_text(json.dumps({
+        "subjects": {
+            "math-profile": {
+                "exam_numbers": [
+                    {
+                        "exam_number": 1,
+                        "title": "Планиметрия",
+                        "topics": ["Плоские геометрические фигуры"],
+                        "kes_codes": ["7.1"],
+                    },
+                    {
+                        "exam_number": 17,
+                        "title": "Планиметрия",
+                        "topics": ["Плоские геометрические фигуры"],
+                        "kes_codes": ["7.1"],
+                    },
+                ]
+            }
+        }
+    }), encoding="utf-8")
+    tasks = [
+        {"qid": "SHORT", "answer_type": "Краткий ответ", "kes": ["7.1"]},
+        {"qid": "EXTENDED", "answer_type": "Развернутый ответ", "kes": ["7.1"]},
+        {"qid": "UNKNOWN", "answer_type": "", "kes": ["7.1"]},
+    ]
+
+    result = _auto_classify_unique_kes_positions(tasks, "math-profile", structure_path)
+
+    assert result["SHORT"]["exam_number"] == 1
+    assert result["EXTENDED"]["exam_number"] == 17
+    assert "UNKNOWN" not in result
