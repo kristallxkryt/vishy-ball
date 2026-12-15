@@ -18,6 +18,9 @@ def extract_pdf(pdf_path: Path) -> dict:
     pages = []
     for page_number, page in enumerate(reader.pages, start=1):
         text = page.extract_text(extraction_mode="layout") or ""
+        if not text.strip():
+            # Some official PDFs contain rotated text blocks that layout mode skips.
+            text = page.extract_text() or ""
         text = re.sub(r"[ \t]+", " ", text)
         text = re.sub(r"\n{3,}", "\n\n", text).strip()
         if text:
