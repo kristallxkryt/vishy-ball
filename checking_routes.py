@@ -1162,6 +1162,7 @@ def prepare_assignment_grading(assignment_attempt_id: int, user_id: int):
         prepared.append({
             "task_id": task["task_id"],
             "submitted_answer": task["submitted_answer"],
+            "answer": task["answer"],
             "subject_code": task["subject_code"],
             "topic": task["topic"],
             "task_type": task["task_type"],
@@ -1279,6 +1280,7 @@ def process_assignment_submission(
             prepared = prepared_by_id[task["task_id"]]
             unchanged = (
                 prepared["submitted_answer"] == task["submitted_answer"]
+                and prepared["answer"] == task["answer"]
                 and prepared["subject_code"] == task["subject_code"]
                 and prepared["topic"] == task["topic"]
                 and prepared["task_type"] == task["task_type"]
