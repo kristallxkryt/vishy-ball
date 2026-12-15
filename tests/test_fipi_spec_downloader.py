@@ -47,3 +47,28 @@ def test_extract_pdfs_does_not_overwrite_duplicate_basenames(tmp_path):
     assert len(files) == 2
     assert len({item["file"] for item in files}) == 2
     assert sorted(path.read_bytes() for path in output.glob("*.pdf")) == sorted([first, second])
+
+
+
+def test_spec_pdf_text_extraction_keeps_page_numbers(monkeypatch, tmp_path):
+    import pypdf
+    from scripts.extract_fipi_spec_text import extract_pdf
+
+    class FakePage:
+        def __init__(self, value):
+            self.value = value
+
+        def extract_text(self, extraction_mode=None):
+            return self.value
+
+    class FakeReader:
+        def __init__(self, path):
+            self.pages = [FakePage("Задание 1\\nФормат ответа"), FakePage(""), FakePage("Задание 2")]
+
+    monkeypatch.setattr(pypdf, "PdfReader", FakeReader)
+    result = extract_pdf(tmp_path / "spec.pdf")
+
+    assert result["pages_total"] == 3
+    assert result["pages_with_text"] == 2
+    assert result["pages"][0]["page"] == 1
+    assert result["pages"][1]["page"] == 3
