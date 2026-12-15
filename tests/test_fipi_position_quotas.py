@@ -105,3 +105,63 @@ def test_quota_selector_accepts_official_position_title_as_canonical_topic():
     position = report["subjects"]["demo"]["positions"]["1"]
     assert position["available_verified"] == 1
     assert report["selected_qids"]["demo"]["1"] == ["Q1"]
+
+
+
+def test_completion_errors_reports_every_missing_subject_and_position():
+    structure = {
+        "subjects": {
+            "demo": {
+                "exam_numbers": [
+                    {"exam_number": 1, "title": "one", "topics": ["a"]},
+                    {"exam_number": 2, "title": "two", "topics": ["b"]},
+                ]
+            },
+            "missing": {
+                "exam_numbers": [{"exam_number": 1, "title": "one", "topics": ["a"]}]
+            },
+        }
+    }
+    report = selector.build_quota_report(
+        {
+            "subjects": {
+                "demo": {
+                    "Q1": {
+                        "exam_number": 1,
+                        "topic": "one",
+                        "classification_method": "unique_official_kes_code_position",
+                        "validation_status": "auto_accepted_by_rule",
+                    }
+                }
+            }
+        },
+        structure,
+    )
+    errors = selector.completion_errors(report, structure)
+    assert any("demo task 1: 1/100" in error for error in errors)
+    assert any("demo task 2: 0/100" in error for error in errors)
+    assert any("missing: no classification inventory" in error for error in errors)
+
+
+def test_completion_errors_is_empty_only_when_every_position_has_100():
+    structure = {
+        "subjects": {
+            "demo": {
+                "exam_numbers": [{"exam_number": 1, "title": "one", "topics": ["a"]}]
+            }
+        }
+    }
+    mappings = {
+        f"Q{index:03d}": {
+            "exam_number": 1,
+            "topic": "one",
+            "classification_method": "unique_official_kes_code_position",
+            "validation_status": "auto_accepted_by_rule",
+        }
+        for index in range(100)
+    }
+    report = selector.build_quota_report(
+        {"subjects": {"demo": mappings}},
+        structure,
+    )
+    assert selector.completion_errors(report, structure) == []
