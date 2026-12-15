@@ -14,14 +14,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from checking_routes import (
-    DB_PATH,
-    check_fipi_remote,
-    finalize_assignment_attempt,
-    update_progress,
-)
+from fipi_remote import check_fipi_remote
 
 ROOT = Path(__file__).resolve().parents[1]
+DB_PATH = ROOT / "users.db"
 
 
 def now_iso() -> str:
@@ -29,7 +25,10 @@ def now_iso() -> str:
 
 
 def get_pending(db_path: Path, limit: int) -> list[dict]:
-    with sqlite3.connect(db_path) as conn:
+    if not db_path.exists():
+        raise FileNotFoundError(f"Database not found: {db_path}")
+    read_uri = db_path.resolve().as_uri() + "?mode=ro"
+    with sqlite3.connect(read_uri, uri=True) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
             """
@@ -119,16 +118,43 @@ def apply_resolution(db_path: Path, attempt: dict, correct: bool) -> bool:
         if cursor.rowcount != 1:
             conn.rollback()
             return False
-        update_progress(
-            conn,
+        fully_correct = int(correct)
+        conn.execute("""
+            INSERT INTO user_progress (
+                user_id, subject_code, topic, total_answered,
+                correct_answers, updated_at, total_score, max_score
+            )
+            VALUES (?, ?, ?, 1, ?, ?, ?, ?)
+            ON CONFLICT(user_id, subject_code, topic)
+            DO UPDATE SET
+                total_answered = total_answered + 1,
+                correct_answers = correct_answers + excluded.correct_answers,
+                total_score = total_score + excluded.total_score,
+                max_score = max_score + excluded.max_score,
+                updated_at = excluded.updated_at
+        """, (
             current["user_id"],
-            task,
+            task["subject_code"],
+            task["topic"] or "Без темы",
+            fully_correct,
+            now,
             score,
             max_score,
-            now,
-        )
+        ))
         if current["assignment_attempt_id"] is not None:
-            finalize_assignment_attempt(conn, current["assignment_attempt_id"])
+            pending = conn.execute(
+                "SELECT COUNT(*) FROM task_attempts WHERE assignment_attempt_id = ? AND status = 'pending_review'",
+                (current["assignment_attempt_id"],),
+            ).fetchone()[0]
+            completed = conn.execute(
+                "SELECT COUNT(*) FROM task_attempts WHERE assignment_attempt_id = ? AND status IN ('checked', 'reviewed')",
+                (current["assignment_attempt_id"],),
+            ).fetchone()[0]
+            if pending == 0 and completed > 0:
+                conn.execute(
+                    "UPDATE assignment_attempts SET status = 'reviewed' WHERE id = ? AND status = 'submitted'",
+                    (current["assignment_attempt_id"],),
+                )
         conn.commit()
         return True
 
