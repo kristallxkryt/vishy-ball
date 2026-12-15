@@ -219,9 +219,16 @@ def get_official_exam_positions(subject_code: str) -> list[dict]:
 
 
 def task_matches_exam_position(task, expected_answer_type: str) -> bool:
-    """Keep extended-response tasks in extended positions and vice versa."""
-    is_extended_task = (task["task_type"] or "text") == "long_text"
-    return is_extended_task == (expected_answer_type == "extended")
+    """Match the bank's task format to the official answer format."""
+    task_type = task["task_type"] or "text"
+    allowed_types = {
+        "short": {"text", "multiple_choice", "ordering"},
+        "extended": {"long_text"},
+        "matching": {"matching"},
+        "single_choice": {"single_choice"},
+    }
+    expected = allowed_types.get(expected_answer_type)
+    return expected is not None and task_type in expected
 
 
 @router.get("/{subject_code}")
