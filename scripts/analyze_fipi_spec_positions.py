@@ -119,7 +119,7 @@ def parse_literature_task_groups(pages: list[dict]) -> list[dict]:
     )
     for rule in rules:
         for page in pages:
-            page_text = re.sub(r"\\s+", " ", str(page.get("text") or "").casefold().replace("ё", "е"))
+            page_text = re.sub(r"\s+", " ", str(page.get("text") or "").casefold().replace("ё", "е"))
             required = tuple(term.casefold().replace("ё", "е") for term in rule["required"])
             if all(term in page_text for term in required):
                 groups.append({
