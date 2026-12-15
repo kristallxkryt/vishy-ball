@@ -38,16 +38,40 @@ jobs:
         if: steps.download.outcome == 'success'
         run: python scripts/extract_fipi_spec_text.py --input "$RUNNER_TEMP/vishy-ball-fipi-2027"
       - name: Analyze official position references
-        if: steps.download.outcome == 'success'
+        id: analyze
+        if: steps.extract.outcome == 'success'
         run: python scripts/analyze_fipi_spec_positions.py --input "$RUNNER_TEMP/vishy-ball-fipi-2027"
+      - name: Summarize extracted specification metadata
+        if: steps.analyze.outcome == 'success'
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "vishy-ball-fipi-2027"
+          report = json.loads((root / "position_evidence_report.json").read_text(encoding="utf-8"))
+          lines = ["## FIPI specification extraction", "", "| Subject | Document | Pages with text | Position references |", "|---|---|---:|---|"]
+          for document in report["documents"]:
+              positions = []
+              for item in document.get("positions", []):
+                  pages = sorted({str(evidence["page"]) for evidence in item.get("evidence", [])})
+                  positions.append(f'{item["exam_number"]} (p. {", ".join(pages)})')
+              lines.append(f'| {document["subject"]} | {document["file"]} | {document.get("pages_total", 0)} | {", ".join(positions) or "none"} |')
+          text = "\n".join(lines)
+          print(text)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+              handle.write(text + "\n")
+          PY
       - name: Report source availability
         if: always()
         env:
           DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
           EXTRACT_OUTCOME: ${{ steps.extract.outcome }}
+          ANALYZE_OUTCOME: ${{ steps.analyze.outcome }}
         run: |
-          if [ "$DOWNLOAD_OUTCOME" = "success" ] && [ "$EXTRACT_OUTCOME" = "success" ]; then
-            echo "Official FIPI archives downloaded and their text layers extracted in the isolated runner."
+          if [ "$DOWNLOAD_OUTCOME" = "success" ] && [ "$EXTRACT_OUTCOME" = "success" ] && [ "$ANALYZE_OUTCOME" = "success" ]; then
+            echo "Official FIPI archives downloaded, text extracted, and position evidence indexed in the isolated runner."
           elif [ "$DOWNLOAD_OUTCOME" = "success" ]; then
             echo "Official FIPI archives downloaded, but PDF text extraction needs attention (for example, scanned or rotated pages)."
           else
