@@ -280,3 +280,17 @@ def test_math_domain_hints_rank_official_geometry_position():
     assert ranked
     assert ranked[0]["exam_number"] == 9
     assert ranked[0]["evidence_source"] == "question_text_fallback"
+
+
+
+def test_new_subject_domain_hints_cover_history_biology_chemistry_informatics_and_social_studies():
+    examples = {
+        "history": "В каком году произошла битва и кто командовал войском?",
+        "biology": "Определите генотип потомства при моногибридном скрещивании.",
+        "chemistry": "Определите степень окисления серы в соединении.",
+        "informatics": "Обработайте числовую последовательность и выполните сортировку.",
+        "social-studies": "Как изменятся спрос и предложение на рынке?",
+    }
+    for subject, question in examples.items():
+        hints = classifier.domain_hint_tokens(subject, question)
+        assert len(hints) >= 2, subject
