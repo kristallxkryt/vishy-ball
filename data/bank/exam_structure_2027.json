@@ -14,7 +14,10 @@
             "Средства связи предложений в тексте",
             "Смысловые отношения между предложениями"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "1.2"
+          ]
         },
         {
           "exam_number": 2,
@@ -24,7 +27,10 @@
             "Фразеологизмы",
             "Лексический анализ слова"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.3.1"
+          ]
         },
         {
           "exam_number": 3,
@@ -33,7 +39,14 @@
             "Функциональные стили речи",
             "Стилистические особенности текста"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "2.1",
+            "2.2",
+            "2.3",
+            "2.4",
+            "2.5"
+          ]
         },
         {
           "exam_number": 4,
@@ -42,7 +55,10 @@
             "Орфоэпические нормы",
             "Постановка ударения"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.2.3"
+          ]
         },
         {
           "exam_number": 5,
@@ -51,7 +67,10 @@
             "Паронимы",
             "Употребление паронимов"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.3.3"
+          ]
         },
         {
           "exam_number": 6,
@@ -61,7 +80,10 @@
             "Тавтология",
             "Плеоназм"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.3.3"
+          ]
         },
         {
           "exam_number": 7,
@@ -72,7 +94,20 @@
             "Формы числительных и местоимений",
             "Формы глаголов и причастий"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.5.2",
+            "3.5.3",
+            "3.5.4",
+            "3.5.5",
+            "3.5.6",
+            "3.4.2",
+            "3.6.3",
+            "3.6.4",
+            "3.6.5",
+            "3.6.6",
+            "3.6.7"
+          ]
         },
         {
           "exam_number": 8,
@@ -85,7 +120,14 @@
             "Построение сложных предложений",
             "Прямая и косвенная речь"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.6.3",
+            "3.6.4",
+            "3.6.5",
+            "3.6.6",
+            "3.6.7"
+          ]
         },
         {
           "exam_number": 9,
@@ -95,7 +137,10 @@
             "Чередующиеся гласные в корне",
             "Проверяемые и непроизносимые согласные в корне"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.7.2"
+          ]
         },
         {
           "exam_number": 10,
@@ -105,7 +150,11 @@
             "Правописание приставок",
             "Ы и И после приставок"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.7.3",
+            "3.7.4"
+          ]
         },
         {
           "exam_number": 11,
@@ -117,7 +166,10 @@
             "Суффиксы наречий",
             "Правописание суффиксов различных частей речи"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.7.5"
+          ]
         },
         {
           "exam_number": 12,
@@ -128,7 +180,11 @@
             "Суффиксы деепричастий",
             "Окончания частей речи"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.7.5",
+            "3.7.8"
+          ]
         },
         {
           "exam_number": 13,
@@ -138,7 +194,10 @@
             "НИ с разными частями речи",
             "Различение НЕ и НИ"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.7.7"
+          ]
         },
         {
           "exam_number": 14,
@@ -150,7 +209,10 @@
             "Пол- и полу-",
             "Производные предлоги и союзы"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.7.9"
+          ]
         },
         {
           "exam_number": 15,
@@ -161,7 +223,10 @@
             "Н и НН в отглагольных прилагательных",
             "Н и НН в наречиях"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.7.6"
+          ]
         },
         {
           "exam_number": 16,
@@ -172,7 +237,11 @@
             "Границы частей сложного предложения",
             "Союз И между однородными членами и частями сложного предложения"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.8.4",
+            "3.8.7"
+          ]
         },
         {
           "exam_number": 17,
@@ -185,7 +254,10 @@
             "Уточняющие и пояснительные конструкции",
             "Сравнительные обороты"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.8.5"
+          ]
         },
         {
           "exam_number": 18,
@@ -196,7 +268,10 @@
             "Междометия и звукоподражательные слова",
             "Вставные конструкции"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.8.6"
+          ]
         },
         {
           "exam_number": 19,
@@ -206,7 +281,10 @@
             "Сложноподчинённое предложение",
             "Бессоюзное сложное предложение"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.8.7"
+          ]
         },
         {
           "exam_number": 20,
@@ -216,7 +294,10 @@
             "Союзная и бессоюзная связь",
             "Схемы сложных предложений с разными видами связи"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.8.8"
+          ]
         },
         {
           "exam_number": 21,
@@ -226,7 +307,10 @@
             "Пунктуация в осложнённом предложении",
             "Пунктуация в сложном предложении"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.8.1"
+          ]
         },
         {
           "exam_number": 22,
@@ -237,7 +321,12 @@
             "Синтаксические средства выразительности",
             "Фонетические средства выразительности"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.2.2",
+            "3.3.2",
+            "3.6.2"
+          ]
         },
         {
           "exam_number": 23,
@@ -247,7 +336,10 @@
             "Композиция и микротемы текста",
             "Информация в тексте"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "1.4"
+          ]
         },
         {
           "exam_number": 24,
@@ -257,7 +349,10 @@
             "Подтекстовая информация",
             "Концептуальная информация"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "1.3"
+          ]
         },
         {
           "exam_number": 25,
@@ -267,7 +362,10 @@
             "Фразеологические единицы",
             "Лексические нормы употребления"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "3.3.1"
+          ]
         },
         {
           "exam_number": 26,
@@ -277,7 +375,10 @@
             "Логические отношения между предложениями",
             "Последовательность и связность текста"
           ],
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "1.2"
+          ]
         },
         {
           "exam_number": 27,
@@ -288,7 +389,11 @@
             "Собственное отношение и аргументация",
             "Композиция и речевое оформление сочинения"
           ],
-          "answer_type": "extended"
+          "answer_type": "extended",
+          "kes_codes": [
+            "1.4",
+            "1.5"
+          ]
         }
       ],
       "part_structure": {
@@ -303,7 +408,9 @@
           "answer_type": "extended"
         }
       },
-      "structure_status": "2027 task numbering 1-27; task 27 is extended response"
+      "structure_status": "2027 task numbering 1-27; task 27 is extended response",
+      "kes_mapping_source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+      "kes_mapping_reference": "Спецификация ЕГЭ-2027, приложение: обобщённый план варианта КИМ"
     },
     "math-basic": {
       "name": "Математика (базовый уровень)",
