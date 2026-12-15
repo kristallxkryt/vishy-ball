@@ -22,6 +22,7 @@ ARCHIVES = {
 }
 MAX_ARCHIVE_BYTES = 30 * 1024 * 1024
 MAX_PDF_BYTES = 20 * 1024 * 1024
+MAX_TOTAL_EXTRACTED_BYTES = 100 * 1024 * 1024
 
 
 def _safe_pdf_name(name: str) -> str | None:
@@ -61,6 +62,7 @@ def download_archive(client: httpx.Client, url: str, destination: Path) -> dict:
 
 def extract_pdfs(archive_path: Path, output_dir: Path) -> list[dict]:
     extracted = []
+    total_extracted = 0
     output_dir.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(archive_path) as archive:
         for member in archive.infolist():
@@ -70,6 +72,9 @@ def extract_pdfs(archive_path: Path, output_dir: Path) -> list[dict]:
             payload = archive.read(member)
             if not payload.startswith(b"%PDF-"):
                 continue
+            if total_extracted + len(payload) > MAX_TOTAL_EXTRACTED_BYTES:
+                break
+            total_extracted += len(payload)
             target = output_dir / safe_name
             if target.exists():
                 suffix = hashlib.sha256(member.filename.encode("utf-8")).hexdigest()[:8]
