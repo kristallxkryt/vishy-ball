@@ -756,6 +756,7 @@ def _load_classifications(
                 "unique_official_kes_code_position",
                 "official_fipi_page_position",
                 "official_literature_specification_task_form",
+                "official_math_basic_specification_task_form",
             }
         ) or (
             review_status == "human_verified"
