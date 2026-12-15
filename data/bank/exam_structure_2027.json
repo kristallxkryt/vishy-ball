@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "exam_year": 2027,
-  "source": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ru_11_2027.zip",
+  "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
   "source_index": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
   "subjects": {
     "russian": {
@@ -410,7 +410,8 @@
       },
       "structure_status": "2027 task numbering 1-27; task 27 is extended response",
       "kes_mapping_source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
-      "kes_mapping_reference": "Спецификация ЕГЭ-2027, приложение: обобщённый план варианта КИМ"
+      "kes_mapping_reference": "Спецификация ЕГЭ-2027, приложение: обобщённый план варианта КИМ",
+      "source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
     },
     "math-basic": {
       "name": "Математика (базовый уровень)",
