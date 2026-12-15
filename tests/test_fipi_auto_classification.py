@@ -322,7 +322,7 @@ def test_dry_run_reports_classified_and_suggested_tasks_by_exam_position(tmp_pat
         "subjects": {
             "demo": {
                 "exam_numbers": [
-                    {"exam_number": 2, "title": "Алгебра логики", "topics": ["Таблицы истинности"]},
+                    {"exam_number": 2, "title": "Алгебра логики", "topics": ["2.1 Алгебра логики", "Таблицы истинности"]},
                     {"exam_number": 3, "title": "Графики функций", "topics": ["Производная"]},
                 ]
             }
