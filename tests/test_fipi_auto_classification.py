@@ -460,3 +460,101 @@ def test_importer_rejects_explicit_position_outside_official_structure(tmp_path)
     assert importer._auto_classify_official_page_positions(
         tasks, "demo", structure_path
     ) == {}
+
+
+
+def test_literature_specification_task_form_classifies_only_explicit_forms():
+    allowed = {
+        4: ["Анализ эпического, лиро-эпического или драматического произведения"],
+        5: ["Сопоставление эпического, лиро-эпического или драматического произведения"],
+        9: ["Анализ лирического произведения"],
+        10: ["Сопоставление лирического произведения"],
+        11: ["Сочинение на одну из пяти литературных тем"],
+    }
+    titles = {
+        number: topics[0]
+        for number, topics in allowed.items()
+    }
+
+    essay = classifier.classify_literature_specification_form(
+        {"answer_type": "Развернутый альтернативный", "kes": [], "question": "Пять тем сочинения."},
+        allowed,
+        titles,
+    )
+    assert essay["exam_number"] == 11
+
+    prose_compare = classifier.classify_literature_specification_form(
+        {
+            "answer_type": "Развернутый ответ",
+            "kes": ["10 Ф.М. Достоевский. Роман «Преступление и наказание»"],
+            "question": "С каким произведением можно сопоставить приведённый фрагмент романа?",
+        },
+        allowed,
+        titles,
+    )
+    assert prose_compare["exam_number"] == 5
+
+    poetry_compare = classifier.classify_literature_specification_form(
+        {
+            "answer_type": "Развернутый ответ",
+            "kes": ["40 Поэзия о Великой Отечественной войне"],
+            "question": "С каким стихотворением можно сопоставить данный текст?",
+        },
+        allowed,
+        titles,
+    )
+    assert poetry_compare["exam_number"] == 10
+
+    prose_analysis = classifier.classify_literature_specification_form(
+        {
+            "answer_type": "Развернутый ответ",
+            "kes": ["1 А.Н. Островский. Драма «Гроза»"],
+            "question": "Дайте рекомендации актёру. (С опорой на текст произведения)",
+        },
+        allowed,
+        titles,
+    )
+    assert prose_analysis["exam_number"] == 4
+
+    poetry_analysis = classifier.classify_literature_specification_form(
+        {
+            "answer_type": "Развернутый ответ",
+            "kes": ["4 Ф.И. Тютчев. Стихотворения"],
+            "question": "Проанализируйте текст. (С опорой на текст произведения)",
+        },
+        allowed,
+        titles,
+    )
+    assert poetry_analysis["exam_number"] == 9
+
+    # A generic essay topic must not be mistaken for prose-analysis task 4.
+    ambiguous_essay = classifier.classify_literature_specification_form(
+        {
+            "answer_type": "Развернутый ответ",
+            "kes": ["52 Авторы прозаических произведений"],
+            "question": "Тема духовного богатства личности в литературе XX века.",
+        },
+        allowed,
+        titles,
+    )
+    assert ambiguous_essay is None
+
+
+def test_literature_task_form_is_used_by_subject_aware_classifier():
+    allowed = {
+        11: ["Сочинение на одну из пяти литературных тем"],
+    }
+    titles = {11: allowed[11][0]}
+    entry, status = classifier.classify_item(
+        {
+            "answer_type": "Развернутый альтернативный",
+            "kes": [],
+            "question": "Выберите одну из пяти тем сочинения.",
+        },
+        allowed,
+        titles,
+        "literature",
+    )
+    assert status == "auto_classified_literature_specification"
+    assert entry["exam_number"] == 11
+    assert entry["classification_method"] == "official_literature_specification_task_form"
