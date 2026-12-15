@@ -14,7 +14,7 @@ class UniqueKesClassificationTests(unittest.TestCase):
             "subjects": {
                 "demo": {
                     "exam_numbers": [
-                        {"exam_number": 1, "topics": ["3.5 Основы", "1.1.2 Частный код"]},
+                        {"exam_number": 1, "topics": ["3.5 Основы", "1.1 Общий код", "1.1.2 Частный код"]},
                         {"exam_number": 2, "topics": ["2.4 Другая тема"]},
                         {"exam_number": 3, "topics": ["1.1 Общая тема"]},
                     ]
