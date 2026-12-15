@@ -17,7 +17,9 @@ import truststore
 truststore.inject_into_ssl()
 
 ARCHIVES = {
-    "mathematics": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip",
+    "russian": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ru_11_2027.zip",
+    "math-basic": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip",
+    "math-profile": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip",
     "physics": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip",
     "chemistry": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/hi_11_2027.zip",
     "informatics": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/inf_11_2027.zip",
@@ -61,7 +63,7 @@ def download_archive(client: httpx.Client, url: str, destination: Path) -> dict:
         for chunk in response.iter_bytes():
             total += len(chunk)
             if total > MAX_ARCHIVE_BYTES:
-                raise ValueError("Архив превышает допустимый размер 30 МБ.")
+                raise ValueError("Архив превышает допустимый размер 120 МБ.")
             chunks.append(chunk)
             digest.update(chunk)
     data = b"".join(chunks)
