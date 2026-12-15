@@ -602,13 +602,13 @@
     },
     "live_sample_verification": {
       "workflow": ".github/workflows/fipi-live-sample.yml",
-      "schedule": "weekly",
-      "manual_dispatch": true,
+      "schedule": "weekly; GitHub scheduled workflows execute only from the repository default branch",
+      "manual_dispatch": "available from GitHub Actions UI on a branch containing this workflow",
       "sample_limit_per_subject": 10,
-      "status": "workflow_added_pending_first_live_run",
+      "status": "pending_first_live_run",
       "read_only": true,
       "sqlite_modified": false,
-      "note": "A live FIPI sample cannot be triggered from the available GitHub integration in this session. The scheduled/manual workflow is committed and will verify the current parser against fresh FIPI HTML."
+      "note": "The workflow is committed on development and performs a read-only sample of 10 tasks per subject. The weekly cron will not execute until this workflow exists on the repository default branch; manual dispatch can be selected on development. No dispatch action is available in this integration session."
     }
   }
 }
