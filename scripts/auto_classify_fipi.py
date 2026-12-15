@@ -46,6 +46,17 @@ def official_topics(structure: dict, subject: str) -> dict[int, list[str]]:
             result[number] = topics
     return result
 
+def official_titles(structure: dict, subject: str) -> dict[int, str]:
+    subject_data = structure.get("subjects", {}).get(subject, {})
+    return {
+        group["exam_number"]: str(group.get("title") or "").strip()
+        for group in subject_data.get("exam_numbers", [])
+        if isinstance(group, dict)
+        and isinstance(group.get("exam_number"), int)
+        and not isinstance(group.get("exam_number"), bool)
+        and str(group.get("title") or "").strip()
+    }
+
 
 def extract_kes_codes(values: list[str]) -> list[str]:
     codes: list[str] = []
@@ -56,7 +67,11 @@ def extract_kes_codes(values: list[str]) -> list[str]:
     return codes
 
 
-def classify_item(item: dict, allowed: dict[int, list[str]]) -> tuple[dict | None, str]:
+def classify_item(
+    item: dict,
+    allowed: dict[int, list[str]],
+    titles: dict[int, str] | None = None,
+) -> tuple[dict | None, str]:
     kes_values = item.get("kes") or []
     if not isinstance(kes_values, list) or not any(str(x).strip() for x in kes_values):
         return None, "missing_kes"
@@ -98,7 +113,12 @@ def classify_item(item: dict, allowed: dict[int, list[str]]) -> tuple[dict | Non
         return None, "kes_codes_point_to_different_positions"
 
     number = next(iter(resolved_numbers))
-    topic = next((code_topics[code][number] for code in codes if number in code_topics[code]), "")
+    # Store the canonical exam-position title, not an arbitrary first KES subtopic.
+    title_map = titles or {}
+    topic = title_map.get(number) or next(
+        (code_topics[code][number] for code in codes if number in code_topics[code]),
+        "",
+    )
     if not topic:
         return None, "missing_official_topic_for_kes_code"
 
@@ -393,6 +413,7 @@ def main() -> int:
         queue = load_json(queue_path)
         subject = str(queue.get("subject_code") or "")
         allowed = official_topics(structure, subject)
+        titles = official_titles(structure, subject)
         if subject in ORAL_SUBJECTS and not oral_subjects.get(subject):
             raise ValueError(f"Missing official oral-part classifications for {subject}; refusing to mix oral and written tasks.")
         if not subject or not allowed:
@@ -422,7 +443,7 @@ def main() -> int:
             detected_position = item.get("parser_detected_exam_number")
             if isinstance(detected_position, int) and not isinstance(detected_position, bool) and detected_position in allowed:
                 position_counts[str(detected_position)]["parser_detected"] += 1
-            entry, status = classify_item(item, allowed)
+            entry, status = classify_item(item, allowed, titles)
             counts[status] += 1
             if entry:
                 target[qid] = entry
