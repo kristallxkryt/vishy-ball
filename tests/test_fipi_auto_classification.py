@@ -558,3 +558,36 @@ def test_literature_task_form_is_used_by_subject_aware_classifier():
     assert status == "auto_classified_literature_specification"
     assert entry["exam_number"] == 11
     assert entry["classification_method"] == "official_literature_specification_task_form"
+
+
+
+def test_importer_accepts_official_literature_specification_task_form(tmp_path):
+    structure_path = tmp_path / "structure.json"
+    mappings_path = tmp_path / "mappings.json"
+    structure_path.write_text(json.dumps({
+        "subjects": {
+            "literature": {
+                "exam_numbers": [{
+                    "exam_number": 10,
+                    "title": "Сопоставление лирического произведения",
+                    "topics": ["Сопоставление стихотворений"],
+                }]
+            }
+        }
+    }), encoding="utf-8")
+    mappings_path.write_text(json.dumps({
+        "subjects": {
+            "literature": {
+                "Q-LIT-10": {
+                    "exam_number": 10,
+                    "topic": "Сопоставление лирического произведения",
+                    "source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/li_11_2027.zip",
+                    "classification_method": "official_literature_specification_task_form",
+                    "validation_status": "auto_accepted_by_rule",
+                }
+            }
+        }
+    }), encoding="utf-8")
+
+    loaded = importer._load_classifications(mappings_path, "literature", structure_path)
+    assert loaded["Q-LIT-10"]["exam_number"] == 10
