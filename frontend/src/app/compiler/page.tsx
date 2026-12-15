@@ -28,7 +28,7 @@ function boot() {
       '    pyodide.setStdout({ batched: line => self.postMessage({ type: "stdout", text: line }) });',
       '    pyodide.setStderr({ batched: line => self.postMessage({ type: "stderr", text: line }) });',
       '    const result = await pyodide.runPythonAsync(String(event.data.code || ""));',
-      '    if (result !== undefined && result !== null) self.postMessage({ type: "stdout", text: String(result) + "\\n" });',
+      '    if (result !== undefined && result !== null) self.postMessage({ type: "stdout", text: String(result) });',
       '  } catch (error) {',
       '    self.postMessage({ type: "stderr", text: error && error.message ? error.message : String(error) });',
       '  } finally {',
