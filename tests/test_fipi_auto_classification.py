@@ -248,7 +248,7 @@ def test_question_text_fallback_is_used_when_kes_has_no_candidate():
         "subjects": {
             "demo": {
                 "exam_numbers": [
-                    {"exam_number": 2, "title": "Алгебра логики", "topics": ["Таблицы истинности"]},
+                    {"exam_number": 2, "title": "Алгебра логики", "topics": ["2.1 Алгебра логики", "Таблицы истинности"]},
                     {"exam_number": 3, "title": "Графики функций", "topics": ["Производная"]},
                 ]
             }
