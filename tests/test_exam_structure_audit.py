@@ -7,6 +7,20 @@ OFFICIAL_SOURCE = "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory"
 
 
 class ExamStructureAuditTests(unittest.TestCase):
+
+    def test_committed_2027_structure_passes_full_audit(self):
+        structure_path = (
+            __import__("pathlib").Path(__file__).resolve().parents[1]
+            / "data" / "bank" / "exam_structure_2027.json"
+        )
+        payload = __import__("json").loads(
+            structure_path.read_text(encoding="utf-8")
+        )
+        errors, reports = audit_structure(payload)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(reports), 16)
+        self.assertEqual(sum(row["exam_numbers"] for row in reports), 421)
+
     def test_reports_missing_subjects(self):
         errors, reports = audit_structure({"subjects": {}})
         self.assertTrue(any("Отсутствуют предметы" in error for error in errors))
