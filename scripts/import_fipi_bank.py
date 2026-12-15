@@ -103,7 +103,7 @@ def _parse_fipi_interaction(block: Tag) -> tuple[dict, list[dict] | dict]:
     """Extract the actual answer controls and their FIPI serialization order."""
     form = block.find("form")
     if not isinstance(form, Tag):
-        return {"kind": "unknown", "answer_encoding": "unknown", "controls": []}, []
+        return {"kind": "unknown", "answer_encoding": "unknown", "controls": [], "form_present": True, "form_present": False}, []
 
     controls: list[dict] = []
     options: list[dict] = []
@@ -145,7 +145,7 @@ def _parse_fipi_interaction(block: Tag) -> tuple[dict, list[dict] | dict]:
                 select_options.append({"value": value, "label": option_label})
                 matching_right.setdefault(value, {"id": value, "label": option_label})
             if not select_options:
-                return {"kind": "unknown", "answer_encoding": "unknown", "controls": []}, []
+                return {"kind": "unknown", "answer_encoding": "unknown", "controls": [], "form_present": True}, []
             control["options"] = select_options
             control["label"] = label
             controls.append(control)
@@ -192,33 +192,37 @@ def _parse_fipi_interaction(block: Tag) -> tuple[dict, list[dict] | dict]:
             visible_types.add("text")
             continue
 
-        return {"kind": "unknown", "answer_encoding": "unknown", "controls": []}, []
+        return {"kind": "unknown", "answer_encoding": "unknown", "controls": [], "form_present": True}, []
 
     if "select" in visible_types:
         return {
             "kind": "matching",
             "answer_encoding": "concatenated_select_values",
+            "form_present": True,
             "controls": controls,
         }, {"left": matching_left, "right": list(matching_right.values())}
     if "checkbox" in visible_types:
         return {
             "kind": "multiple_choice",
             "answer_encoding": "binary_mask",
+            "form_present": True,
             "controls": controls,
         }, options
     if "radio" in visible_types:
         return {
             "kind": "single_choice",
             "answer_encoding": "binary_mask",
+            "form_present": True,
             "controls": controls,
         }, options
     if "text" in visible_types:
         return {
             "kind": "text",
             "answer_encoding": "raw_text",
+            "form_present": True,
             "controls": controls,
         }, []
-    return {"kind": "unknown", "answer_encoding": "unknown", "controls": []}, []
+    return {"kind": "unknown", "answer_encoding": "unknown", "controls": [], "form_present": True}, []
 
 def _parse_page(html: str) -> list[dict]:
     soup = BeautifulSoup(html, "html.parser")
@@ -628,7 +632,7 @@ def _checking_for_task(
 
     # A short-answer label with no parseable form can still be a plain text
     # field. Unknown selection/matching formats are never guessed.
-    if _is_short_answer(task):
+    if _is_short_answer(task) and not interaction.get("form_present", False):
         key = answer_keys.get(str(task["qid"]))
         if key and key["answers"]:
             answers = key["answers"]
