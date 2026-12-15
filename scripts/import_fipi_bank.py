@@ -103,7 +103,7 @@ def _parse_fipi_interaction(block: Tag) -> tuple[dict, list[dict] | dict]:
     """Extract the actual answer controls and their FIPI serialization order."""
     form = block.find("form")
     if not isinstance(form, Tag):
-        return {"kind": "unknown", "answer_encoding": "unknown", "controls": [], "form_present": True, "form_present": False}, []
+        return {"kind": "unknown", "answer_encoding": "unknown", "controls": [], "form_present": False}, []
 
     controls: list[dict] = []
     options: list[dict] = []
