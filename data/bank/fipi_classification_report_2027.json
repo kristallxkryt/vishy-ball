@@ -194,7 +194,8 @@
     "Added Social Studies task 25 rubric (6 points, 3 criteria). The latest FIPI CI run 48995702966 passed all tests, all-16-subject dry-run and quality gate with 7 rubrics/32 criteria. A separate scheduled/manual live-FIPI workflow has been added; its first live run remains pending.",
     "Latest full FIPI workflow run 49620934190 passed 64 automation tests, all-16-subject dry-run, CSV exception export, and quality gate. The artifact includes fipi-exceptions-review.csv with 672 review rows and original KES metadata; it is a review aid only and does not change SQLite. Latest frontend Python sandbox build checks are being run separately.",
     "Latest full-queue run 49621899147 passed all FIPI tests, read-only dry-run and quality gate after adding subject-specific hints for History, Biology, Chemistry, Informatics and Social Studies. Deterministic mappings remain 680/1423; ranked exception suggestions increased from 672 to 677, leaving 66 written exceptions without a candidate. The review CSV artifact contains 677 rows and original KES metadata; all suggestions remain human-confirmation-only.",
-    "Latest full-queue run 49622318020 passed all FIPI tests, read-only dry-run, CSV export and quality gate after expanding official-topic hints for Russian, Literature, mathematics and Physics. Deterministic mappings remain 680/1423; ranked exception suggestions increased from 677 to 687, leaving 56 written exceptions without a candidate. The review CSV artifact contains 687 rows; all suggestions remain human-confirmation-only."
+    "Latest full-queue run 49622318020 passed all FIPI tests, read-only dry-run, CSV export and quality gate after expanding official-topic hints for Russian, Literature, mathematics and Physics. Deterministic mappings remain 680/1423; ranked exception suggestions increased from 677 to 687, leaving 56 written exceptions without a candidate. The review CSV artifact contains 687 rows; all suggestions remain human-confirmation-only.",
+    "Latest full FIPI workflow run 49622968519 passed all automation tests, all-16-subject dry-run, ranked review CSV export and quality gate. The gate now also requires the official single-line/two-number answer format for Informatics task 27. The dry-run remains read-only and did not modify SQLite."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -267,12 +268,12 @@
         "rubrics": 7,
         "criteria": 32
       },
-      "workflow_run_id": 49622318020,
+      "workflow_run_id": 49622968519,
       "review_csv_export": "success",
-      "review_csv_artifact_id": 16916799891
+      "review_csv_artifact_id": 16918946988
     },
     "last_dry_run": {
-      "workflow_run_id": 49622318020,
+      "workflow_run_id": 49622968519,
       "queue_branch": "main",
       "structure_branch": "development",
       "queue_files": 16,
@@ -297,7 +298,7 @@
       "sqlite_modified": false,
       "note": "Latest full read-only run 49622318020 after expanded subject-specific hints: 680/1423 written tasks have deterministic mappings; 687 of the remaining 743 have ranked candidates. 56 exceptions still have no candidate. Candidate suggestions are not approved mappings. No SQLite was modified.",
       "machine_coverage_with_candidate_percent": 96.06,
-      "review_csv_artifact_id": 16916799891,
+      "review_csv_artifact_id": 16918946988,
       "review_csv_rows": 687,
       "review_csv_includes": [
         "subject_code",
@@ -310,7 +311,8 @@
         "official_topics",
         "evidence_source",
         "matched_terms"
-      ]
+      ],
+      "validated_informatics_task_27_answer_format": true
     },
     "per_subject": {
       "biology": {
@@ -535,8 +537,8 @@
         "note": "Priority is lexical/subject-hint review ordering, not a probability and never auto-accepts a classification."
       },
       "ci_artifact": {
-        "run_id": 49622318020,
-        "artifact_id": 16916799891,
+        "run_id": 49622968519,
+        "artifact_id": 16918946988,
         "name": "fipi-auto-classification-dry-run",
         "review_csv": "fipi-exceptions-review.csv",
         "rows": 687
@@ -577,7 +579,8 @@
       "checked_tasks": 1600,
       "checked_rubrics": 7,
       "checked_rubric_criteria": 32,
-      "checked_ranked_suggestions": 687
+      "checked_ranked_suggestions": 687,
+      "informatics_task_27_answer_format": "passed"
     },
     "oral_part_separation": {
       "source": "data/bank/fipi_oral_classifications.json",
