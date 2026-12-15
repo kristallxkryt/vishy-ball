@@ -62,7 +62,7 @@ class UniqueKesClassificationTests(unittest.TestCase):
             "russian",
         )
         self.assertEqual(result["q1"]["exam_number"], 18)
-        self.assertIn("вводными", result["q1"]["topic"].lower())
+        self.assertIn("вводных", result["q1"]["topic"].lower())
 
     def test_unique_two_level_code_is_accepted(self):
         result = self.classify(["3.5"])
