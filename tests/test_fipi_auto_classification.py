@@ -62,7 +62,7 @@ def test_classifier_uses_explicit_russian_specification_kes_mapping():
     )
     assert status == "auto_classified"
     assert entry["exam_number"] == 18
-    assert "вводными" in entry["topic"].lower()
+    assert "вводных" in entry["topic"].lower()
 
 
 def test_classifier_rejects_missing_kes():
