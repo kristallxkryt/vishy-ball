@@ -69,8 +69,9 @@ def test_fipi_remote_checker_rejects_non_exact_status_payloads(monkeypatch):
         assert fipi_remote.check_fipi_remote(config, "wrong-answer") is None, payload
 
 
-def test_fipi_remote_checker_sends_the_expected_multipart_fields(monkeypatch):
+def test_fipi_remote_checker_sends_the_expected_fipi_form_fields(monkeypatch):
     monkeypatch.setattr(fipi_remote.httpx, "Client", FakeFipiClient)
+    FakeFipiClient.calls = []
     FakeFipiClient.response_content = b"2"
 
     result = fipi_remote.check_fipi_remote(
