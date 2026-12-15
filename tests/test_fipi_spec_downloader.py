@@ -137,3 +137,46 @@ def test_pdf_extraction_falls_back_when_layout_mode_returns_empty(monkeypatch, t
 
     assert result["pages_with_text"] == 1
     assert "Позиция задания 12" in result["pages"][0]["text"]
+
+
+
+def test_math_exam_plan_parser_extracts_official_position_codes_and_scores():
+    from scripts.analyze_fipi_spec_positions import parse_math_exam_plan, validate_math_exam_plan
+
+    pages = [{
+        "page": 12,
+        "text": (
+            "1 Умение решать геометрические задачи 9, 10, 11 7 Б 1 5 3\\n"
+            "2 Умение решать задачи с параметром 3, 5 2-4 В 4 – 35\\n"
+        ),
+    }]
+    rows = parse_math_exam_plan(pages)
+
+    assert rows == [
+        {
+            "exam_number": 1,
+            "requirement_codes": [9, 10, 11],
+            "content_codes": [7],
+            "difficulty": "Б",
+            "max_score": 1,
+            "time_basic_minutes": "5",
+            "time_profile_minutes": "3",
+            "source_page": 12,
+        },
+        {
+            "exam_number": 2,
+            "requirement_codes": [3, 5],
+            "content_codes": [2, 3, 4],
+            "difficulty": "В",
+            "max_score": 4,
+            "time_basic_minutes": "–",
+            "time_profile_minutes": "35",
+            "source_page": 12,
+        },
+    ]
+    validation = validate_math_exam_plan(
+        "МА-11 ЕГЭ 2027 СПЕЦ_профильный.pdf",
+        rows + [{"exam_number": number} for number in range(3, 20)],
+    )
+    assert validation["numbers_complete"] is True
+    assert validation["direct_qid_mapping"] is False
