@@ -37,6 +37,20 @@ def audit_structure(payload: dict) -> tuple[list[str], list[dict]]:
         if not isinstance(subject, dict):
             errors.append(f"{code}: описание предмета должно быть объектом.")
             continue
+        source_url = (
+            subject.get("source_url")
+            or subject.get("source")
+            or subject.get("source_index_url")
+            or payload.get("source_index")
+            or payload.get("source")
+        )
+        parsed_source = urlparse(str(source_url or ""))
+        if (
+            parsed_source.scheme != "https"
+            or parsed_source.hostname not in {"fipi.ru", "www.fipi.ru", "doc.fipi.ru"}
+        ):
+            errors.append(f"{code}: отсутствует подтверждённая ссылка на официальный источник ФИПИ.")
+
         groups = subject.get("exam_numbers")
         if not isinstance(groups, list) or not groups:
             errors.append(f"{code}: отсутствует непустой exam_numbers.")
@@ -57,6 +71,9 @@ def audit_structure(payload: dict) -> tuple[list[str], list[dict]]:
             if number in seen_numbers:
                 errors.append(f"{code}: повторяется номер задания ЕГЭ {number}.")
             seen_numbers.add(number)
+            title = group.get("title")
+            if not isinstance(title, str) or not title.strip():
+                errors.append(f"{code}, задание {number}: отсутствует название позиции.")
             topics = group.get("topics")
             if not isinstance(topics, list) or not topics:
                 errors.append(f"{code}, задание {number}: отсутствуют темы.")
@@ -69,6 +86,14 @@ def audit_structure(payload: dict) -> tuple[list[str], list[dict]]:
                 topic_count += 1
                 for kes_code in set(KES_PATTERN.findall(topic)):
                     code_targets.setdefault(kes_code, set()).add(number)
+
+        if seen_numbers:
+            expected_numbers = set(range(1, max(seen_numbers) + 1))
+            missing_numbers = sorted(expected_numbers - seen_numbers)
+            if missing_numbers:
+                errors.append(
+                    f"{code}: пропущены номера заданий {', '.join(map(str, missing_numbers))}."
+                )
 
         unique_codes = sum(1 for targets in code_targets.values() if len(targets) == 1)
         ambiguous_codes = sum(1 for targets in code_targets.values() if len(targets) > 1)
