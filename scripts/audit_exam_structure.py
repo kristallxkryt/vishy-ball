@@ -51,6 +51,8 @@ def audit_structure(payload: dict) -> tuple[list[str], list[dict]]:
             or parsed_source.hostname not in {"fipi.ru", "www.fipi.ru", "doc.fipi.ru"}
         ):
             errors.append(f"{code}: отсутствует подтверждённая ссылка на официальный источник ФИПИ.")
+        if code != "russian" and parsed_source.path.endswith("/ru_11_2027.zip"):
+            errors.append(f"{code}: ссылка ведёт на архив русского языка, а не на документы предмета.")
 
         groups = subject.get("exam_numbers")
         if not isinstance(groups, list) or not groups:
