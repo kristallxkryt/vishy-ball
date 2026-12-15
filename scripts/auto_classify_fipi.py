@@ -214,7 +214,16 @@ def classify_item(
     else:
         candidate_numbers = list(allowed)
 
-    code_positions: dict[str, set[int]] = {}
+    if subject == "math-profile":
+        answer_type = normalize(item.get("answer_type") or "")
+        if "краткий ответ" in answer_type:
+            candidate_numbers = [number for number in candidate_numbers if 1 <= number <= 12]
+        elif "развернутый ответ" in answer_type:
+            candidate_numbers = [number for number in candidate_numbers if 13 <= number <= 19]
+        if not candidate_numbers:
+            return None, "answer_type_conflicts_with_official_math_profile_position"
+
+    code_positions: dict[str, set[int]] = {
     code_topics: dict[str, dict[int, str]] = {}
     for code in codes:
         positions: set[int] = set()
