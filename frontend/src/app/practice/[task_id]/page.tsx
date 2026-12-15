@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CheckCircle2, GraduationCap, Send, Target } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Code2, GraduationCap, Send, Target } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import StructuredTaskAnswer from "@/components/StructuredTaskAnswer";
 
@@ -147,6 +147,15 @@ export default function PracticePage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img key={index} src={media.url} alt={media.alt || "Иллюстрация к заданию"} className="mt-6 max-h-[420px] rounded-2xl object-contain" />
             ) : null)}
+
+            {task.subject_code === "informatics" && [16, 17, 24, 25, 26, 27].includes(task.exam_number ?? -1) && (
+              <Link
+                href={`/compiler?task_id=${task.id}&subject=informatics&exam_number=${task.exam_number}`}
+                className="mt-6 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#171e27] px-4 py-3 text-sm font-bold text-white transition hover:border-white/30 hover:bg-[#202a36]"
+              >
+                <Code2 size={17} /> Открыть Python-тренажёр для этого задания
+              </Link>
+            )}
 
             {isSingleChoice || isMultipleChoice ? (
               <div className="mt-8 space-y-3">
