@@ -89,6 +89,14 @@ export default function CompilerPage() {
   }, []);
 
   const { taskId, subjectCode, examNumber } = taskContext;
+
+  useEffect(() => {
+    if (!taskId) return;
+    setCode(`# Решение задания ЕГЭ №${examNumber || taskId}
+`);
+    setStdin("");
+    setExpectedOutput("");
+  }, [taskId, examNumber]);
   const backHref = taskId
     ? `/practice/${encodeURIComponent(taskId)}?subject=${encodeURIComponent(subjectCode)}`
     : `/subjects/${encodeURIComponent(subjectCode)}`;
