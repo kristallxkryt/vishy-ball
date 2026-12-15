@@ -143,6 +143,12 @@ export default function PracticePage() {
             </div>
             <div className="mt-7 whitespace-pre-wrap text-base leading-8 text-white/95">{task.question}</div>
 
+            {task.subject_code === "informatics" && task.exam_number === 27 && (
+              <div className="mt-5 rounded-xl border border-white/10 bg-[#171e27] p-4 text-sm leading-6 text-slate-200">
+                В ЕГЭ-2027 ответ на задание №27 записывается одной строкой из двух чисел, разделённых пробелом.
+              </div>
+            )}
+
             {task.media?.map((media, index) => media.url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={index} src={media.url} alt={media.alt || "Иллюстрация к заданию"} className="mt-6 max-h-[420px] rounded-2xl object-contain" />
