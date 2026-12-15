@@ -39,6 +39,64 @@ def find_position_evidence(text: str) -> list[dict]:
     return sorted(unique.values(), key=lambda item: item["offset"])
 
 
+def parse_math_exam_plan(pages: list[dict]) -> list[dict]:
+    """Parse official math specification tables into position-level metadata."""
+    start_pattern = re.compile(r"^\\s*(\\d{1,2})\\s+([А-Яа-яЁёA-Za-z].+)$")
+    metadata_pattern = re.compile(
+        r"(?m)((?:\\d+\\s*,\\s*)*\\d+)\\s+"
+        r"((?:\\d+\\s*,\\s*)*\\d+(?:\\s*[–-]\\s*\\d+)?)\\s+"
+        r"([БПВ])\\s+(\\d+)\\s+(–|\\d+)(?:\\s+(–|\\d+))?\\s*$"
+    )
+    rows = []
+    for page in pages:
+        lines = str(page.get("text") or "").splitlines()
+        starts = []
+        for index, line in enumerate(lines):
+            match = start_pattern.match(line)
+            if match and 1 <= int(match.group(1)) <= 60:
+                starts.append((index, int(match.group(1))))
+        for row_index, (start, number) in enumerate(starts):
+            end = starts[row_index + 1][0] if row_index + 1 < len(starts) else len(lines)
+            block = "\\n".join(lines[start:end])
+            matches = list(metadata_pattern.finditer(block))
+            if not matches:
+                continue
+            match = matches[-1]
+            requirement_codes = [int(value.strip()) for value in match.group(1).split(",")]
+            raw_content_codes = match.group(2).replace(" ", "")
+            if re.fullmatch(r"\\d+[–-]\\d+", raw_content_codes):
+                first, last = map(int, re.split(r"[–-]", raw_content_codes))
+                content_codes = list(range(first, last + 1))
+            else:
+                content_codes = [int(value.strip()) for value in raw_content_codes.split(",")]
+            rows.append({
+                "exam_number": number,
+                "requirement_codes": requirement_codes,
+                "content_codes": content_codes,
+                "difficulty": match.group(3),
+                "max_score": int(match.group(4)),
+                "time_basic_minutes": match.group(5),
+                "time_profile_minutes": match.group(6),
+                "source_page": page.get("page"),
+            })
+    return sorted(rows, key=lambda item: item["exam_number"])
+
+
+def validate_math_exam_plan(file_name: str, rows: list[dict]) -> dict:
+    name = file_name.casefold()
+    expected_count = 21 if "базов" in name else 19 if "профиль" in name else None
+    numbers = [item["exam_number"] for item in rows]
+    expected = list(range(1, expected_count + 1)) if expected_count else []
+    return {
+        "expected_positions": expected_count,
+        "positions_found": len(rows),
+        "numbers_complete": bool(expected_count) and numbers == expected,
+        "missing_numbers": [number for number in expected if number not in numbers],
+        "duplicate_numbers": sorted({number for number in numbers if numbers.count(number) > 1}),
+        "direct_qid_mapping": False,
+    }
+
+
 def build_report(text_report: dict, structure: dict) -> dict:
     documents = []
     for document in text_report.get("documents", []):
@@ -69,13 +127,17 @@ def build_report(text_report: dict, structure: dict) -> dict:
                 "evidence": matches,
                 "status": "evidence_found_needs_qid_match" if group else "number_not_in_catalog",
             })
+        file_name = str(document.get("file") or "")
+        exam_plan = parse_math_exam_plan(document.get("pages", [])) if subject == "mathematics" and "спец" in file_name.casefold() else []
         documents.append({
             "subject": subject,
-            "file": document.get("file"),
+            "file": file_name,
             "pages_total": document.get("pages_total"),
             "pages_with_text": document.get("pages_with_text"),
             "positions": pages,
             "positions_found": len(pages),
+            "official_exam_plan": exam_plan,
+            "exam_plan_validation": validate_math_exam_plan(file_name, exam_plan) if exam_plan else None,
         })
     return {
         "schema_version": 1,
