@@ -231,3 +231,23 @@ def test_informatics_2027_task_27_uses_single_line_two_number_format():
     assert answer_format["line_count"] == 1
     assert answer_format["separator"] == "single_space"
     assert answer_format["source_url"].startswith("https://doc.fipi.ru/")
+
+
+
+def test_structure_quality_gate_requires_official_informatics_2027_task_27_format():
+    import json
+
+    payload = json.loads(
+        (ROOT / "data/bank/exam_structure_2027.json").read_text(encoding="utf-8")
+    )
+    errors, warnings, _ = quality.validate_structure(payload)
+    assert errors == []
+    assert warnings == []
+
+    task = next(
+        item for item in payload["subjects"]["informatics"]["exam_numbers"]
+        if item["exam_number"] == 27
+    )
+    del task["answer_format"]
+    errors, _, _ = quality.validate_structure(payload)
+    assert any("informatics #27: missing or invalid" in error for error in errors)
