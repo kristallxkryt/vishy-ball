@@ -103,6 +103,10 @@ jobs:
               summary.write("\n".join(lines) + "\n")
           PY
 
+      - name: Export ranked exception review sheet
+        run: |
+          python scripts/review_fipi_exceptions.py --input fipi-auto-dry-run.json --export-csv fipi-exceptions-review.csv
+
       - name: Validate full FIPI dry-run output and source queues
         run: |
           python scripts/validate_fipi_quality.py --structure data/bank/exam_structure_2027.json --classifications fipi-auto-dry-run.json --rubrics data/bank/fipi_rubrics_2027.json --oral-classifications data/bank/fipi_oral_classifications.json --queues-dir review-data --report fipi-quality-gate.json
@@ -115,4 +119,5 @@ jobs:
             fipi-auto-dry-run.json
             fipi-dry-run-summary.md
             fipi-quality-gate.json
+            fipi-exceptions-review.csv
           if-no-files-found: error
