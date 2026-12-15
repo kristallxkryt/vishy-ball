@@ -31,6 +31,23 @@ def test_classifier_accepts_only_unique_official_kes_code():
     assert entry["task_semantic_validation"] == "not_performed"
 
 
+
+def test_classifier_uses_canonical_exam_position_title():
+    allowed = {
+        4: [
+            "4.1 Орфоэпические нормы",
+            "4.2 Постановка ударения",
+        ]
+    }
+    entry, status = classifier.classify_item(
+        {"kes": ["4.1 Орфоэпические нормы"]},
+        allowed,
+        {4: "Нормы ударения и орфоэпии"},
+    )
+    assert status == "auto_classified"
+    assert entry["topic"] == "Нормы ударения и орфоэпии"
+
+
 def test_classifier_rejects_missing_kes():
     entry, status = classifier.classify_item({"kes": []}, {4: ["4.1 Орфоэпические нормы"]})
     assert entry is None
