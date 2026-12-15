@@ -114,7 +114,10 @@ def validate_classifications(payload: dict, structure: dict) -> tuple[list[str],
             source = urlparse(str(entry.get("source_url") or ""))
             method = entry.get("classification_method")
             status = entry.get("validation_status")
-            is_auto = status == "auto_accepted_by_rule" and method == "unique_official_kes_code_position"
+            is_auto = status == "auto_accepted_by_rule" and method in {
+                "unique_official_kes_code_position",
+                "official_literature_specification_task_form",
+            }
             is_human = entry.get("review_status") == "human_verified" and bool(str(entry.get("verified_by") or "").strip())
             if not (is_auto or is_human):
                 errors.append(f"{subject}/{qid}: missing or invalid provenance")
