@@ -435,6 +435,7 @@ def main() -> int:
                     suggestions.setdefault(subject, {})[qid] = {
                         "exception_reason": status,
                         "review_priority": priority,
+                        "fipi_guid": str(item.get("guid") or ""),
                         "kes_metadata": [str(value) for value in (item.get("kes") or []) if str(value).strip()],
                         "parser_detected_exam_number": item.get("parser_detected_exam_number"),
                         "candidates": ranked,
