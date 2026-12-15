@@ -57,7 +57,12 @@ jobs:
               for item in document.get("positions", []):
                   pages = sorted({str(evidence["page"]) for evidence in item.get("evidence", [])})
                   positions.append(f'{item["exam_number"]} (p. {", ".join(pages)})')
-              lines.append(f'| {document["subject"]} | {document["file"]} | {document.get("pages_total", 0)} | {", ".join(positions) or "none"} |')
+              plan = document.get("exam_plan_validation")
+              plan_summary = (
+                  f'{plan["positions_found"]}/{plan["expected_positions"]} complete={plan["numbers_complete"]}'
+                  if plan else "-"
+              )
+              lines.append(f'| {document["subject"]} | {document["file"]} | {document.get("pages_with_text", 0)} | {", ".join(positions) or "none"} | {plan_summary} |')
           text = "\n".join(lines)
           print(text)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
