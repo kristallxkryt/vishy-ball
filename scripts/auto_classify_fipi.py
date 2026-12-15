@@ -521,11 +521,14 @@ def main() -> int:
             if isinstance(detected_position, int) and not isinstance(detected_position, bool) and detected_position in allowed:
                 position_counts[str(detected_position)]["parser_detected"] += 1
             entry, status = classify_item(item, allowed, titles, subject)
-            counts[status] += 1
             if entry:
+                counts["auto_classified"] += 1
+                if status != "auto_classified":
+                    counts[status] += 1
                 target[qid] = entry
                 position_counts[str(entry["exam_number"])]["auto_classified"] += 1
             else:
+                counts[status] += 1
                 ranked = suggest_candidates(item, structure, subject)
                 if ranked:
                     position_counts[str(ranked[0]["exam_number"])]["top_suggestion"] += 1
