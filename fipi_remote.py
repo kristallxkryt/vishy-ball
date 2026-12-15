@@ -42,7 +42,7 @@ def check_fipi_remote(config: dict, submitted: Any) -> bool | None:
         with httpx.Client(
             base_url=base_url,
             headers=headers,
-            timeout=httpx.Timeout(20.0, connect=8.0),
+            timeout=httpx.Timeout(10.0, connect=5.0),
             follow_redirects=True,
             verify=True,
         ) as client:
