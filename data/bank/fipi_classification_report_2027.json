@@ -641,7 +641,16 @@
       "requested_per_exam_position": 100,
       "status": "not_yet_verified",
       "rule": "Select up to 100 only from deterministically classified or human-verified tasks; never fill a position with an unapproved suggestion.",
-      "availability_basis": "Requires the new read-only inventory workflow output."
+      "availability_basis": "Requires the new read-only inventory workflow output.",
+      "sample_100_per_subject": {
+        "positions_with_any_candidate": 175,
+        "max_deterministically_classified_in_one_position": 27,
+        "max_top_suggestions_in_one_position": 34,
+        "positions_with_100_verified": 0,
+        "parser_detected_position_count": 0,
+        "status": "sample_insufficient_for_quota"
+      },
+      "note": "The current 100-task-per-subject sample is not sufficient to satisfy 100 tasks per official position: no position reaches 100 deterministic mappings, and parser-detected KIM positions are still zero. The new read-only inventory workflow is needed to measure deeper bank availability."
     }
   }
 }
