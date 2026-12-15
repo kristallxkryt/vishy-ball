@@ -260,22 +260,41 @@ def get_mock_exam_catalog(subject_code: str, current_user=Depends(get_current_us
         for label_row in labels:
             label = label_row["variant_label"]
             rows = conn.execute("""
-                SELECT exam_number, COUNT(*) AS tasks_count
+                SELECT exam_number, task_type, COUNT(*) AS tasks_count
                 FROM tasks
                 WHERE subject_code = ? AND is_active = 1 AND variant_label = ?
                   AND exam_number IS NOT NULL
-                GROUP BY exam_number ORDER BY exam_number
+                GROUP BY exam_number, task_type ORDER BY exam_number
             """, (code, label)).fetchall()
-            preset_numbers[label] = {int(row["exam_number"]): int(row["tasks_count"]) for row in rows}
+            preset_numbers[label] = [dict(row) for row in rows]
+        bank_type_rows = conn.execute("""
+            SELECT exam_number, task_type, COUNT(*) AS tasks_count
+            FROM tasks
+            WHERE subject_code = ? AND is_active = 1 AND exam_number IS NOT NULL
+            GROUP BY exam_number, task_type
+        """, (code,)).fetchall()
 
     official = get_official_exam_positions(code)
     official_numbers = [item["exam_number"] for item in official]
+    required_numbers = official_numbers or [int(row["exam_number"]) for row in numbers]
+    expected_types = {item["exam_number"]: item["answer_type"] for item in official}
+    valid_bank_numbers = {
+        int(row["exam_number"])
+        for row in bank_type_rows
+        if int(row["exam_number"]) in expected_types
+        and task_matches_exam_position(row, expected_types[int(row["exam_number"])])
+    }
     available_map = {int(row["exam_number"]): int(row["tasks_count"]) for row in numbers}
-    required_numbers = official_numbers or sorted(available_map)
-    missing_numbers = [number for number in required_numbers if number not in available_map]
+    missing_numbers = [number for number in required_numbers if number not in valid_bank_numbers]
 
     presets = []
-    for label, grouped in preset_numbers.items():
+    for label, rows in preset_numbers.items():
+        grouped = {
+            int(row["exam_number"]): int(row["tasks_count"])
+            for row in rows
+            if int(row["exam_number"]) in expected_types
+            and task_matches_exam_position(row, expected_types[int(row["exam_number"])])
+        }
         missing = [number for number in required_numbers if number not in grouped]
         presets.append({
             "variant_label": label,
