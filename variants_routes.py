@@ -258,6 +258,23 @@ def require_student(user: dict):
 
     return user
 
+def validate_single_exam_task_type(tasks):
+    """Reject teacher variants that mix official EGE positions or answer formats."""
+    exam_numbers = {task["exam_number"] for task in tasks}
+    task_types = {task["task_type"] for task in tasks}
+
+    if len(exam_numbers) != 1 or None in exam_numbers:
+        raise HTTPException(
+            status_code=400,
+            detail="Все задания варианта должны относиться к одному номеру ЕГЭ."
+        )
+    if len(task_types) != 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Все задания варианта должны иметь один тип ответа."
+        )
+
+
 
 def encode_answer(answer: Any) -> str:
     """
@@ -746,7 +763,7 @@ def create_variant(
 
         tasks = conn.execute(
             f"""
-            SELECT id, subject_code
+            SELECT id, subject_code, task_type, exam_number
             FROM tasks
             WHERE id IN ({placeholders})
               AND is_active = 1
@@ -777,6 +794,9 @@ def create_variant(
                     "к предмету класса."
                 )
             )
+
+        # Одно назначение = один официальный номер ЕГЭ и один формат ответа.
+        validate_single_exam_task_type(tasks)
 
         created_at = now_iso()
 
