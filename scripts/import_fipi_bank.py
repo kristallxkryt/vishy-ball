@@ -570,51 +570,83 @@ def _checking_for_task(
         config["grading"] = grading
         return "long_text", config, ""
 
-    # Do not infer the answer format from the question text or from a missing
-    # metadata field. Unknown FIPI answer types are held for review instead of
-    # being sent to solve.php with a guessed serialization.
-    if not _is_short_answer(task):
+    interaction = task.get("fipi_interaction") or {}
+    interaction_kind = interaction.get("kind")
+    answer_encoding = interaction.get("answer_encoding")
+    recognized_encodings = {
+        "text": "raw_text",
+        "single_choice": "binary_mask",
+        "multiple_choice": "binary_mask",
+        "matching": "concatenated_select_values",
+    }
+
+    # The actual HTML controls are stronger evidence than a vague label.
+    # Only known, serializable FIPI control formats may be auto-checked.
+    if interaction_kind in recognized_encodings and answer_encoding == recognized_encodings[interaction_kind]:
+        if interaction_kind == "text" and not _is_short_answer(task):
+            interaction_kind = None
+        else:
+            key = answer_keys.get(str(task["qid"])) if interaction_kind == "text" else None
+            if key and key["answers"]:
+                answers = key["answers"]
+                config = {
+                    "grading": {"mode": "exact", "max_score": 1},
+                    "correct_answers": answers,
+                    "source": "fipi_open_bank",
+                    "fipi_guid": task["guid"],
+                    "fipi_qid": task["qid"],
+                    "answer_key_source": key["source_url"],
+                    "answer_key_verified": True,
+                    "answer_key_verified_by": key["verified_by"],
+                }
+                return "text", config, answers[0]
+
+            config = {
+                "grading": {"mode": "fipi_remote", "max_score": 1},
+                "source": "fipi_open_bank",
+                "fipi_guid": task["guid"],
+                "fipi_qid": task["qid"],
+                "fipi_project": project,
+                "fipi_answer_encoding": answer_encoding,
+                "fipi_controls": interaction.get("controls", []),
+                "note": (
+                    "Ответ передаётся в официальный solve.php ФИПИ в формате "
+                    "исходной формы задания."
+                ),
+            }
+            return interaction_kind, config, ""
+
+    # A short-answer label with no parseable form can still be a plain text
+    # field. Unknown selection/matching formats are never guessed.
+    if _is_short_answer(task):
         return (
             "text",
             {
-                "grading": {"mode": "manual", "max_score": 1},
+                "grading": {"mode": "fipi_remote", "max_score": 1},
                 "source": "fipi_open_bank",
-                "fipi_guid": task.get("guid", ""),
-                "fipi_qid": task.get("qid", ""),
+                "fipi_guid": task["guid"],
+                "fipi_qid": task["qid"],
+                "fipi_project": project,
+                "fipi_answer_encoding": "raw_text",
+                "fipi_controls": [],
                 "note": (
-                    "Формат ответа ФИПИ не распознан как «Краткий ответ». "
-                    "Автоматическая проверка отключена до подтверждения формата."
+                    "Краткий ответ проверяется через официальный механизм ФИПИ. "
+                    "Если ФИПИ временно недоступен, попытка попадёт в ожидание проверки."
                 ),
             },
             "",
         )
 
-    key = answer_keys.get(str(task["qid"]))
-    if key and key["answers"]:
-        answers = key["answers"]
-        config = {
-            "grading": {"mode": "exact", "max_score": 1},
-            "correct_answers": answers,
-            "source": "fipi_open_bank",
-            "fipi_guid": task["guid"],
-            "fipi_qid": task["qid"],
-            "answer_key_source": key["source_url"],
-            "answer_key_verified": True,
-            "answer_key_verified_by": key["verified_by"],
-        }
-        return "text", config, answers[0]
-
     return (
         "text",
         {
-            "grading": {"mode": "fipi_remote", "max_score": 1},
+            "grading": {"mode": "manual", "max_score": 1},
             "source": "fipi_open_bank",
-            "fipi_guid": task["guid"],
-            "fipi_qid": task["qid"],
-            "fipi_project": project,
+            "fipi_guid": task.get("guid", ""),
+            "fipi_qid": task.get("qid", ""),
             "note": (
-                "Краткий ответ проверяется через официальный механизм ФИПИ. "
-                "Если ФИПИ временно недоступен, попытка попадёт в ожидание проверки."
+                "Формат ответа ФИПИ не распознан как автоматически проверяемый. "
+                "Автоматическая проверка отключена до подтверждения формата."
             ),
         },
         "",
@@ -972,7 +1004,7 @@ def _save_tasks(
                 "medium",
                 source,
                 task_type,
-                json.dumps([], ensure_ascii=False),
+                json.dumps(task.get("options", []), ensure_ascii=False),
                 json.dumps(task["media"], ensure_ascii=False),
                 json.dumps(checking, ensure_ascii=False),
                 exam_number,
