@@ -223,7 +223,7 @@ def classify_item(
         if not candidate_numbers:
             return None, "answer_type_conflicts_with_official_math_profile_position"
 
-    code_positions: dict[str, set[int]] = {
+    code_positions: dict[str, set[int]] = {}
     code_topics: dict[str, dict[int, str]] = {}
     for code in codes:
         positions: set[int] = set()
