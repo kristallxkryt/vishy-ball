@@ -164,15 +164,26 @@ def _fetch_subject(client: httpx.Client, project: str, limit: int, delay: float)
     found: list[dict] = []
     page = 0
     while len(found) < limit:
-        response = client.get(
-            "questions.php",
-            params={
-                "proj": project,
-                "page": page,
-                "pagesize": PAGE_SIZE,
-                "init_filter_themes": 1 if page == 0 else None,
-            },
-        )
+        request_params = {
+            "proj": project,
+            "page": page,
+            "pagesize": PAGE_SIZE,
+            "init_filter_themes": 1 if page == 0 else None,
+        }
+        response = None
+        for attempt in range(3):
+            try:
+                response = client.get("questions.php", params=request_params)
+                break
+            except httpx.TransportError as exc:
+                if attempt == 2:
+                    raise RuntimeError(
+                        "Не удалось подключиться к открытому банку ФИПИ после трёх попыток. "
+                        "Инвентаризация остановлена без обхода ограничений доступа."
+                    ) from exc
+                time.sleep(min(max(delay, 1.0) * (2 ** (attempt + 1)), 30.0))
+        if response is None:
+            raise RuntimeError("ФИПИ не вернул ответ на запрос страницы.")
         if response.status_code in (403, 429):
             raise RuntimeError(
                 f"ФИПИ вернул HTTP {response.status_code}. Импорт остановлен; "
@@ -806,7 +817,7 @@ def main() -> None:
     with httpx.Client(
         base_url=BASE_URL,
         headers=headers,
-        timeout=30,
+        timeout=60,
         follow_redirects=True,
         verify=True,
     ) as client:
