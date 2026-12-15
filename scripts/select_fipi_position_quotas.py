@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections import defaultdict
 from pathlib import Path
 
 
@@ -37,7 +36,6 @@ def is_accepted_mapping(entry: dict, allowed_topics: dict[int, set[str]]) -> boo
 
 
 def build_quota_report(
-    queue_dir: Path,
     classifications: dict,
     structure: dict,
     limit_per_position: int = 100,
@@ -46,13 +44,13 @@ def build_quota_report(
         raise ValueError("limit_per_position must be positive")
     subject_structures = structure.get("subjects", {})
     classification_subjects = classifications.get("subjects", {})
+    stats_source = classifications.get("statistics", {})
+    suggestions_source = classifications.get("suggestions", {})
     subjects_report: dict[str, dict] = {}
     selected: dict[str, dict[str, list[str]]] = {}
 
-    for queue_path in sorted(queue_dir.glob("*_review_queue.json")):
-        queue = read_json(queue_path)
-        subject = str(queue.get("subject_code") or "")
-        if not subject or subject not in subject_structures:
+    for subject, mappings in sorted(classification_subjects.items()):
+        if subject not in subject_structures or not isinstance(mappings, dict):
             continue
         official_positions = subject_structures[subject].get("exam_numbers", [])
         allowed_topics = {
@@ -62,29 +60,24 @@ def build_quota_report(
             and isinstance(group.get("exam_number"), int)
             and not isinstance(group.get("exam_number"), bool)
         }
-        mappings = classification_subjects.get(subject, {})
-        if not isinstance(mappings, dict):
-            mappings = {}
 
-        grouped: dict[int, list[str]] = defaultdict(list)
-        unclassified = 0
+        grouped: dict[int, list[str]] = {}
         rejected_mapping = 0
-        seen_qids: set[str] = set()
-        for item in queue.get("items", []):
-            if not isinstance(item, dict):
-                continue
-            qid = str(item.get("qid") or "").strip()
-            if not qid or qid in seen_qids:
-                continue
-            seen_qids.add(qid)
-            entry = mappings.get(qid)
-            if not isinstance(entry, dict):
-                unclassified += 1
-                continue
-            if not is_accepted_mapping(entry, allowed_topics):
+        for qid, entry in mappings.items():
+            if not isinstance(entry, dict) or not is_accepted_mapping(entry, allowed_topics):
                 rejected_mapping += 1
                 continue
-            grouped[entry["exam_number"]].append(qid)
+            grouped.setdefault(entry["exam_number"], []).append(str(qid))
+
+        subject_stats = stats_source.get(subject, {}) if isinstance(stats_source, dict) else {}
+        queue_items = int(subject_stats.get("queue", len(mappings)))
+        oral_excluded = int(subject_stats.get("oral_excluded", 0))
+        suggestion_count = len(suggestions_source.get(subject, {})) if isinstance(suggestions_source, dict) else 0
+        auto_or_human_count = sum(len(qids) for qids in grouped.values())
+        unclassified_without_suggestion = max(
+            0,
+            queue_items - oral_excluded - auto_or_human_count - suggestion_count,
+        )
 
         subject_selected: dict[str, list[str]] = {}
         position_counts: dict[str, dict] = {}
@@ -100,9 +93,11 @@ def build_quota_report(
             }
         selected[subject] = subject_selected
         subjects_report[subject] = {
-            "queue_items": len(queue.get("items", [])),
-            "unique_qids": len(seen_qids),
-            "unclassified_or_unapproved": unclassified,
+            "queue_items": queue_items,
+            "oral_excluded": oral_excluded,
+            "verified_mappings": auto_or_human_count,
+            "review_suggestions_not_selected": suggestion_count,
+            "unclassified_without_suggestion": unclassified_without_suggestion,
             "rejected_or_invalid_mappings": rejected_mapping,
             "positions": position_counts,
             "selected_total": sum(len(values) for values in subject_selected.values()),
@@ -121,7 +116,6 @@ def build_quota_report(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Select up to N verified tasks per official EGE position.")
-    parser.add_argument("--queues-dir", type=Path, required=True)
     parser.add_argument("--classifications", type=Path, required=True)
     parser.add_argument("--structure", type=Path, default=Path("data/bank/exam_structure_2027.json"))
     parser.add_argument("--limit-per-position", type=int, default=100)
@@ -130,7 +124,6 @@ def main() -> int:
     if args.limit_per_position < 1:
         parser.error("--limit-per-position must be positive")
     report = build_quota_report(
-        args.queues_dir,
         read_json(args.classifications),
         read_json(args.structure),
         args.limit_per_position,
