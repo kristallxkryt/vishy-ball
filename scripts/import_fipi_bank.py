@@ -558,7 +558,7 @@ def _auto_classify_official_page_positions(
     subject_code: str,
     structure_path: Path | None = None,
 ) -> dict[str, dict]:
-    """Accept only explicit KIM positions exposed by official FIPI pages; never infer from KES alone."""
+    """Accept explicit KIM positions exposed by official FIPI pages."""
     structure_file = structure_path or (ROOT / "data" / "bank" / "exam_structure_2027.json")
     if not structure_file.exists():
         return {}
