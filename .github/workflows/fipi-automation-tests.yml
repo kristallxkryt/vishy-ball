@@ -107,6 +107,35 @@ jobs:
         run: |
           python scripts/review_fipi_exceptions.py --input fipi-auto-dry-run.json --export-csv fipi-exceptions-review.csv
 
+      - name: Export per-position task distribution
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("fipi-auto-dry-run.json").read_text(encoding="utf-8"))
+          with Path("fipi-position-distribution.csv").open("w", newline="", encoding="utf-8-sig") as handle:
+              writer = csv.DictWriter(handle, fieldnames=[
+                  "subject", "exam_number", "auto_classified",
+                  "top_suggestion_only", "parser_detected_diagnostic"
+              ])
+              writer.writeheader()
+              for subject, stats in sorted(report.get("statistics", {}).items()):
+                  for exam_number, values in sorted(
+                      stats.get("by_exam_number", {}).items(),
+                      key=lambda pair: int(pair[0])
+                  ):
+                      writer.writerow({
+                          "subject": subject,
+                          "exam_number": exam_number,
+                          "auto_classified": values.get("auto_classified", 0),
+                          "top_suggestion_only": values.get("top_suggestion", 0),
+                          "parser_detected_diagnostic": values.get("parser_detected", 0),
+                      })
+          print("Exported per-position sample distribution; suggestions and parser positions are diagnostic, not approved mappings.")
+          PY
+
       - name: Validate full FIPI dry-run output and source queues
         run: |
           python scripts/validate_fipi_quality.py --structure data/bank/exam_structure_2027.json --classifications fipi-auto-dry-run.json --rubrics data/bank/fipi_rubrics_2027.json --oral-classifications data/bank/fipi_oral_classifications.json --queues-dir review-data --report fipi-quality-gate.json
@@ -120,4 +149,5 @@ jobs:
             fipi-dry-run-summary.md
             fipi-quality-gate.json
             fipi-exceptions-review.csv
+            fipi-position-distribution.csv
           if-no-files-found: error
