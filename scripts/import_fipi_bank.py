@@ -499,9 +499,11 @@ def _load_classifications(
         for group in structure_subject.get("exam_numbers", []):
             number = group.get("exam_number")
             topics = group.get("topics", [])
+            title = str(group.get("title", "")).strip()
             if isinstance(number, int) and isinstance(topics, list):
                 allowed_topics[number] = {
-                    str(topic).strip() for topic in topics if str(topic).strip()
+                    *(str(topic).strip() for topic in topics if str(topic).strip()),
+                    *([title] if title else []),
                 }
     subjects = payload.get("subjects", {})
     entries = subjects.get(subject_code, {}) if isinstance(subjects, dict) else {}
@@ -584,7 +586,11 @@ def _auto_classify_official_page_positions(
         topics = group.get("topics")
         if not isinstance(topics, list) or not topics:
             continue
-        topic = str(topics[0]).strip()
+        # The position title is the stable label for a confirmed KIM number.
+        # Do not assign an arbitrary first KES subtopic to every task in that position.
+        topic = str(group.get("title") or "").strip()
+        if not topic:
+            topic = str(topics[0]).strip()
         if not topic:
             continue
         result[qid] = {
@@ -608,16 +614,18 @@ def _auto_classify_unique_kes_positions(
         return {}
     payload = json.loads(structure_file.read_text(encoding="utf-8"))
     subject = payload.get("subjects", {}).get(subject_code, {})
-    code_to_targets: dict[str, set[tuple[int, str]]] = {}
-    code_pattern = re.compile(r"(?<!\d)(\d{1,2}(?:\.\d{1,2}){1,2})(?!\d)")
+    code_to_numbers: dict[str, set[int]] = {}
+    groups_by_number: dict[int, dict] = {}
+    code_pattern = re.compile(r"(?<!\\d)(\\d{1,2}(?:\\.\\d{1,2}){1,2})(?!\\d)")
     for group in subject.get("exam_numbers", []):
         if not isinstance(group, dict) or not isinstance(group.get("exam_number"), int):
             continue
         number = group["exam_number"]
+        groups_by_number[number] = group
         for topic in group.get("topics", []):
             topic_text = str(topic).strip()
             for code in set(code_pattern.findall(topic_text)):
-                code_to_targets.setdefault(code, set()).add((number, topic_text))
+                code_to_numbers.setdefault(code, set()).add(number)
 
     result: dict[str, dict] = {}
     for task in tasks:
@@ -630,17 +638,26 @@ def _auto_classify_unique_kes_positions(
             task_codes.update(code_pattern.findall(str(value)))
         if not task_codes:
             continue
-        resolved: set[tuple[int, str]] = set()
+        resolved_numbers: set[int] = set()
         unambiguous = True
         for code in task_codes:
-            targets = code_to_targets.get(code, set())
+            targets = code_to_numbers.get(code, set())
             if len(targets) != 1:
                 unambiguous = False
                 break
-            resolved.update(targets)
-        if not unambiguous or len(resolved) != 1:
+            resolved_numbers.update(targets)
+        if not unambiguous or len(resolved_numbers) != 1:
             continue
-        number, topic = next(iter(resolved))
+        number = next(iter(resolved_numbers))
+        group = groups_by_number[number]
+        topic = str(group.get("title") or "").strip()
+        if not topic:
+            topics = group.get("topics", [])
+            if len(topics) != 1:
+                continue
+            topic = str(topics[0]).strip()
+        if not topic:
+            continue
         result[qid] = {
             "exam_number": number,
             "topic": topic,
