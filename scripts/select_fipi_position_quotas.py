@@ -76,7 +76,7 @@ def build_quota_report(
         auto_or_human_count = sum(len(qids) for qids in grouped.values())
         unclassified_without_suggestion = max(
             0,
-            queue_items - oral_excluded - auto_or_human_count - suggestion_count,
+            queue_items - oral_excluded - auto_or_human_count - suggestion_count - rejected_mapping,
         )
 
         subject_selected: dict[str, list[str]] = {}
