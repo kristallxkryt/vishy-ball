@@ -1084,3 +1084,92 @@ def test_admin_user_filters_and_role_change_revokes_sessions():
         old_session = client.get("/api/auth/me", headers=teacher["headers"])
         assert old_session.status_code == 401
 
+def test_practice_hint_then_solution_and_private_topic_statistics():
+    with TestClient(app) as client:
+        student = register_and_login(client, "student")
+        other_student = register_and_login(client, "student")
+
+        with sqlite3.connect(DB_PATH) as connection:
+            cursor = connection.execute(
+                """
+                INSERT INTO tasks (
+                    subject_code, topic, question, answer, task_type,
+                    hint, explanation, checking_config_json, is_active
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+                """,
+                (
+                    "russian",
+                    f"Тема статистики {uuid4().hex[:8]}",
+                    "Сколько будет 6 × 7?",
+                    "42",
+                    "text",
+                    "Подсказка: умножь 6 на 7.",
+                    "Решение: 6 × 7 = 42.",
+                    json.dumps({
+                        "grading": {"mode": "exact", "max_score": 1},
+                        "correct_answer": "42",
+                    }, ensure_ascii=False),
+                ),
+            )
+            task_id = cursor.lastrowid
+            topic = connection.execute(
+                "SELECT topic FROM tasks WHERE id = ?",
+                (task_id,),
+            ).fetchone()[0]
+
+        first_wrong = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "41"},
+        )
+        assert first_wrong.status_code == 200, first_wrong.text
+        assert first_wrong.json()["status"] == "incorrect"
+        assert first_wrong.json()["hint"] == "Подсказка: умножь 6 на 7."
+        assert "explanation" not in first_wrong.json()
+
+        second_wrong = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "43"},
+        )
+        assert second_wrong.status_code == 200, second_wrong.text
+        assert second_wrong.json()["status"] == "incorrect"
+        assert second_wrong.json()["explanation"] == "Решение: 6 × 7 = 42."
+        assert "hint" not in second_wrong.json()
+
+        stats = client.get("/api/profile/stats", headers=student["headers"])
+        assert stats.status_code == 200, stats.text
+        assert stats.json()["total_answered"] == 2
+        assert stats.json()["wrong_answers"] == 2
+        assert stats.json()["accuracy_percent"] == 0
+
+        topic_stats = client.get(
+            "/api/profile/topic-stats?subject_code=russian",
+            headers=student["headers"],
+        )
+        assert topic_stats.status_code == 200, topic_stats.text
+        topic_row = next(item for item in topic_stats.json()["topics"] if item["topic"] == topic)
+        assert topic_row["total_answered"] == 2
+        assert topic_row["wrong_answers"] == 2
+
+        recommendations = client.get(
+            "/api/profile/recommendations?subject_code=russian",
+            headers=student["headers"],
+        )
+        assert recommendations.status_code == 200, recommendations.text
+        recommendation = next(
+            item for item in recommendations.json()["recommendations"]
+            if item["topic"] == topic
+        )
+        assert recommendation["status"] == "repeat_theory"
+        assert recommendation["accuracy_percent"] == 0
+
+        other_stats = client.get(
+            "/api/profile/stats",
+            headers=other_student["headers"],
+        )
+        assert other_stats.status_code == 200, other_stats.text
+        assert other_stats.json()["total_answered"] == 0
+        assert other_stats.json()["subjects"] == []
+
