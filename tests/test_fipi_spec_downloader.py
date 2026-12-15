@@ -72,3 +72,45 @@ def test_spec_pdf_text_extraction_keeps_page_numbers(monkeypatch, tmp_path):
     assert result["pages_with_text"] == 2
     assert result["pages"][0]["page"] == 1
     assert result["pages"][1]["page"] == 3
+
+
+
+def test_position_analyzer_requires_explicit_exam_position_phrase():
+    from scripts.analyze_fipi_spec_positions import find_position_evidence
+
+    text = "Задание № 16. Пунктуация. Номер задания 17 — обособленные члены."
+    result = find_position_evidence(text)
+
+    assert [item["exam_number"] for item in result] == [16, 17]
+    assert all(item["context"] for item in result)
+
+
+def test_position_analyzer_does_not_turn_kes_code_into_exam_number():
+    from scripts.analyze_fipi_spec_positions import find_position_evidence
+
+    assert find_position_evidence("КЭС 6.2. Вероятность.") == []
+
+
+def test_position_analyzer_marks_catalog_match_as_evidence_not_mapping():
+    from scripts.analyze_fipi_spec_positions import build_report
+
+    report = build_report(
+        {
+            "exam_year": 2027,
+            "documents": [{
+                "subject": "russian",
+                "file": "spec.pdf",
+                "pages_total": 1,
+                "pages": [{"page": 2, "text": "Задание № 16. Пунктуация."}],
+            }],
+        },
+        {"subjects": {"russian": {"exam_numbers": [
+            {"exam_number": 16, "title": "Пунктуация"}
+        ]}}},
+    )
+
+    position = report["documents"][0]["positions"][0]
+    assert position["exam_number"] == 16
+    assert position["official_catalog_match"] is True
+    assert position["status"] == "evidence_found_needs_qid_match"
+    assert report["automatic_qid_mapping"] is False
