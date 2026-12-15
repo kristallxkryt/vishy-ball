@@ -60,6 +60,12 @@ def download_archive(client: httpx.Client, url: str, destination: Path) -> dict:
     return {"url": url, "archive": destination.name, "bytes": total, "sha256": digest.hexdigest()}
 
 
+def _is_specification_document(name: str) -> bool:
+    basename = PurePosixPath(name.replace("\\\\", "/")).name.casefold()
+    markers = ("спец", "кодиф", "spec", "codif")
+    return any(marker in basename for marker in markers)
+
+
 def extract_pdfs(archive_path: Path, output_dir: Path) -> list[dict]:
     extracted = []
     total_extracted = 0
@@ -67,7 +73,12 @@ def extract_pdfs(archive_path: Path, output_dir: Path) -> list[dict]:
     with zipfile.ZipFile(archive_path) as archive:
         for member in archive.infolist():
             safe_name = _safe_pdf_name(member.filename)
-            if not safe_name or member.is_dir() or not 0 < member.file_size <= MAX_PDF_BYTES:
+            if (
+                not safe_name
+                or member.is_dir()
+                or not _is_specification_document(member.filename)
+                or not 0 < member.file_size <= MAX_PDF_BYTES
+            ):
                 continue
             payload = archive.read(member)
             if not payload.startswith(b"%PDF-"):
