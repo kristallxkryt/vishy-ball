@@ -191,7 +191,8 @@
     "Importer was hardened as well as classifier: it now requires official oral-part maps for foreign-language imports, keeps oral QIDs out of SQLite written tasks, and exports separate oral review queues. Latest FIPI CI run 48995140204 passed tests, full 16-subject dry-run and quality gate; backend CI run 48995140191 passed.",
     "Updated the fallback ranker to consult question text when KES produces no usable candidate. Latest full queue run 48995266303 increased written-task suggestions from 501 to 544 while retaining 680/1423 deterministic mappings and 177 oral exclusions; 199 written exceptions remain without a useful suggestion.",
     "Added subject-specific keyword hints from official 2027 exam-structure topics for mathematics, physics, geography, literature and Russian. Current dry-run now provides a ranked candidate for 672 of 743 written exceptions (95.01% of all written tasks have either a deterministic mapping or at least one candidate); only 71 exceptions have no candidate. All candidate suggestions remain non-final and require human confirmation.",
-    "Added Social Studies task 25 rubric (6 points, 3 criteria). The latest FIPI CI run 48995702966 passed all tests, all-16-subject dry-run and quality gate with 7 rubrics/32 criteria. A separate scheduled/manual live-FIPI workflow has been added; its first live run remains pending."
+    "Added Social Studies task 25 rubric (6 points, 3 criteria). The latest FIPI CI run 48995702966 passed all tests, all-16-subject dry-run and quality gate with 7 rubrics/32 criteria. A separate scheduled/manual live-FIPI workflow has been added; its first live run remains pending.",
+    "Latest full FIPI workflow run 49620934190 passed 64 automation tests, all-16-subject dry-run, CSV exception export, and quality gate. The artifact includes fipi-exceptions-review.csv with 672 review rows and original KES metadata; it is a review aid only and does not change SQLite. Latest frontend Python sandbox build checks are being run separately."
   ],
   "audit": {
     "audited_at": "2026-12-12",
@@ -263,10 +264,13 @@
         "subjects": 3,
         "rubrics": 7,
         "criteria": 32
-      }
+      },
+      "workflow_run_id": 49620934190,
+      "review_csv_export": "success",
+      "review_csv_artifact_id": 16916783794
     },
     "last_dry_run": {
-      "workflow_run_id": 48995702966,
+      "workflow_run_id": 49620934190,
       "queue_branch": "main",
       "structure_branch": "development",
       "queue_files": 16,
@@ -290,7 +294,21 @@
       },
       "sqlite_modified": false,
       "note": "Latest complete read-only run 48995702966: oral-part QIDs are excluded using the separate official oral classification file. 680/1423 written tasks have deterministic mappings; 672 of the remaining 743 have ranked candidates. Candidates are not approved mappings. No SQLite was modified.",
-      "machine_coverage_with_candidate_percent": 95.01
+      "machine_coverage_with_candidate_percent": 95.01,
+      "review_csv_artifact_id": 16916783794,
+      "review_csv_rows": 672,
+      "review_csv_includes": [
+        "subject_code",
+        "qid",
+        "exception_reason",
+        "review_priority",
+        "parser_detected_exam_number",
+        "kes_metadata",
+        "three_ranked_candidates",
+        "official_topics",
+        "evidence_source",
+        "matched_terms"
+      ]
     },
     "per_subject": {
       "biology": {
@@ -500,7 +518,7 @@
     },
     "exception_review": {
       "path": "scripts/review_fipi_exceptions.py",
-      "export": "CSV includes up to three candidate positions, lexical scores, matched terms and official topics for each candidate.",
+      "export": "CSV includes original KES metadata and parser-detected KIM position, plus up to three ranked candidates, official topics, lexical scores, matched terms and human approval columns.",
       "import": "Accepts only QIDs in the exception queue, exact official exam number/topic membership and non-empty verified_by; emits human_verified provenance.",
       "sqlite_modified": false,
       "tests": "tests/test_review_fipi_exceptions.py",
@@ -513,6 +531,13 @@
         "medium_candidate": 252,
         "low_signal": 288,
         "note": "Priority is lexical/subject-hint review ordering, not a probability and never auto-accepts a classification."
+      },
+      "ci_artifact": {
+        "run_id": 49620934190,
+        "artifact_id": 16916783794,
+        "name": "fipi-auto-classification-dry-run",
+        "review_csv": "fipi-exceptions-review.csv",
+        "rows": 672
       }
     },
     "official_rubrics": {
