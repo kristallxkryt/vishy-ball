@@ -91,12 +91,12 @@ def classify_literature_specification_form(
         if "развернутый ответ" not in answer_type:
             return None
         prose_markers = (
-            "авторы прозаических произведений", "эпос", "драма", "роман",
-            "рассказ", "повесть", "пьеса",
+            "прозаическ", "эпос", "драм", "роман",
+            "рассказ", "повест", "пьес",
         )
         poetry_markers = (
-            "авторы стихотворных произведений", "лирика", "поэзия",
-            "стихотворение", "стихотвор",
+            "стихотворн", "лирик", "поэз",
+            "стихотвор",
         )
         prose = any(marker in evidence_text for marker in prose_markers)
         poetry = any(marker in evidence_text for marker in poetry_markers)
