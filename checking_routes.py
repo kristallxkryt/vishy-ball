@@ -962,69 +962,50 @@ def check_answer(
     current_user=Depends(get_current_user)
 ):
     user_id = current_user["id"]
+
+    # Do not keep a SQLite write transaction open while contacting FIPI.
+    with get_connection() as conn:
+        task_snapshot = get_task_for_checking(conn, data.task_id)
+        snapshot = dict(task_snapshot)
+
+    result = evaluate_answer(snapshot, data.answer)
     now = now_iso()
 
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
-
-        task = get_task_for_checking(
-            conn,
-            data.task_id
+        task = get_task_for_checking(conn, data.task_id)
+        fields_to_compare = (
+            "subject_code", "topic", "answer", "hint", "explanation",
+            "task_type", "checking_config_json",
         )
+        if any(task[field] != snapshot[field] for field in fields_to_compare):
+            raise HTTPException(
+                status_code=409,
+                detail="Настройки задания изменились во время проверки. Отправьте ответ ещё раз.",
+            )
 
-        result = evaluate_answer(
-            task,
-            data.answer
-        )
-
-        attempt_number = get_next_attempt_number(
-            conn,
-            user_id,
-            data.task_id
-        )
-
+        attempt_number = get_next_attempt_number(conn, user_id, data.task_id)
         submitted_answer = (
-            data.answer
-            if isinstance(data.answer, str)
+            data.answer if isinstance(data.answer, str)
             else serialize_answer(data.answer)
         )
-
         cursor = conn.execute("""
             INSERT INTO task_attempts (
-                user_id,
-                task_id,
-                submitted_answer,
-                is_correct,
-                attempt_number,
-                created_at,
-                status,
-                score,
-                max_score,
+                user_id, task_id, submitted_answer, is_correct,
+                attempt_number, created_at, status, score, max_score,
                 assignment_attempt_id
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
         """, (
-            user_id,
-            data.task_id,
-            submitted_answer,
-            result["is_correct"],
-            attempt_number,
-            now,
-            result["status"],
-            result["score"],
-            result["max_score"]
+            user_id, data.task_id, submitted_answer, result["is_correct"],
+            attempt_number, now, result["status"], result["score"],
+            result["max_score"],
         ))
-
         attempt_id = cursor.lastrowid
 
         if result["status"] == "checked":
             update_progress(
-                conn,
-                user_id,
-                task,
-                result["score"],
-                result["max_score"],
-                now
+                conn, user_id, task, result["score"], result["max_score"], now
             )
 
     if result["status"] == "pending_review":
@@ -1035,39 +1016,29 @@ def check_answer(
             "score": None,
             "max_score": result["max_score"],
             "attempt": attempt_number,
-            "message": (
-                "Ответ отправлен и ожидает проверки."
-            )
+            "message": "Ответ сохранён. ФИПИ временно не подтвердил результат; проверку можно повторить позже.",
         }
 
     correct = bool(result["is_correct"])
-
     response = {
         "status": "correct" if correct else "incorrect",
         "attempt_id": attempt_id,
         "is_correct": correct,
         "score": result["score"],
         "max_score": result["max_score"],
-        "attempt": attempt_number
+        "attempt": attempt_number,
     }
-
     if correct:
         response["message"] = "Правильно! Отличная работа."
-
     elif attempt_number == 1:
         response["message"] = "Ответ неверный. Попробуй ещё раз."
-        response["hint"] = (
-            task["hint"]
-            or "Попробуй внимательно разобрать условие."
-        )
-
+        response["hint"] = task["hint"] or "Попробуй внимательно разобрать условие."
     else:
         response["message"] = "Ответ снова неверный. Изучи решение."
         response["explanation"] = (
             task["explanation"]
             or "Подробное объяснение для этого задания пока не добавлено."
         )
-
     return response
 
 
