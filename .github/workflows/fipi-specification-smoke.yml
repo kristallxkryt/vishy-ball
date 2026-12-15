@@ -43,9 +43,10 @@ jobs:
         if: always()
         env:
           DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
+          EXTRACT_OUTCOME: ${{ steps.download.outcome == 'success' && 'pending' || 'skipped' }}
         run: |
           if [ "$DOWNLOAD_OUTCOME" = "success" ]; then
-            echo "Official FIPI archives downloaded and parsed in the isolated runner."
+            echo "Official FIPI archives downloaded in the isolated runner. Check the extraction step for text-layer availability."
           else
             echo "Official FIPI archive host was not reachable from this runner. The tested local pipeline remains available for Windows."
           fi
