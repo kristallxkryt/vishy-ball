@@ -159,7 +159,15 @@ def _parse_fipi_interaction(block: Tag) -> tuple[dict, list[dict] | dict]:
                 label = label_node.get_text(" ", strip=True)
             elif isinstance(row, Tag):
                 cells = row.find_all(["td", "th"], recursive=False)
-                label = cells[-1].get_text(" ", strip=True) if cells else value
+                if len(cells) >= 3:
+                    label = " ".join(
+                        part for part in (
+                            cells[-2].get_text(" ", strip=True),
+                            cells[-1].get_text(" ", strip=True),
+                        ) if part
+                    )
+                else:
+                    label = cells[-1].get_text(" ", strip=True) if cells else value
             else:
                 label = value
             option_id = f"{name}:{value}"
