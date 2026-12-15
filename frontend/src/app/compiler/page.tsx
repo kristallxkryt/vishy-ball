@@ -25,8 +25,8 @@ function boot() {
       '    const bytes = new TextEncoder().encode(String(event.data.stdin || ""));',
       '    let inputIndex = 0;',
       '    pyodide.setStdin({ stdin: () => inputIndex < bytes.length ? bytes[inputIndex++] : null });',
-      '    pyodide.setStdout({ batched: line => self.postMessage({ type: "stdout", text: line }) });',
-      '    pyodide.setStderr({ batched: line => self.postMessage({ type: "stderr", text: line }) });',
+      '    pyodide.setStdout({ batched: line => self.postMessage({ type: "stdout", text: line + "\\n" }) });',
+      '    pyodide.setStderr({ batched: line => self.postMessage({ type: "stderr", text: line + "\\n" }) });',
       '    const result = await pyodide.runPythonAsync(String(event.data.code || ""));',
       '    if (result !== undefined && result !== null) self.postMessage({ type: "stdout", text: String(result) });',
       '  } catch (error) {',
@@ -123,7 +123,7 @@ export default function CompilerPage() {
         setOutput("Python готов. Можно запускать код.\n");
       } else if (data.type === "stdout" || data.type === "stderr" || data.type === "error") {
         const value = typeof data.text === "string" ? data.text : "";
-        if (data.type === "stdout") stdoutRef.current += value;
+        if (data.type === "stdout") stdoutRef.current = (stdoutRef.current + value).slice(-24000);
         setOutput((current) => (current + (data.type === "error" ? value + "\n" : value)).slice(-24000));
       } else if (data.type === "done") {
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
