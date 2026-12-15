@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.import_fipi_bank import _auto_classify_unique_kes_positions
+from scripts.import_fipi_bank import (\n    _auto_classify_official_page_positions,\n    _auto_classify_unique_kes_positions,\n)
 
 
 class UniqueKesClassificationTests(unittest.TestCase):
@@ -14,9 +14,9 @@ class UniqueKesClassificationTests(unittest.TestCase):
             "subjects": {
                 "demo": {
                     "exam_numbers": [
-                        {"exam_number": 1, "topics": ["3.5 Основы", "1.1 Общий код", "1.1.2 Частный код"]},
-                        {"exam_number": 2, "topics": ["2.4 Другая тема"]},
-                        {"exam_number": 3, "topics": ["1.1 Общая тема"]},
+                        {"exam_number": 1, "title": "Позиция 1", "topics": ["3.5 Основы", "1.1 Общий код", "1.1.2 Частный код", "4.8 Первая тема", "4.8 Вторая тема"]},
+                        {"exam_number": 2, "title": "Позиция 2", "topics": ["2.4 Другая тема"]},
+                        {"exam_number": 3, "title": "Позиция 3", "topics": ["1.1 Общая тема"]},
                     ]
                 }
             }
@@ -48,7 +48,7 @@ class UniqueKesClassificationTests(unittest.TestCase):
     def test_code_used_in_multiple_positions_is_rejected(self):
         self.assertEqual(self.classify(["1.1"]), {})
 
-    def test_unknown_code_is_rejected(self):
+    def test_explicit_official_position_uses_position_title(self):\n        result = _auto_classify_official_page_positions(\n            [{"qid": "q1", "exam_number": 2, "exam_number_source": "fipi_info_table:номер задания"}],\n            "demo", self.structure_path,\n        )\n        self.assertEqual(result["q1"]["exam_number"], 2)\n        self.assertEqual(result["q1"]["topic"], "Позиция 2")\n\n    def test_unknown_code_is_rejected(self):
         self.assertEqual(self.classify(["9.9.9"]), {})
 
     def test_conflicting_codes_are_rejected(self):
