@@ -46,6 +46,21 @@ def load_oral_qids(path: Path) -> dict[str, set[str]]:
     }
 
 
+def build_invalid_probe(task: dict) -> str | None:
+    interaction = task.get("fipi_interaction") or {}
+    encoding = interaction.get("answer_encoding")
+    controls = interaction.get("controls", [])
+    if encoding == "raw_text":
+        return "VISHY_BALL_INVALID_ANSWER_7F3A9C"
+    if encoding == "binary_mask" and isinstance(controls, list) and controls:
+        return "0" * len(controls)
+    if encoding == "concatenated_select_values" and isinstance(controls, list) and controls:
+        return "0" * len(controls)
+    if _is_short_answer(task) and not interaction.get("form_present", False):
+        return "VISHY_BALL_INVALID_ANSWER_7F3A9C"
+    return None
+
+
 def run(subject_codes: list[str], sample_limit: int, delay: float) -> dict:
     oral_qids = load_oral_qids(ROOT / "data/bank/fipi_oral_classifications.json")
     results = []
@@ -77,7 +92,7 @@ def run(subject_codes: list[str], sample_limit: int, delay: float) -> dict:
 
             candidates = [
                 task for task in tasks
-                if _is_short_answer(task)
+                if build_invalid_probe(task) is not None
                 and str(task.get("qid", "")) not in oral_qids.get(subject_code, set())
             ]
             if not candidates:
@@ -90,11 +105,11 @@ def run(subject_codes: list[str], sample_limit: int, delay: float) -> dict:
                 continue
 
             task = candidates[0]
-            sentinel = "VISHY_BALL_INVALID_ANSWER_7F3A9C"
+            probe = build_invalid_probe(task)
             verdict = check_fipi_remote({
                 "fipi_guid": task["guid"],
                 "fipi_project": project,
-            }, sentinel)
+            }, probe)
 
             if verdict is False:
                 state = "PASS"
@@ -115,6 +130,9 @@ def run(subject_codes: list[str], sample_limit: int, delay: float) -> dict:
                 "status": state,
                 "qid": task["qid"],
                 "guid_present": bool(task.get("guid")),
+                "answer_type": task.get("answer_type", ""),
+                "interaction_kind": (task.get("fipi_interaction") or {}).get("kind"),
+                "probe_format": (task.get("fipi_interaction") or {}).get("answer_encoding", "raw_text"),
                 "sampled_tasks": len(tasks),
                 "detail": detail,
             })
