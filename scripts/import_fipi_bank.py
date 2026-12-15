@@ -98,6 +98,118 @@ def _condition_text(cell: Tag) -> tuple[str, list[dict[str, str]]]:
     return text.strip(), media
 
 
+
+def _parse_fipi_interaction(block: Tag) -> tuple[dict, list[dict] | dict]:
+    """Extract the actual answer controls and their FIPI serialization order."""
+    form = block.find("form")
+    if not isinstance(form, Tag):
+        return {"kind": "unknown", "answer_encoding": "unknown", "controls": []}, []
+
+    controls: list[dict] = []
+    options: list[dict] = []
+    matching_left: list[dict] = []
+    matching_right: dict[str, dict] = {}
+    answer_table = form.find("table", class_="answer-table")
+    answer_labels = []
+    if isinstance(answer_table, Tag):
+        first_row = answer_table.find("tr")
+        if isinstance(first_row, Tag):
+            answer_labels = [
+                cell.get_text(" ", strip=True)
+                for cell in first_row.find_all(["td", "th"], recursive=False)
+            ]
+
+    visible_types: set[str] = set()
+    select_index = 0
+    for node in form.find_all(["input", "select", "textarea"]):
+        name = str(node.get("name", "")).strip()
+        if not name or name == "guid":
+            continue
+        tag_name = node.name.lower()
+        input_type = str(node.get("type", "select" if tag_name == "select" else tag_name)).lower()
+        if input_type == "hidden":
+            continue
+
+        control = {"name": name, "type": input_type}
+        if tag_name == "select":
+            label = answer_labels[select_index] if select_index < len(answer_labels) else name
+            select_index += 1
+            select_options = []
+            for option in node.find_all("option"):
+                value = str(option.get("value", option.get_text(" ", strip=True))).strip()
+                if not value:
+                    continue
+                option_label = option.get_text(" ", strip=True) or value
+                select_options.append({"value": value, "label": option_label})
+                matching_right.setdefault(value, {"id": value, "label": option_label})
+            if not select_options:
+                return {"kind": "unknown", "answer_encoding": "unknown", "controls": []}, []
+            control["options"] = select_options
+            control["label"] = label
+            controls.append(control)
+            matching_left.append({"id": name, "label": label})
+            visible_types.add("select")
+            continue
+
+        if input_type in {"checkbox", "radio"}:
+            value = str(node.get("value", "1")).strip()
+            row = node.find_parent("tr")
+            label_node = node.find_parent("label")
+            if isinstance(label_node, Tag):
+                label = label_node.get_text(" ", strip=True)
+            elif isinstance(row, Tag):
+                cells = row.find_all(["td", "th"], recursive=False)
+                label = cells[-1].get_text(" ", strip=True) if cells else value
+            else:
+                label = value
+            option_id = f"{name}:{value}"
+            control.update({"id": option_id, "value": value, "label": label})
+            controls.append(control)
+            options.append({
+                "id": option_id,
+                "value": value,
+                "label": label or value,
+                "input_name": name,
+                "input_value": value,
+                "input_type": input_type,
+            })
+            visible_types.add(input_type)
+            continue
+
+        if input_type in {"text", "textarea"}:
+            control["maxlength"] = node.get("maxlength")
+            controls.append(control)
+            visible_types.add("text")
+            continue
+
+        return {"kind": "unknown", "answer_encoding": "unknown", "controls": []}, []
+
+    if "select" in visible_types:
+        return {
+            "kind": "matching",
+            "answer_encoding": "concatenated_select_values",
+            "controls": controls,
+        }, {"left": matching_left, "right": list(matching_right.values())}
+    if "checkbox" in visible_types:
+        return {
+            "kind": "multiple_choice",
+            "answer_encoding": "binary_mask",
+            "controls": controls,
+        }, options
+    if "radio" in visible_types:
+        return {
+            "kind": "single_choice",
+            "answer_encoding": "binary_mask",
+            "controls": controls,
+        }, options
+    if "text" in visible_types:
+        return {
+            "kind": "text",
+            "answer_encoding": "raw_text",
+            "controls": controls,
+        }, []
+    return {"kind": "unknown", "answer_encoding": "unknown", "controls": []}, []
+
 def _parse_page(html: str) -> list[dict]:
     soup = BeautifulSoup(html, "html.parser")
     tasks: list[dict] = []
@@ -151,12 +263,15 @@ def _parse_page(html: str) -> list[dict]:
                     kes.append(value)
 
 
+        fipi_interaction, options = _parse_fipi_interaction(block)
         tasks.append({
             "qid": qid,
             "guid": guid,
             "question": condition,
             "media": media,
             "answer_type": answer_type,
+            "fipi_interaction": fipi_interaction,
+            "options": options,
             "exam_number": exam_number,
             "exam_number_source": exam_number_source,
             "kes": kes,
