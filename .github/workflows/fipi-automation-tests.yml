@@ -12,6 +12,7 @@ on:
       - "scripts/ai_rubric_advisory.py"
       - "scripts/calibrate_ai_rubric.py"
       - "scripts/review_fipi_exceptions.py"
+      - "scripts/select_fipi_position_quotas.py"
       - "data/bank/fipi_rubrics_2027.json"
       - "data/bank/fipi_oral_classifications.json"
       - "tests/test_fipi_auto_classification.py"
@@ -22,6 +23,7 @@ on:
       - "tests/test_ai_rubric_advisory.py"
       - "tests/test_calibrate_ai_rubric.py"
       - "tests/test_review_fipi_exceptions.py"
+      - "tests/test_fipi_position_quotas.py"
       - ".github/workflows/fipi-automation-tests.yml"
   pull_request:
     branches: [development]
