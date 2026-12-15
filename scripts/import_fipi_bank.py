@@ -629,6 +629,21 @@ def _checking_for_task(
     # A short-answer label with no parseable form can still be a plain text
     # field. Unknown selection/matching formats are never guessed.
     if _is_short_answer(task):
+        key = answer_keys.get(str(task["qid"]))
+        if key and key["answers"]:
+            answers = key["answers"]
+            config = {
+                "grading": {"mode": "exact", "max_score": 1},
+                "correct_answers": answers,
+                "source": "fipi_open_bank",
+                "fipi_guid": task["guid"],
+                "fipi_qid": task["qid"],
+                "answer_key_source": key["source_url"],
+                "answer_key_verified": True,
+                "answer_key_verified_by": key["verified_by"],
+            }
+            return "text", config, answers[0]
+
         return (
             "text",
             {
