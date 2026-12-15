@@ -4,19 +4,19 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Code2, Play, RotateCcw, Terminal } from "lucide-react";
 
-const RUNNER_SRC = \`<!doctype html>
+const RUNNER_SRC = `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"><\\/script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"><\/script>
 <script>
 let runtime = null;
 const send = (type, text) => parent.postMessage({ type, text: text == null ? "" : String(text) }, "*");
 async function boot() {
   try {
     runtime = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" });
-    runtime.setStdout({ batched: (line) => send("stdout", line + "\\\\n") });
-    runtime.setStderr({ batched: (line) => send("stderr", line + "\\\\n") });
+    runtime.setStdout({ batched: (line) => send("stdout", line + "\\n") });
+    runtime.setStderr({ batched: (line) => send("stderr", line + "\\n") });
     send("ready", "");
   } catch (error) {
     send("error", error && error.message ? error.message : error);
@@ -31,7 +31,7 @@ window.addEventListener("message", async (event) => {
       stdin: () => inputIndex < bytes.length ? bytes[inputIndex++] : null
     });
     const result = await runtime.runPythonAsync(String(event.data.code || ""));
-    if (result !== undefined && result !== null) send("stdout", String(result) + "\\\\n");
+    if (result !== undefined && result !== null) send("stdout", String(result) + "\\n");
   } catch (error) {
     send("stderr", error && error.message ? error.message : error);
   } finally {
@@ -39,17 +39,17 @@ window.addEventListener("message", async (event) => {
   }
 });
 boot();
-<\\/script>
+<\/script>
 </body>
-</html>\`;
+</html>`;
 
-const starterCode = \`# Тренажёр Python для заданий ЕГЭ по информатике
+const starterCode = `# Тренажёр Python для заданий ЕГЭ по информатике
 n = int(input())
 numbers = list(map(int, input().split()))
 
 even_numbers = [number for number in numbers if number % 2 == 0]
 print(len(even_numbers))
-\`;
+`;
 
 const EXECUTION_LIMIT_MS = 8000;
 
