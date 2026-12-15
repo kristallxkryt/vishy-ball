@@ -30,10 +30,16 @@ class FakeFipiClient:
     def __exit__(self, *_args):
         return None
 
-    def get(self, *_args, **_kwargs):
-        return FakeResponse(b"", "https://ege.fipi.ru/bank/questions.php?proj=PROJECT")
+    calls = []
 
-    def post(self, *_args, **kwargs):
+    def get(self, path, *args, **kwargs):
+        FakeFipiClient.calls.append(("GET", path, kwargs.get("params")))
+        if path == "questions.php":
+            return FakeResponse(b"", "https://ege.fipi.ru/bank/questions.php?proj=PROJECT")
+        return FakeResponse(b"", f"https://ege.fipi.ru/bank/{path}")
+
+    def post(self, path, *args, **kwargs):
+        FakeFipiClient.calls.append(("POST", path, kwargs.get("data")))
         FakeFipiClient.last_post = kwargs
         return FakeResponse(FakeFipiClient.response_content)
 
@@ -73,11 +79,25 @@ def test_fipi_remote_checker_sends_the_expected_multipart_fields(monkeypatch):
     )
 
     assert result is False
-    fields = FakeFipiClient.last_post["files"]
-    assert fields["guid"] == (None, "GUID-123")
-    assert fields["answer"] == (None, "deliberately-wrong")
-    assert fields["ajax"] == (None, "1")
-    assert fields["proj"] == (None, "PROJECT-456")
+    fields = FakeFipiClient.last_post["data"]
+    assert fields == {
+        "proj": "PROJECT-456",
+        "guid": "GUID-123",
+        "answer": "deliberately-wrong",
+        "chkcode": "",
+        "ajax": "1",
+    }
+    assert FakeFipiClient.calls == [
+        ("GET", "index.php", None),
+        ("GET", "index.php", {"proj": "PROJECT-456"}),
+        ("GET", "questions.php", {
+            "proj": "PROJECT-456",
+            "page": 0,
+            "pagesize": 5,
+            "init_filter_themes": 1,
+        }),
+        ("POST", "solve.php", fields),
+    ]
 
 
 def test_fipi_remote_checker_requires_guid_project_and_text(monkeypatch):
