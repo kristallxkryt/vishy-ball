@@ -694,3 +694,41 @@ def test_importer_accepts_official_basic_math_specification_task_form(tmp_path):
 
     loaded = importer._load_classifications(mappings_path, "math-basic", structure_path)
     assert loaded["Q-MATH-17"]["exam_number"] == 17
+
+
+
+def test_math_profile_answer_type_disambiguates_official_kes_positions():
+    structure = json.loads(
+        (ROOT / "data/bank/exam_structure_2027.json").read_text(encoding="utf-8")
+    )
+    allowed = classifier.official_topics(structure, "math-profile")
+    titles = classifier.official_titles(structure, "math-profile")
+
+    cases = [
+        ("7.1", "Краткий ответ", 1),
+        ("7.1", "Развернутый ответ", 17),
+        ("7.3", "Краткий ответ", 3),
+        ("7.3", "Развернутый ответ", 14),
+        ("7.5", "Краткий ответ", 2),
+        ("2.10", "Развернутый ответ", 18),
+        ("2.4", "Краткий ответ", 6),
+    ]
+    for code, answer_type, expected in cases:
+        entry, status = classifier.classify_item(
+            {"kes": [code], "answer_type": answer_type},
+            allowed,
+            titles,
+            "math-profile",
+        )
+        assert status == "auto_classified"
+        assert entry["exam_number"] == expected
+
+    # Extended equation positions 13 and 15 remain ambiguous by design.
+    entry, status = classifier.classify_item(
+        {"kes": ["2.4"], "answer_type": "Развернутый ответ"},
+        allowed,
+        titles,
+        "math-profile",
+    )
+    assert entry is None
+    assert status == "ambiguous_kes_code_position"
