@@ -159,3 +159,8 @@ python scripts/review_fipi_exceptions.py --input data/bank/fipi_auto_classificat
 - Для каждого кандидата выводятся официальные темы соответствующего номера, источник сигнала, пересекающиеся термины и лексический балл.
 - В GitHub Actions эта CSV-таблица прикладывается к артефакту `fipi-auto-classification-dry-run` вместе с кратким отчётом и результатом quality gate.
 - Пустые поля `approved_exam_number`, `approved_topic` и `verified_by` заполняются только после фактической проверки человеком. При импорте решения повторно сверяются с официальной структурой; CSV не меняет SQLite.
+
+
+### Проверка свежих данных ФИПИ
+
+Workflow `.github/workflows/fipi-live-sample.yml` запускает read-only выборку по 10 заданий на предмет и сохраняет только агрегированный отчёт. Он не меняет SQLite и не импортирует корпус. Ручной запуск можно выбрать в GitHub Actions на ветке `development`. Еженедельный cron GitHub выполняет только из default branch, поэтому для регулярного расписания файл workflow должен быть перенесён в default branch отдельно.
