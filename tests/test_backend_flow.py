@@ -19,6 +19,7 @@ from auth_routes import create_session, get_connection, hash_password
 from checking_routes import evaluate_answer
 from tasks_routes import task_to_public
 from scripts.seed_exam_bank import seed_exam_bank
+import mock_exams_routes
 
 
 DB_PATH = PROJECT_ROOT / "users.db"
@@ -850,7 +851,15 @@ def test_authored_russian_bank_seed_is_repeatable_and_answers_are_private(tmp_pa
         connection.close()
 
 
-def test_mock_exam_presets_bank_mix_and_persisted_results():
+def test_mock_exam_presets_bank_mix_and_persisted_results(tmp_path, monkeypatch):
+    structure = tmp_path / "exam_structure.json"
+    structure.write_text(json.dumps({
+        "subjects": {"russian": {"exam_numbers": [
+            {"exam_number": 98, "answer_type": "short"},
+            {"exam_number": 99, "answer_type": "short"},
+        ]}}
+    }), encoding="utf-8")
+    monkeypatch.setattr(mock_exams_routes, "EXAM_STRUCTURE_PATH", structure)
     with TestClient(app) as client:
         student = register_and_login(client, "student")
         suffix = uuid4().hex[:8]
@@ -884,6 +893,8 @@ def test_mock_exam_presets_bank_mix_and_persisted_results():
             "Пробник А",
             "Пробник Б",
         }
+        assert catalog_data["bank_is_complete"] is True
+        assert all(item["is_complete"] for item in catalog_data["presets"])
 
         created = client.post(
             "/api/mock-exams/russian/generate",

@@ -43,7 +43,7 @@ type TopicsResponse = {
 };
 
 type MockHistoryItem = { id: number; mode: "preset" | "bank_mix"; variant_label: string | null; status: "in_progress" | "submitted"; created_at: string; submitted_at: string | null; score: number | null; max_score: number | null; pending_review_count: number };
-type MockCatalog = { subject_code: string; subject_name: string; available_numbers: Array<{ exam_number: number; tasks_count: number }>; presets: Array<{ variant_label: string; numbers_count: number; tasks_count: number }>; history: MockHistoryItem[]; notice: string };
+type MockCatalog = { subject_code: string; subject_name: string; official_numbers: number[]; available_numbers: Array<{ exam_number: number; tasks_count: number }>; missing_numbers: number[]; bank_is_complete: boolean; presets: Array<{ variant_label: string; numbers_count: number; tasks_count: number; missing_numbers: number[]; is_complete: boolean }>; history: MockHistoryItem[]; notice: string };
 
 type Task = {
   id: number;
@@ -503,15 +503,15 @@ export default function SubjectPage() {
             <div>
               <p className="eyebrow">ПОЛНОЦЕННАЯ ТРЕНИРОВКА</p>
               <h2 className="mt-2 text-2xl font-black">Пробный экзамен</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Выбери готовый набор из банка или собери новый вариант: в нём будет по одному случайному заданию каждого доступного номера ЕГЭ.</p>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Выбери готовый вариант или собери новый. Полноценный экзамен создаётся только при наличии всех официальных номеров и подходящих типов ответов.</p>
             </div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs text-muted"><ClipboardCheck size={15} /> {mockCatalog?.available_numbers.length ?? 0} типов в банке</span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs text-muted"><ClipboardCheck size={15} /> {mockCatalog?.available_numbers.length ?? 0} из {mockCatalog?.official_numbers.length ?? 0} номеров</span>
           </div>
           <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1fr]">
             <article className="rounded-2xl border border-white/[0.08] bg-panel p-6">
-              <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.07] text-white"><FilePlus2 size={19} /></span><div><h3 className="font-extrabold">Сборный вариант</h3><p className="mt-1 text-xs text-muted">Случайные задания по номерам</p></div></div>
-              <p className="mt-4 text-sm leading-6 text-muted">Система выберет по одному заданию каждого номера, который сейчас представлен в банке. При новом запуске набор будет другим.</p>
-              <button disabled={mockBusy || mockLoading || (mockCatalog?.available_numbers.length ?? 0) < 2} onClick={() => startMockExam("bank_mix")} className="mt-5 w-full rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50">{mockBusy ? "Создаём…" : "Составить из банка"}</button>
+              <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.07] text-white"><FilePlus2 size={19} /></span><div><h3 className="font-extrabold">Сборный вариант</h3><p className="mt-1 text-xs text-muted">По одному заданию каждого официального номера</p></div></div>
+              <p className="mt-4 text-sm leading-6 text-muted">Система выберет по одному случайному заданию каждого официального номера ЕГЭ в правильном порядке. Если хотя бы одного номера или нужного формата ответа нет, создание полного экзамена будет заблокировано.</p>
+              <button disabled={mockBusy || mockLoading || !mockCatalog?.bank_is_complete} onClick={() => startMockExam("bank_mix")} className="mt-5 w-full rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50">{mockBusy ? "Создаём…" : mockCatalog?.bank_is_complete ? "Составить из банка" : "Банк пока неполный"}</button>
             </article>
             <article className="rounded-2xl border border-white/[0.08] bg-panel p-6">
               <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.07] text-white"><BookOpen size={19} /></span><div><h3 className="font-extrabold">Готовые варианты</h3><p className="mt-1 text-xs text-muted">Наборы с общей меткой варианта</p></div></div>
@@ -519,8 +519,8 @@ export default function SubjectPage() {
                 <div className="mt-5 space-y-2">{mockCatalog.presets.map((preset) => {
                   const completed = mockCatalog.history.some((item) => item.mode === "preset" && item.variant_label === preset.variant_label && item.status === "submitted");
                   return <div key={preset.variant_label} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#111821] p-3">
-                    <div className="min-w-0"><p className="truncate text-sm font-bold">{preset.variant_label}</p><p className="mt-1 text-[11px] text-muted">{preset.numbers_count} номеров · {preset.tasks_count} заданий</p></div>
-                    <div className="flex shrink-0 items-center gap-2">{completed && <CheckCircle2 size={18} className="text-lime" aria-label="Пройден" />}<button disabled={mockBusy} onClick={() => startMockExam("preset", preset.variant_label)} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold hover:border-lime/40 disabled:opacity-50">Начать</button></div>
+                    <div className="min-w-0"><p className="truncate text-sm font-bold">{preset.variant_label}</p><p className="mt-1 text-[11px] text-muted">{preset.numbers_count} номеров · {preset.tasks_count} заданий{!preset.is_complete && preset.missing_numbers.length ? ` · не хватает: ${preset.missing_numbers.slice(0, 8).join(", ")}${preset.missing_numbers.length > 8 ? "…" : ""}` : ""}</p></div>
+                    <div className="flex shrink-0 items-center gap-2">{completed && <CheckCircle2 size={18} className="text-lime" aria-label="Пройден" />}<button disabled={mockBusy || !preset.is_complete} onClick={() => startMockExam("preset", preset.variant_label)} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold hover:border-lime/40 disabled:opacity-50">Начать</button></div>
                   </div>;
                 })}</div>
               ) : <p className="mt-5 text-sm text-muted">Готовые наборы появятся, когда задания будут размечены общей меткой варианта.</p>}
