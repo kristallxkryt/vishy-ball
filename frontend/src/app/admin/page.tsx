@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import {
   Activity, AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, ClipboardList,
-  GraduationCap, LayoutDashboard, LogOut,
+  GraduationCap, LayoutDashboard, LogOut, UserRound,
   Plus, RefreshCw, ShieldCheck, Users, X,
 } from "lucide-react";
 import { apiRequest, ApiUser } from "@/lib/api";
@@ -208,7 +208,7 @@ export default function AdminPage() {
       <div className="lg:pl-[250px]">
         <header className="flex min-h-[76px] items-center justify-between border-b border-white/[0.07] px-5 sm:px-9">
           <div><p className="text-xs text-muted">Высший балл / Администрирование</p><h1 className="mt-1 text-lg font-extrabold">{tabs.find((item)=>item.id===tab)?.label}</h1></div>
-          <div className="flex items-center gap-3"><span className="hidden text-xs text-muted sm:block">{user?.username || "Администратор"}</span><button onClick={() => refresh(token(),tab).catch((e)=>setError(e.message))} className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-muted hover:text-white" aria-label="Обновить"><RefreshCw size={16}/></button></div>
+          <div className="flex items-center gap-2"><span className="hidden text-xs text-muted sm:block">{user?.username || "Администратор"}</span><Link href="/account" title="Настройки аккаунта" aria-label="Открыть настройки аккаунта" className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-muted transition hover:border-white/25 hover:text-white"><UserRound size={17}/></Link><button onClick={() => refresh(token(),tab).catch((e)=>setError(e.message))} className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-muted hover:text-white" aria-label="Обновить"><RefreshCw size={16}/></button></div>
         </header>
         <div className="mx-auto max-w-[1400px] px-5 py-8 sm:px-9 sm:py-10">
           <div className="mb-6 flex gap-2 overflow-x-auto lg:hidden">{tabs.map(({id,label})=><button key={id} onClick={()=>setTab(id)} className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold ${tab===id?"bg-lime text-ink":"bg-panel text-muted"}`}>{label}</button>)}</div>
