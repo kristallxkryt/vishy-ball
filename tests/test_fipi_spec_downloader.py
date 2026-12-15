@@ -205,7 +205,7 @@ def test_literature_specification_parser_extracts_all_five_task_groups():
 
 def test_downloader_covers_all_available_official_subject_archives():
     expected = {
-        "mathematics", "physics", "chemistry", "informatics", "biology",
+        "russian", "math-basic", "math-profile", "physics", "chemistry", "informatics", "biology",
         "history", "geography", "social-studies", "literature", "english",
         "german", "french", "spanish", "chinese",
     }
