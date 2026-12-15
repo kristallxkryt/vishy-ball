@@ -616,3 +616,39 @@ def test_metadata_only_cannot_be_combined_with_confirm_import(monkeypatch):
         assert exc.code == 2
     else:
         raise AssertionError("metadata-only must never run with --confirm-import")
+
+
+
+def test_importer_filters_tasks_using_verified_position_quota_only():
+    from scripts.import_fipi_bank import _filter_tasks_by_position_quota
+
+    tasks = [
+        {"qid": "Q1", "question": "first"},
+        {"qid": "Q2", "question": "second"},
+        {"qid": "Q3", "question": "third"},
+    ]
+    quota = {
+        "selected_qids": {
+            "informatics": {
+                "1": ["Q1", "Q3"],
+                "2": [],
+            }
+        }
+    }
+    selected = _filter_tasks_by_position_quota(tasks, quota, "informatics")
+    assert [task["qid"] for task in selected] == ["Q1", "Q3"]
+
+
+def test_importer_rejects_position_quota_for_missing_subject():
+    from scripts.import_fipi_bank import _filter_tasks_by_position_quota
+
+    try:
+        _filter_tasks_by_position_quota(
+            [{"qid": "Q1"}],
+            {"selected_qids": {"russian": {"1": ["Q1"]}}},
+            "informatics",
+        )
+    except ValueError as exc:
+        assert "informatics" in str(exc)
+    else:
+        raise AssertionError("Quota must be subject-specific")
