@@ -652,3 +652,62 @@ def test_importer_rejects_position_quota_for_missing_subject():
         assert "informatics" in str(exc)
     else:
         raise AssertionError("Quota must be subject-specific")
+
+
+def test_unknown_fipi_answer_type_is_not_silently_sent_to_remote_checker():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    task_type, config, answer = _checking_for_task(
+        {
+            "qid": "UNKNOWN-1",
+            "guid": "GUID-UNKNOWN",
+            "answer_type": "",
+            "question": "Выполните задание.",
+        },
+        {"UNKNOWN-1": {
+            "answers": ["42"],
+            "source_url": "https://fipi.ru/key",
+            "verified_by": "reviewer",
+        }},
+        "PROJECT",
+    )
+
+    assert task_type == "text"
+    assert config["grading"]["mode"] == "manual"
+    assert "Формат ответа ФИПИ не распознан" in config["note"]
+    assert answer == ""
+
+
+def test_only_explicit_short_answer_metadata_uses_remote_checker():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    for answer_type in ("Краткий ответ", "Короткий ответ", "Short answer"):
+        task_type, config, _ = _checking_for_task(
+            {
+                "qid": "SHORT-1",
+                "guid": "GUID-SHORT",
+                "answer_type": answer_type,
+                "question": "Выполните задание.",
+            },
+            {},
+            "PROJECT",
+        )
+        assert task_type == "text"
+        assert config["grading"]["mode"] == "fipi_remote"
+
+
+def test_selection_or_unrecognized_answer_type_is_not_assumed_short():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    for answer_type in ("Выбор из списка", "Соответствие", "Таблица", ""):
+        _, config, _ = _checking_for_task(
+            {
+                "qid": "NON-SHORT",
+                "guid": "GUID-NON-SHORT",
+                "answer_type": answer_type,
+                "question": "Выберите или сопоставьте ответ.",
+            },
+            {},
+            "PROJECT",
+        )
+        assert config["grading"]["mode"] == "manual"
