@@ -85,6 +85,33 @@ class UniqueKesClassificationTests(unittest.TestCase):
     def test_missing_kes_is_rejected(self):
         self.assertEqual(self.classify([]), {})
 
+
+    def test_position_title_is_accepted_by_classification_loader(self):
+        classification_path = Path(self.temp_dir.name) / "classifications.json"
+        classification_path.write_text(
+            json.dumps(
+                {
+                    "subjects": {
+                        "demo": {
+                            "q1": {
+                                "exam_number": 1,
+                                "topic": "Позиция 1",
+                                "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+                                "classification_method": "unique_official_kes_code_position",
+                                "validation_status": "auto_accepted_by_rule",
+                            }
+                        }
+                    }
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        result = _load_classifications(
+            classification_path, "demo", self.structure_path
+        )
+        self.assertEqual(result["q1"]["topic"], "Позиция 1")
+
     def test_explicit_official_position_uses_position_title(self):
         result = _auto_classify_official_page_positions(
             [
