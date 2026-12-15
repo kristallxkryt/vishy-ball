@@ -42,6 +42,9 @@ def official_topics(structure: dict, subject: str) -> dict[int, list[str]]:
         if not isinstance(number, int) or isinstance(number, bool):
             continue
         topics = [str(x).strip() for x in group.get("topics", []) if str(x).strip()]
+        explicit_codes = group.get("kes_codes", [])
+        if isinstance(explicit_codes, list):
+            topics.extend(str(code).strip() for code in explicit_codes if str(code).strip())
         if topics:
             result[number] = topics
     return result
