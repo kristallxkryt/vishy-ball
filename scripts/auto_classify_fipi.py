@@ -1,9 +1,9 @@
 """Conservative, deterministic auto-classification for FIPI review queues.
 
-Only maps a task when an official KES fragment matches an official 2027
-exam-structure topic (exact/contained match), optionally constrained by the
-position explicitly parsed from FIPI metadata. Ambiguous cases are left out.
-This script never generates or guesses answer keys and never writes to SQLite.
+Accepts unique official KES-to-position matches and a small set of explicit
+literature task forms stated in the official 2027 specification. Ambiguous
+cases remain exceptions. This script never generates answer keys or writes
+to SQLite.
 """
 from __future__ import annotations
 
@@ -566,7 +566,7 @@ def main() -> int:
         "schema_version": 1,
         "source": OFFICIAL_INDEX,
         "status": "provisional_automated_classification",
-        "policy": "Only KES codes that map uniquely to one official 2027 exam position are accepted by this deterministic rule; ambiguous, missing, or conflicting codes remain exceptions. This is not a probability score or a claim that the answer is verified. All other items are omitted for exception handling. Legacy mappings are never copied into this output because their review provenance is unknown.",
+        "policy": "Accepted mappings come only from unique official KES-to-position matches or explicit literature task forms documented in the official 2027 specification. Ambiguous or unsupported cases remain exceptions. This is not a probability score or a claim that the answer is verified. Legacy mappings are never copied into this output because their review provenance is unknown.",
         "subjects": merged,
         "statistics": stats,
         "suggestions": suggestions,
