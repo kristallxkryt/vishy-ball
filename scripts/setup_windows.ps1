@@ -4,56 +4,57 @@ $ErrorActionPreference = "Stop"
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Set-Location $ProjectRoot
 
-Write-Host "== Высший балл: подготовка Windows-окружения ==" -ForegroundColor Cyan
+Write-Host "== Vysshiy Ball: Windows environment setup ==" -ForegroundColor Cyan
 
 $Python = Get-Command python -ErrorAction SilentlyContinue
 if (-not $Python) {
-    throw "Python не найден. Установи Python 3.11+ и включи Add Python to PATH."
+    throw "Python not found. Install Python 3.11+ and enable Add Python to PATH."
 }
 $PythonVersion = & python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
 $VersionParts = $PythonVersion.Split('.')
 if ([int]$VersionParts[0] -lt 3 -or ([int]$VersionParts[0] -eq 3 -and [int]$VersionParts[1] -lt 11)) {
-    throw "Нужен Python 3.11 или новее. Сейчас: $PythonVersion"
+    throw "Python 3.11 or newer is required. Detected: $PythonVersion"
 }
 
 $Node = Get-Command node -ErrorAction SilentlyContinue
 $Npm = Get-Command npm -ErrorAction SilentlyContinue
 if (-not $Node -or -not $Npm) {
-    throw "Node.js 20.9+ и npm не найдены. Установи Node.js LTS, затем перезапусти PowerShell."
+    throw "Node.js 20.9+ and npm are required. Install Node.js LTS and restart PowerShell."
 }
 $NodeVersion = (& node -p "process.versions.node").Trim()
 $NodeParts = $NodeVersion.Split('.')
 if ([int]$NodeParts[0] -lt 20 -or ([int]$NodeParts[0] -eq 20 -and [int]$NodeParts[1] -lt 9)) {
-    throw "Нужен Node.js 20.9 или новее. Сейчас: $NodeVersion"
+    throw "Node.js 20.9 or newer is required. Detected: $NodeVersion"
 }
 
 if (-not (Test-Path ".venv\Scripts\python.exe")) {
-    Write-Host "Создаю Python-окружение..."
+    Write-Host "Creating Python virtual environment..."
     & python -m venv .venv
+    if ($LASTEXITCODE -ne 0) { throw "Could not create Python virtual environment." }
 }
 $VenvPython = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
 
-Write-Host "Устанавливаю backend-зависимости..."
+Write-Host "Installing backend dependencies..."
 & $VenvPython -m pip install --upgrade pip
-if ($LASTEXITCODE -ne 0) { throw "Не удалось обновить pip." }
+if ($LASTEXITCODE -ne 0) { throw "Could not upgrade pip." }
 & $VenvPython -m pip install -r requirements.txt
-if ($LASTEXITCODE -ne 0) { throw "Не удалось установить Python-зависимости." }
+if ($LASTEXITCODE -ne 0) { throw "Could not install Python dependencies." }
 
-Write-Host "Проверяю структуру экзамена (только чтение файлов)..."
+Write-Host "Validating exam structure (read-only)..."
 & $VenvPython scripts/validate_exam_structure.py
-if ($LASTEXITCODE -ne 0) { throw "Проверка структуры ЕГЭ завершилась ошибкой." }
+if ($LASTEXITCODE -ne 0) { throw "Exam structure validation failed." }
 
-Write-Host "Устанавливаю frontend-зависимости..."
+Write-Host "Installing frontend dependencies..."
 Push-Location (Join-Path $ProjectRoot "frontend")
 try {
     & npm install
-    if ($LASTEXITCODE -ne 0) { throw "npm install завершился ошибкой." }
+    if ($LASTEXITCODE -ne 0) { throw "npm install failed." }
 } finally {
     Pop-Location
 }
 
 Write-Host ""
-Write-Host "Подготовка завершена. База SQLite не инициализировалась и не изменялась." -ForegroundColor Green
-Write-Host "Запусти backend: .\.venv\Scripts\python.exe -m uvicorn main:app --reload"
-Write-Host "Во втором окне: cd frontend; npm run dev"
-Write-Host "Адрес сайта: http://localhost:3000"
+Write-Host "Setup complete. The SQLite database was not initialized or modified." -ForegroundColor Green
+Write-Host "Start backend: .\.venv\Scripts\python.exe -m uvicorn main:app --reload"
+Write-Host "In a second window: cd frontend; npm run dev"
+Write-Host "Website: http://localhost:3000"
