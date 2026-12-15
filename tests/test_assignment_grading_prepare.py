@@ -59,7 +59,7 @@ def make_assignment_db(path):
                 1, 'russian', 'Орфография', 'reference', 'hint', 'solution',
                 'text', '{"grading":{"mode":"fipi_remote","max_score":1}}'
             );
-            INSERT INTO assignment_answers VALUES (1, 10, '42');
+            INSERT INTO assignment_answers VALUES (1, 10, '"42"');
         """)
 
 
@@ -86,7 +86,7 @@ def test_assignment_remote_check_is_prepared_without_sqlite_write_lock(tmp_path,
 
     assert len(prepared) == 1
     assert prepared[0]["task_id"] == 1
-    assert prepared[0]["submitted_answer"] == "42"
+    assert prepared[0]["submitted_answer"] == '"42"'
     assert prepared[0]["answer"] == "reference"
     assert prepared[0]["result"]["is_correct"] == 1
 
