@@ -942,6 +942,34 @@ def test_mock_exam_presets_bank_mix_and_persisted_results(tmp_path, monkeypatch)
             for item in history.json()["history"]
         )
 
+        locked_mix = client.post(
+            "/api/mock-exams/russian/generate",
+            headers=student["headers"],
+            json={"mode": "bank_mix"},
+        )
+        assert locked_mix.status_code == 409, locked_mix.text
+        assert locked_mix.json()["detail"]["remaining_presets"] == ["Пробник Б"]
+
+        second_preset = client.post(
+            "/api/mock-exams/russian/generate",
+            headers=student["headers"],
+            json={"mode": "preset", "variant_label": "Пробник Б"},
+        )
+        assert second_preset.status_code == 201, second_preset.text
+        second_attempt = second_preset.json()["attempt"]
+        for task, answer in zip(second_attempt["tasks"], ["C", "D"]):
+            saved = client.put(
+                f"/api/mock-exams/attempts/{second_attempt['id']}/answers/{task['id']}",
+                headers=student["headers"],
+                json={"answer": answer},
+            )
+            assert saved.status_code == 200, saved.text
+        second_submit = client.post(
+            f"/api/mock-exams/attempts/{second_attempt['id']}/submit",
+            headers=student["headers"],
+        )
+        assert second_submit.status_code == 200, second_submit.text
+
         mixed = client.post(
             "/api/mock-exams/russian/generate",
             headers=student["headers"],

@@ -94,6 +94,14 @@ export default function SubjectPage() {
   const [mockCatalog, setMockCatalog] = useState<MockCatalog | null>(null);
   const [mockLoading, setMockLoading] = useState(true);
   const [mockBusy, setMockBusy] = useState(false);
+  const readyPresets = mockCatalog?.presets.filter((preset) => preset.is_complete) ?? [];
+  const completedPresetLabels = new Set(
+    mockCatalog?.history
+      .filter((item) => item.mode === "preset" && item.status === "submitted")
+      .map((item) => item.variant_label) ?? [],
+  );
+  const bankMixUnlocked = Boolean(mockCatalog) &&
+    readyPresets.every((preset) => completedPresetLabels.has(preset.variant_label));
 
   useEffect(() => {
     const token = localStorage.getItem("vb_access_token");
@@ -510,8 +518,8 @@ export default function SubjectPage() {
           <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1fr]">
             <article className="rounded-2xl border border-white/[0.08] bg-panel p-6">
               <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.07] text-white"><FilePlus2 size={19} /></span><div><h3 className="font-extrabold">Сборный вариант</h3><p className="mt-1 text-xs text-muted">По одному заданию каждого официального номера</p></div></div>
-              <p className="mt-4 text-sm leading-6 text-muted">Система выберет по одному случайному заданию каждого официального номера ЕГЭ в правильном порядке. Если хотя бы одного номера или нужного формата ответа нет, создание полного экзамена будет заблокировано.</p>
-              <button disabled={mockBusy || mockLoading || !mockCatalog?.bank_is_complete} onClick={() => startMockExam("bank_mix")} className="mt-5 w-full rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50">{mockBusy ? "Создаём…" : mockCatalog?.bank_is_complete ? "Составить из банка" : "Банк пока неполный"}</button>
+              <p className="mt-4 text-sm leading-6 text-muted">После прохождения всех готовых вариантов система соберёт новый экзамен: по одному случайному заданию каждого официального номера ЕГЭ в правильном порядке.</p>
+              <button disabled={mockBusy || mockLoading || !mockCatalog?.bank_is_complete || !bankMixUnlocked} onClick={() => startMockExam("bank_mix")} className="mt-5 w-full rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50">{mockBusy ? "Создаём…" : !mockCatalog?.bank_is_complete ? "Банк пока неполный" : bankMixUnlocked ? "Составить из банка" : "Сначала пройди готовые варианты"}</button>
             </article>
             <article className="rounded-2xl border border-white/[0.08] bg-panel p-6">
               <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.07] text-white"><BookOpen size={19} /></span><div><h3 className="font-extrabold">Готовые варианты</h3><p className="mt-1 text-xs text-muted">Наборы с общей меткой варианта</p></div></div>

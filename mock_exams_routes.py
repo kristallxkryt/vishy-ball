@@ -387,6 +387,51 @@ def generate_mock_exam(
             label = data.variant_label
             mode = "preset"
         else:
+            # The shuffled fallback is unlocked only after every complete,
+            # prebuilt variant for this subject has been submitted by this user.
+            labels = conn.execute("""
+                SELECT DISTINCT variant_label
+                FROM tasks
+                WHERE subject_code = ? AND is_active = 1
+                  AND variant_label IS NOT NULL AND TRIM(variant_label) != ''
+            """, (code,)).fetchall()
+            ready_labels = []
+            for label_row in labels:
+                preset_rows = conn.execute("""
+                    SELECT exam_number, task_type
+                    FROM tasks
+                    WHERE subject_code = ? AND is_active = 1 AND variant_label = ?
+                      AND exam_number IS NOT NULL
+                """, (code, label_row["variant_label"])).fetchall()
+                covered = {
+                    int(row["exam_number"])
+                    for row in preset_rows
+                    if int(row["exam_number"]) in expected_types
+                    and task_matches_exam_position(row, expected_types[int(row["exam_number"])])
+                }
+                if all(number in covered for number in required_numbers):
+                    ready_labels.append(label_row["variant_label"])
+
+            if ready_labels:
+                completed = {
+                    row["variant_label"]
+                    for row in conn.execute("""
+                        SELECT DISTINCT variant_label
+                        FROM mock_exam_attempts
+                        WHERE user_id = ? AND subject_code = ?
+                          AND mode = 'preset' AND status = 'submitted'
+                    """, (current_user["id"], code)).fetchall()
+                }
+                remaining = [label for label in ready_labels if label not in completed]
+                if remaining:
+                    raise HTTPException(
+                        status_code=409,
+                        detail={
+                            "message": "Сначала пройди все готовые пробные варианты.",
+                            "remaining_presets": remaining,
+                        },
+                    )
+
             rows = conn.execute("""
                 SELECT id, exam_number, task_type
                 FROM tasks
