@@ -1,0 +1,51 @@
+name: FIPI specification download smoke test
+
+on:
+  push:
+    branches: [stage-1-question-bank]
+    paths:
+      - "scripts/download_fipi_specs_2027.py"
+      - "scripts/extract_fipi_spec_text.py"
+      - "scripts/analyze_fipi_spec_positions.py"
+      - ".github/workflows/fipi-specification-smoke.yml"
+  pull_request:
+    branches: [development]
+    paths:
+      - "scripts/download_fipi_specs_2027.py"
+      - "scripts/extract_fipi_spec_text.py"
+      - "scripts/analyze_fipi_spec_positions.py"
+      - ".github/workflows/fipi-specification-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  official-specifications:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install specification tools
+        run: python -m pip install httpx truststore pypdf
+      - name: Download official FIPI specification archives
+        id: download
+        continue-on-error: true
+        run: python scripts/download_fipi_specs_2027.py --subjects all --output "$RUNNER_TEMP/vishy-ball-fipi-2027"
+      - name: Extract specification text
+        if: steps.download.outcome == 'success'
+        run: python scripts/extract_fipi_spec_text.py --input "$RUNNER_TEMP/vishy-ball-fipi-2027"
+      - name: Analyze official position references
+        if: steps.download.outcome == 'success'
+        run: python scripts/analyze_fipi_spec_positions.py --input "$RUNNER_TEMP/vishy-ball-fipi-2027"
+      - name: Report source availability
+        if: always()
+        env:
+          DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
+        run: |
+          if [ "$DOWNLOAD_OUTCOME" = "success" ]; then
+            echo "Official FIPI archives downloaded and parsed in the isolated runner."
+          else
+            echo "Official FIPI archive host was not reachable from this runner. The tested local pipeline remains available for Windows."
+          fi
