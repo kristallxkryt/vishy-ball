@@ -1,15 +1,11 @@
-"""Download official FIPI EGE-2027 specification archives without importing tasks.
-
-The archives are saved outside the repository by default. Only PDF files are
-extracted; no question bank content or SQLite database is modified.
-"""
+"""Download official FIPI EGE-2027 specification archives (no task import)."""
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
 import re
-import sys
+import tempfile
 import time
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -20,7 +16,6 @@ import truststore
 
 truststore.inject_into_ssl()
 
-ROOT = Path(__file__).resolve().parents[1]
 ARCHIVES = {
     "mathematics": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip",
     "literature": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/li_11_2027.zip",
@@ -30,10 +25,9 @@ MAX_PDF_BYTES = 20 * 1024 * 1024
 
 
 def _safe_pdf_name(name: str) -> str | None:
-    path = PurePosixPath(name.replace("\\\\", "/"))
-    if path.is_absolute() or ".." in path.parts:
-        return None
-    if path.suffix.casefold() != ".pdf":
+    normalized = name.replace("\\", "/")
+    path = PurePosixPath(normalized)
+    if path.is_absolute() or ".." in path.parts or path.suffix.casefold() != ".pdf":
         return None
     cleaned = re.sub(r"[^A-Za-zА-Яа-яЁё0-9._ -]+", "_", path.name).strip(" .")
     return cleaned or None
@@ -43,37 +37,43 @@ def download_archive(client: httpx.Client, url: str, destination: Path) -> dict:
     parsed = urlparse(url)
     if parsed.scheme != "https" or parsed.hostname != "doc.fipi.ru":
         raise ValueError(f"Недопустимый источник архива: {url}")
-    response = client.get(url)
-    response.raise_for_status()
-    data = response.content
-    if not data or len(data) > MAX_ARCHIVE_BYTES:
-        raise ValueError(f"Размер архива вне допустимого диапазона: {len(data)} байт")
+    with client.stream("GET", url) as response:
+        response.raise_for_status()
+        final = urlparse(str(response.url))
+        if final.scheme != "https" or final.hostname != "doc.fipi.ru":
+            raise ValueError(f"Недопустимый адрес перенаправления: {response.url}")
+        chunks = []
+        total = 0
+        digest = hashlib.sha256()
+        for chunk in response.iter_bytes():
+            total += len(chunk)
+            if total > MAX_ARCHIVE_BYTES:
+                raise ValueError("Архив превышает допустимый размер 30 МБ.")
+            chunks.append(chunk)
+            digest.update(chunk)
+    data = b"".join(chunks)
     if not data.startswith(b"PK\\x03\\x04"):
         raise ValueError("Источник не вернул ZIP-архив ФИПИ.")
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(data)
-    return {"url": url, "archive": destination.name, "bytes": len(data),
-            "sha256": hashlib.sha256(data).hexdigest()}
+    return {"url": url, "archive": destination.name, "bytes": total, "sha256": digest.hexdigest()}
 
 
 def extract_pdfs(archive_path: Path, output_dir: Path) -> list[dict]:
-    extracted: list[dict] = []
+    extracted = []
     output_dir.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(archive_path) as archive:
         for member in archive.infolist():
             safe_name = _safe_pdf_name(member.filename)
-            if not safe_name or member.is_dir():
+            if not safe_name or member.is_dir() or not 0 < member.file_size <= MAX_PDF_BYTES:
                 continue
-            if member.file_size <= 0 or member.file_size > MAX_PDF_BYTES:
-                continue
-            target = output_dir / safe_name
-            # Avoid overwriting a different PDF with the same basename.
-            if target.exists():
-                stem, suffix = target.stem, target.suffix
-                target = output_dir / f"{stem}_{hashlib.sha256(member.filename.encode()).hexdigest()[:8]}{suffix}"
             payload = archive.read(member)
             if not payload.startswith(b"%PDF-"):
                 continue
+            target = output_dir / safe_name
+            if target.exists():
+                suffix = hashlib.sha256(member.filename.encode("utf-8")).hexdigest()[:8]
+                target = output_dir / f"{target.stem}_{suffix}{target.suffix}"
             target.write_bytes(payload)
             extracted.append({
                 "archive_member": member.filename,
@@ -85,9 +85,8 @@ def extract_pdfs(archive_path: Path, output_dir: Path) -> list[dict]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Скачать спецификации ФИПИ ЕГЭ-2027.")
-    parser.add_argument("--output", type=Path,
-                        default=Path(__import__("tempfile").gettempdir()) / "vishy-ball-fipi-2027")
+    parser = argparse.ArgumentParser(description="Скачать официальные спецификации ФИПИ ЕГЭ-2027.")
+    parser.add_argument("--output", type=Path, default=Path(tempfile.gettempdir()) / "vishy-ball-fipi-2027")
     parser.add_argument("--subjects", choices=("all", "mathematics", "literature"), default="all")
     args = parser.parse_args()
     selected = ARCHIVES if args.subjects == "all" else {args.subjects: ARCHIVES[args.subjects]}
@@ -100,13 +99,12 @@ def main() -> int:
             try:
                 info = download_archive(client, url, archive_path)
                 pdfs = extract_pdfs(archive_path, args.output / name)
-                info["pdfs"] = pdfs
-                info["status"] = "ok" if pdfs else "no_pdf_extracted"
+                info.update({"pdfs": pdfs, "status": "ok" if pdfs else "no_pdf_extracted"})
             except (httpx.HTTPError, OSError, ValueError, zipfile.BadZipFile) as exc:
                 info = {"url": url, "status": "error", "error": str(exc)}
             manifest["archives"][name] = info
             print(f"{name}: {info['status']} ({len(info.get('pdfs', []))} PDF)")
-            time.sleep(1.0)
+            time.sleep(1)
     args.output.mkdir(parents=True, exist_ok=True)
     manifest_path = args.output / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
