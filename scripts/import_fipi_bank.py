@@ -206,6 +206,26 @@ def _fetch_subject(client: httpx.Client, project: str, limit: int, delay: float)
     return found[:limit]
 
 
+
+def _filter_tasks_by_position_quota(
+    tasks: list[dict],
+    quota_payload: dict,
+    subject_code: str,
+) -> list[dict]:
+    selected_by_subject = quota_payload.get("selected_qids", {})
+    if not isinstance(selected_by_subject, dict) or subject_code not in selected_by_subject:
+        raise ValueError(f"В файле квот отсутствует предмет {subject_code}.")
+    selected_by_position = selected_by_subject[subject_code]
+    if not isinstance(selected_by_position, dict):
+        raise ValueError(f"Некорректная квота для предмета {subject_code}.")
+    selected_qids = {
+        str(qid)
+        for qids in selected_by_position.values()
+        if isinstance(qids, list)
+        for qid in qids
+    }
+    return [task for task in tasks if str(task.get("qid") or "") in selected_qids]
+
 def _init_db(db_path: Path) -> None:
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
@@ -798,6 +818,10 @@ def main() -> None:
     answer_key_path = Path(args.answer_keys).resolve() if args.answer_keys else None
     answer_keys = _load_answer_keys(answer_key_path)
     classification_path = Path(args.classification).resolve() if args.classification else None
+    quota_path = Path(args.position_quota).resolve() if args.position_quota else None
+    quota_payload = json.loads(quota_path.read_text(encoding="utf-8")) if quota_path and quota_path.exists() else None
+    if quota_path and quota_payload is None:
+        raise FileNotFoundError(f"Файл квот не найден: {quota_path}")
     oral_classification_path = Path(args.oral_classifications).resolve() if args.oral_classifications else None
     oral_payload = json.loads(oral_classification_path.read_text(encoding="utf-8")) if oral_classification_path and oral_classification_path.exists() else {"subjects": {}}
     oral_subjects = oral_payload.get("subjects", {})
@@ -850,25 +874,29 @@ def main() -> None:
                     print(f"Очередь устной части сохранена отдельно: {oral_path}")
 
             classifications = _load_classifications(classification_path, code)
-            classified_count = sum(1 for task in written_tasks if str(task["qid"]) in classifications)
-            print(f"Классифицировано письменных заданий по номеру ЕГЭ и теме: {classified_count}/{len(written_tasks)}; остальные не будут отнесены к номеру наугад.")
-            if args.confirm_import and classified_count < len(written_tasks) and not args.allow_unclassified:
+            import_tasks = written_tasks
+            if quota_payload is not None:
+                import_tasks = _filter_tasks_by_position_quota(written_tasks, quota_payload, code)
+                print(f"По подтверждённой квоте выбрано: {len(import_tasks)}/{len(written_tasks)} письменных заданий.")
+            classified_count = sum(1 for task in import_tasks if str(task["qid"]) in classifications)
+            print(f"Классифицировано выбранных письменных заданий по номеру ЕГЭ и теме: {classified_count}/{len(import_tasks)}; остальные не будут отнесены к номеру наугад.")
+            if args.confirm_import and classified_count < len(import_tasks) and not args.allow_unclassified:
                 raise RuntimeError(
-                    f"Импорт {code} остановлен: {len(written_tasks) - classified_count} письменных заданий не имеют проверенной связки qid → номер ЕГЭ → тема. "
+                    f"Импорт {code} остановлен: {len(import_tasks) - classified_count} выбранных письменных заданий не имеют проверенной связки qid → номер ЕГЭ → тема. "
                     "Заполните fipi_classifications_final.json либо явно укажите --allow-unclassified."
                 )
             if args.confirm_import:
-                count = _save_tasks(db_path, code, project, written_tasks, answer_keys, classifications, oral_qids)
+                count = _save_tasks(db_path, code, project, import_tasks, answer_keys, classifications, oral_qids)
                 total += count
-                print(f"Получено письменных: {len(written_tasks)}; новых записано: {count}; повторные обновлены без дублирования.")
+                print(f"Выбрано письменных: {len(import_tasks)}; новых записано: {count}; повторные обновлены без дублирования.")
             else:
-                total += len(written_tasks)
-                for task in written_tasks[:3]:
+                total += len(import_tasks)
+                for task in import_tasks[:3]:
                     if args.metadata_only:
                         print(f"  qid={task['qid']} · GUID={task['guid']} · KES={len(task.get('kes') or [])} · parser_position={task.get('parser_detected_exam_number')}")
                     else:
                         print(f"  qid={task['qid']} · GUID={task['guid']} · {task['question'][:120]}")
-                print(f"Предварительно найдено письменных: {len(written_tasks)}. Для записи добавьте --confirm-import.")
+                print(f"Предварительно найдено письменных: {len(import_tasks)}. Для записи добавьте --confirm-import.")
 
     if args.confirm_import:
         print(f"\nИмпорт завершён. Новых карточек: {total}. База: {db_path}")
