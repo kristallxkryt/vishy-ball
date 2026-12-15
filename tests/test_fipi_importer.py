@@ -757,7 +757,8 @@ def test_fipi_parser_extracts_matching_controls_and_order():
     assert task["fipi_interaction"]["answer_encoding"] == "concatenated_select_values"
     assert [item["name"] for item in task["fipi_interaction"]["controls"]] == ["ansA", "ansB"]
     assert task["options"]["left"] == [{"id": "ansA", "label": "А"}, {"id": "ansB", "label": "Б"}]
-    assert [item["id"] for item in task["options"]["right"]] == ["0", "1", "2"]
+    assert [item["id"] for item in task["options"]["right"]] == ["1", "2"]
+    assert all(option["value"] != "0" for control in task["fipi_interaction"]["controls"] for option in control["options"])
 
 
 def test_importer_configures_structured_fipi_tasks_for_remote_checking():
