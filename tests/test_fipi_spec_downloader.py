@@ -113,3 +113,24 @@ def test_position_analyzer_marks_catalog_match_as_evidence_not_mapping():
     assert position["official_catalog_match"] is True
     assert position["status"] == "evidence_found_needs_qid_match"
     assert report["automatic_qid_mapping"] is False
+
+
+
+def test_pdf_extraction_falls_back_when_layout_mode_returns_empty(monkeypatch, tmp_path):
+    import scripts.extract_fipi_spec_text as extractor
+
+    class FakePage:
+        def extract_text(self, extraction_mode=None):
+            if extraction_mode == "layout":
+                return ""
+            return "Позиция задания 12"
+
+    class FakeReader:
+        def __init__(self, path):
+            self.pages = [FakePage()]
+
+    monkeypatch.setattr(extractor, "PdfReader", FakeReader)
+    result = extractor.extract_pdf(tmp_path / "scanned.pdf")
+
+    assert result["pages_with_text"] == 1
+    assert "Позиция задания 12" in result["pages"][0]["text"]
