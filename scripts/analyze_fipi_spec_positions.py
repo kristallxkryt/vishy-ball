@@ -82,6 +82,74 @@ def parse_math_exam_plan(pages: list[dict]) -> list[dict]:
     return sorted(rows, key=lambda item: item["exam_number"])
 
 
+def parse_literature_task_groups(pages: list[dict]) -> list[dict]:
+    """Extract the official 2027 literature task groups from specification prose."""
+    groups = []
+    rules = (
+        {
+            "required": ("первый комплекс заданий (1–5)", "задания 1–3"),
+            "positions": [1, 2, 3],
+            "genre": "prose_drama",
+            "response": "short",
+        },
+        {
+            "required": ("задания 4.1/4.2", "и 5 требуют развёрнутого ответа"),
+            "positions": [4, 5],
+            "genre": "prose_drama",
+            "response": "extended",
+        },
+        {
+            "required": ("второй комплекс заданий (6–10)", "задания 6–8"),
+            "positions": [6, 7, 8],
+            "genre": "poetry",
+            "response": "short",
+        },
+        {
+            "required": ("задания 9.1/9.2", "и 10 требуют развёрнутого ответа"),
+            "positions": [9, 10],
+            "genre": "poetry",
+            "response": "extended",
+        },
+        {
+            "required": ("11.1–11.5", "сочинения"),
+            "positions": [11],
+            "genre": "essay",
+            "response": "extended_essay",
+        },
+    )
+    for rule in rules:
+        for page in pages:
+            page_text = str(page.get("text") or "").casefold().replace("ё", "е")
+            required = tuple(term.casefold().replace("ё", "е") for term in rule["required"])
+            if all(term in page_text for term in required):
+                groups.append({
+                    "positions": rule["positions"],
+                    "genre": rule["genre"],
+                    "response": rule["response"],
+                    "source_page": page.get("page"),
+                    "direct_qid_mapping": False,
+                })
+                break
+    return groups
+
+
+def validate_literature_task_groups(groups: list[dict]) -> dict:
+    numbers = sorted(
+        number
+        for group in groups
+        for number in group.get("positions", [])
+    )
+    expected = list(range(1, 12))
+    return {
+        "expected_positions": 11,
+        "positions_found": len(numbers),
+        "numbers_complete": numbers == expected,
+        "missing_numbers": [number for number in expected if number not in numbers],
+        "duplicate_numbers": sorted({number for number in numbers if numbers.count(number) > 1}),
+        "direct_qid_mapping": False,
+    }
+
+
 def validate_math_exam_plan(file_name: str, rows: list[dict]) -> dict:
     name = file_name.casefold()
     expected_count = 21 if "базов" in name else 19 if "профиль" in name else None
@@ -129,6 +197,7 @@ def build_report(text_report: dict, structure: dict) -> dict:
             })
         file_name = str(document.get("file") or "")
         exam_plan = parse_math_exam_plan(document.get("pages", [])) if subject == "mathematics" and "спец" in file_name.casefold() else []
+        literature_groups = parse_literature_task_groups(document.get("pages", [])) if subject == "literature" and "спец" in file_name.casefold() else []
         documents.append({
             "subject": subject,
             "file": file_name,
@@ -138,6 +207,8 @@ def build_report(text_report: dict, structure: dict) -> dict:
             "positions_found": len(pages),
             "official_exam_plan": exam_plan,
             "exam_plan_validation": validate_math_exam_plan(file_name, exam_plan) if exam_plan else None,
+            "literature_task_groups": literature_groups,
+            "literature_groups_validation": validate_literature_task_groups(literature_groups) if literature_groups else None,
         })
     return {
         "schema_version": 1,
