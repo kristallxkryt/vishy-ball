@@ -776,6 +776,11 @@ def main() -> None:
         help="Сохранить локальные очереди ручной классификации по предметам (без изменения SQLite).",
     )
     parser.add_argument(
+        "--position-quota",
+        default=None,
+        help="JSON с заранее подтверждённым списком qid для каждой позиции ЕГЭ.",
+    )
+    parser.add_argument(
         "--db",
         default=str(ROOT / "users.db"),
         help="Путь к SQLite базе.",
