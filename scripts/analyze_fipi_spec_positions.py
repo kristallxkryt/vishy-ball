@@ -41,11 +41,11 @@ def find_position_evidence(text: str) -> list[dict]:
 
 def parse_math_exam_plan(pages: list[dict]) -> list[dict]:
     """Parse official math specification tables into position-level metadata."""
-    start_pattern = re.compile(r"^\\s*(\\d{1,2})\\s+([А-Яа-яЁёA-Za-z].+)$")
+    start_pattern = re.compile(r"^\s*(\d{1,2})\s+([А-Яа-яЁёA-Za-z].+)$")
     metadata_pattern = re.compile(
-        r"(?m)((?:\\d+\\s*,\\s*)*\\d+)\\s+"
-        r"((?:\\d+\\s*,\\s*)*\\d+(?:\\s*[–-]\\s*\\d+)?)\\s+"
-        r"([БПВ])\\s+(\\d+)\\s+(–|\\d+)(?:\\s+(–|\\d+))?\\s*$"
+        r"(?m)((?:\d+\s*,\s*)*\d+)\s+"
+        r"((?:\d+\s*,\s*)*\d+(?:\s*[–-]\s*\d+)?)\s+"
+        r"([БПВ])\s+(\d+)\s+(–|\d+)(?:\s+(–|\d+))?\s*$"
     )
     rows = []
     for page in pages:
@@ -57,14 +57,14 @@ def parse_math_exam_plan(pages: list[dict]) -> list[dict]:
                 starts.append((index, int(match.group(1))))
         for row_index, (start, number) in enumerate(starts):
             end = starts[row_index + 1][0] if row_index + 1 < len(starts) else len(lines)
-            block = "\\n".join(lines[start:end])
+            block = "\n".join(lines[start:end])
             matches = list(metadata_pattern.finditer(block))
             if not matches:
                 continue
             match = matches[-1]
             requirement_codes = [int(value.strip()) for value in match.group(1).split(",")]
             raw_content_codes = match.group(2).replace(" ", "")
-            if re.fullmatch(r"\\d+[–-]\\d+", raw_content_codes):
+            if re.fullmatch(r"\d+[–-]\d+", raw_content_codes):
                 first, last = map(int, re.split(r"[–-]", raw_content_codes))
                 content_codes = list(range(first, last + 1))
             else:
