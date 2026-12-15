@@ -598,3 +598,21 @@ def test_fipi_fetch_retries_transient_connection_timeout(monkeypatch):
     assert len(tasks) == 1
     assert client.calls == 2
     assert sleeps == [2]
+
+
+
+def test_metadata_only_cannot_be_combined_with_confirm_import(monkeypatch):
+    import sys
+    from scripts import import_fipi_bank as importer
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["import_fipi_bank.py", "--metadata-only", "--confirm-import"],
+    )
+    try:
+        importer.main()
+    except SystemExit as exc:
+        assert exc.code == 2
+    else:
+        raise AssertionError("metadata-only must never run with --confirm-import")
