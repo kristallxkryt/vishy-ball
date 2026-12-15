@@ -63,7 +63,7 @@ def download_archive(client: httpx.Client, url: str, destination: Path) -> dict:
         for chunk in response.iter_bytes():
             total += len(chunk)
             if total > MAX_ARCHIVE_BYTES:
-                raise ValueError("Архив превышает допустимый размер 120 МБ.")
+                raise ValueError(f"Архив превышает допустимый размер {MAX_ARCHIVE_BYTES // (1024 * 1024)} МБ.")
             chunks.append(chunk)
             digest.update(chunk)
     data = b"".join(chunks)
@@ -75,7 +75,7 @@ def download_archive(client: httpx.Client, url: str, destination: Path) -> dict:
 
 
 def _is_specification_document(name: str) -> bool:
-    basename = PurePosixPath(name.replace("\\\\", "/")).name.casefold()
+    basename = PurePosixPath(name.replace("\\", "/")).name.casefold()
     markers = ("спец", "кодиф", "spec", "codif")
     return any(marker in basename for marker in markers)
 
@@ -101,10 +101,13 @@ def extract_pdfs(archive_path: Path, output_dir: Path) -> list[dict]:
                 break
             total_extracted += len(payload)
             target = output_dir / safe_name
-            if target.exists():
-                suffix = hashlib.sha256(member.filename.encode("utf-8")).hexdigest()[:8]
+            if target.exists() and target.read_bytes() != payload:
+                suffix = hashlib.sha256(
+                    (member.filename + hashlib.sha256(payload).hexdigest()).encode("utf-8")
+                ).hexdigest()[:10]
                 target = output_dir / f"{target.stem}_{suffix}{target.suffix}"
-            target.write_bytes(payload)
+            if not target.exists():
+                target.write_bytes(payload)
             extracted.append({
                 "archive_member": member.filename,
                 "file": target.name,
