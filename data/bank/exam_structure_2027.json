@@ -462,7 +462,11 @@
             "Простейшая вероятность событий"
           ],
           "part": 1,
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "6.2"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 6,
@@ -481,7 +485,11 @@
             "График функции и производная"
           ],
           "part": 1,
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "4.2"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 8,
@@ -575,7 +583,11 @@
             "Логарифмические уравнения"
           ],
           "part": 1,
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "2.4"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 18,
@@ -585,7 +597,13 @@
             "Показательные и логарифмические неравенства"
           ],
           "part": 1,
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "2.5",
+            "2.6",
+            "2.7"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 19,
@@ -642,7 +660,11 @@
             "Геометрические величины"
           ],
           "part": 1,
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "7.1"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 2,
@@ -653,7 +675,11 @@
             "Скалярное произведение и угол между векторами"
           ],
           "part": 1,
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "7.5"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 3,
@@ -664,7 +690,13 @@
             "Объёмы и площади поверхностей"
           ],
           "part": 1,
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "7.2",
+            "7.3",
+            "7.4"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 4,
@@ -696,7 +728,19 @@
             "Системы"
           ],
           "part": 1,
-          "answer_type": "short"
+          "answer_type": "short",
+          "kes_codes": [
+            "2.1",
+            "2.2",
+            "2.3",
+            "2.4",
+            "2.5",
+            "2.6",
+            "2.7",
+            "2.8",
+            "2.9"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 7,
@@ -770,7 +814,19 @@
             "Решение систем"
           ],
           "part": 2,
-          "answer_type": "extended"
+          "answer_type": "extended",
+          "kes_codes": [
+            "2.1",
+            "2.2",
+            "2.3",
+            "2.4",
+            "2.5",
+            "2.6",
+            "2.7",
+            "2.8",
+            "2.9"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 14,
@@ -782,7 +838,13 @@
             "Сечения, площади и объёмы"
           ],
           "part": 2,
-          "answer_type": "extended"
+          "answer_type": "extended",
+          "kes_codes": [
+            "7.2",
+            "7.3",
+            "7.4"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 15,
@@ -793,7 +855,19 @@
             "Системы"
           ],
           "part": 2,
-          "answer_type": "extended"
+          "answer_type": "extended",
+          "kes_codes": [
+            "2.1",
+            "2.2",
+            "2.3",
+            "2.4",
+            "2.5",
+            "2.6",
+            "2.7",
+            "2.8",
+            "2.9"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 16,
@@ -814,7 +888,11 @@
             "Длины, углы и площади"
           ],
           "part": 2,
-          "answer_type": "extended"
+          "answer_type": "extended",
+          "kes_codes": [
+            "7.1"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 18,
@@ -825,7 +903,11 @@
             "Системы с параметрами"
           ],
           "part": 2,
-          "answer_type": "extended"
+          "answer_type": "extended",
+          "kes_codes": [
+            "2.10"
+          ],
+          "kes_codes_source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
         },
         {
           "exam_number": 19,
