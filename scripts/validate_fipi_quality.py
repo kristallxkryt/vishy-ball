@@ -98,7 +98,10 @@ def validate_classifications(payload: dict, structure: dict) -> tuple[list[str],
             continue
         groups = subject_structures.get(subject, {}).get("exam_numbers", [])
         allowed = {
-            group.get("exam_number"): set(group.get("topics", []))
+            group.get("exam_number"): {
+                *group.get("topics", []),
+                *([str(group.get("title") or "").strip()] if str(group.get("title") or "").strip() else []),
+            }
             for group in groups if isinstance(group, dict)
         }
         for qid, entry in entries.items():
