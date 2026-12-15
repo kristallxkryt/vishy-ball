@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 
 import checking_routes
+import fipi_remote
 
 
 class FakeResponse:
@@ -38,11 +39,11 @@ class FakeFipiClient:
 
 
 def test_fipi_remote_checker_maps_official_statuses(monkeypatch):
-    monkeypatch.setattr(checking_routes.httpx, "Client", FakeFipiClient)
+    monkeypatch.setattr(fipi_remote.httpx, "Client", FakeFipiClient)
     config = {"fipi_guid": "GUID", "fipi_project": "PROJECT"}
 
     FakeFipiClient.response_content = b"2"
-    assert checking_routes.check_fipi_remote(config, "0.92") is False
+    assert fipi_remote.check_fipi_remote(config, "0.92") is False
 
     FakeFipiClient.response_content = b"3"
     assert checking_routes.check_fipi_remote(config, "0") is True
