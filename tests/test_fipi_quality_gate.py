@@ -272,3 +272,24 @@ def test_structure_quality_gate_requires_official_informatics_2027_task_27_forma
     del task["answer_format"]
     errors, _, _ = quality.validate_structure(payload)
     assert any("informatics #27: missing or invalid" in error for error in errors)
+
+
+
+def test_classification_quality_gate_accepts_official_literature_task_form():
+    structure = valid_structure()
+    structure["subjects"]["literature"]["exam_numbers"][0]["title"] = "Официальное название задания 11"
+    entry = {
+        "exam_number": 1,
+        "topic": "Официальное название задания 11",
+        "source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/li_11_2027.zip",
+        "classification_method": "official_literature_specification_task_form",
+        "validation_status": "auto_accepted_by_rule",
+        "answer_key_verified": False,
+        "task_semantic_validation": "not_performed",
+    }
+    errors, counts = quality.validate_classifications(
+        {"subjects": {"literature": {"Q-LIT": entry}}},
+        structure,
+    )
+    assert errors == []
+    assert counts["accepted_by_rule"] == 1
