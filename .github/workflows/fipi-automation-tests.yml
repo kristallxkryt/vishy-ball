@@ -91,8 +91,8 @@ jobs:
           from pathlib import Path
 
           report = json.loads(Path("fipi-auto-dry-run.json").read_text(encoding="utf-8"))
-          lines = ["## FIPI classification dry-run", "", "| Subject | Queue | Oral excluded | Written | Auto-classified | Written exceptions | Strong | Medium | Low signal |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
-          total_queue = total_written = oral_total = auto = suggested_total = 0
+          lines = ["## FIPI classification dry-run", "", "| Subject | Queue | Oral excluded | Written | Auto-classified | Written exceptions | Suggestions | No suggestion | Strong | Medium | Low signal |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+          total_queue = total_written = oral_total = auto = suggested_total = no_suggestion_total = 0
           for subject, stats in sorted(report["statistics"].items()):
               count = int(stats.get("queue", 0))
               oral = int(stats.get("oral_excluded", 0))
@@ -108,8 +108,10 @@ jobs:
               oral_total += oral
               auto += accepted
               suggested_total += suggested
-              lines.append(f"| {subject} | {count} | {oral} | {written} | {accepted} | {exceptions} | {strong} | {medium} | {low} |")
-          lines.extend(["", f"**Total:** {auto}/{total_written} written tasks auto-classified; {oral_total} oral tasks separated; {suggested_total} written exceptions have ranked suggestions. Strong/medium/low are review priorities, not probabilities; none are auto-approved."])
+              no_suggestions = max(0, exceptions - suggested)
+              no_suggestion_total += no_suggestions
+              lines.append(f"| {subject} | {count} | {oral} | {written} | {accepted} | {exceptions} | {suggested} | {no_suggestions} | {strong} | {medium} | {low} |")
+          lines.extend(["", f"**Total:** {auto}/{total_written} written tasks auto-classified; {oral_total} oral tasks separated; {suggested_total} exceptions have ranked suggestions; {no_suggestion_total} have no ranked suggestion. Strong/medium/low are review priorities, not probabilities; none are auto-approved."])
           Path("fipi-dry-run-summary.md").write_text("\n".join(lines), encoding="utf-8")
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("\n".join(lines) + "\n")
