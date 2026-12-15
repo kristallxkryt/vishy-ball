@@ -117,6 +117,7 @@ def validate_classifications(payload: dict, structure: dict) -> tuple[list[str],
             is_auto = status == "auto_accepted_by_rule" and method in {
                 "unique_official_kes_code_position",
                 "official_literature_specification_task_form",
+                "official_math_basic_specification_task_form",
             }
             is_human = entry.get("review_status") == "human_verified" and bool(str(entry.get("verified_by") or "").strip())
             if not (is_auto or is_human):
