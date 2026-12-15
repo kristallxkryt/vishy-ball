@@ -55,6 +55,15 @@ class UniqueKesClassificationTests(unittest.TestCase):
             [{"qid": "q1", "kes": kes}], "demo", self.structure_path
         )
 
+
+    def test_russian_specification_kes_code_maps_to_its_official_position(self):
+        result = _auto_classify_unique_kes_positions(
+            [{"qid": "q1", "kes": ["3.8.6 Знаки препинания"]}],
+            "russian",
+        )
+        self.assertEqual(result["q1"]["exam_number"], 18)
+        self.assertIn("вводными", result["q1"]["topic"].lower())
+
     def test_unique_two_level_code_is_accepted(self):
         result = self.classify(["3.5"])
         self.assertEqual(result["q1"]["exam_number"], 1)
