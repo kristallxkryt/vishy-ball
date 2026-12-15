@@ -63,6 +63,27 @@ def test_classification_quality_gate_requires_provenance_and_exact_topic():
     assert any("topic does not belong" in error for error in errors)
 
 
+
+def test_classification_quality_gate_accepts_canonical_position_title():
+    structure = valid_structure()
+    structure["subjects"]["russian"]["exam_numbers"][0]["title"] = "Официальное название позиции"
+    entry = {
+        "exam_number": 1,
+        "topic": "Официальное название позиции",
+        "source_url": "https://fipi.ru/spec",
+        "classification_method": "unique_official_kes_code_position",
+        "validation_status": "auto_accepted_by_rule",
+        "answer_key_verified": False,
+        "task_semantic_validation": "not_performed",
+    }
+    errors, counts = quality.validate_classifications(
+        {"subjects": {"russian": {"Q1": entry}}},
+        structure,
+    )
+    assert errors == []
+    assert counts["accepted_by_rule"] == 1
+
+
 def test_queue_quality_gate_detects_duplicate_qids(tmp_path):
     import json
 
