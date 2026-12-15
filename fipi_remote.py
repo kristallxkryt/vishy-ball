@@ -39,12 +39,16 @@ def check_fipi_remote(config: dict, submitted: Any) -> bool | None:
         "Accept-Language": "ru-RU,ru;q=0.9",
     }
     try:
+        # Retry only transient connection failures. Do not retry HTTP 403/429:
+        # those usually indicate access limits and should not be bypassed.
+        transport = httpx.HTTPTransport(retries=2)
         with httpx.Client(
             base_url=base_url,
             headers=headers,
-            timeout=httpx.Timeout(10.0, connect=5.0),
+            timeout=httpx.Timeout(15.0, connect=7.0),
             follow_redirects=True,
             verify=True,
+            transport=transport,
         ) as client:
             # FIPI's solve.php relies on a PHP session initialized by visiting
             # the bank, the selected project, and its questions page in order.
@@ -83,7 +87,7 @@ def check_fipi_remote(config: dict, submitted: Any) -> bool | None:
                 },
             )
             response.raise_for_status()
-            status = response.content.decode("cp1251", errors="replace").strip()
+            status = response.content.decode("cp1251", errors="strict").strip().lstrip("\\ufeff")
     except (httpx.HTTPError, UnicodeError):
         return None
 
