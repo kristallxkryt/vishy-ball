@@ -48,6 +48,23 @@ def test_classifier_uses_canonical_exam_position_title():
     assert entry["topic"] == "Нормы ударения и орфоэпии"
 
 
+
+def test_classifier_uses_explicit_russian_specification_kes_mapping():
+    structure = json.loads(
+        (ROOT / "data/bank/exam_structure_2027.json").read_text(encoding="utf-8")
+    )
+    allowed = classifier.official_topics(structure, "russian")
+    titles = classifier.official_titles(structure, "russian")
+    entry, status = classifier.classify_item(
+        {"kes": ["3.8.6 Знаки препинания в предложениях с вводными конструкциями"]},
+        allowed,
+        titles,
+    )
+    assert status == "auto_classified"
+    assert entry["exam_number"] == 18
+    assert "вводными" in entry["topic"].lower()
+
+
 def test_classifier_rejects_missing_kes():
     entry, status = classifier.classify_item({"kes": []}, {4: ["4.1 Орфоэпические нормы"]})
     assert entry is None
