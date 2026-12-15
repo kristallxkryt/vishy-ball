@@ -12,9 +12,7 @@ assert spec and spec.loader
 spec.loader.exec_module(selector)
 
 
-def test_selects_at_most_100_verified_tasks_per_position_and_never_uses_suggestions(tmp_path):
-    queue_dir = tmp_path / "queues"
-    queue_dir.mkdir()
+def test_selects_at_most_100_verified_tasks_per_position_and_never_uses_suggestions():
     structure = {
         "subjects": {
             "demo": {
@@ -25,11 +23,9 @@ def test_selects_at_most_100_verified_tasks_per_position_and_never_uses_suggesti
             }
         }
     }
-    items = []
     mappings = {}
     for index in range(105):
         qid = f"A{index:03d}"
-        items.append({"qid": qid})
         mappings[qid] = {
             "exam_number": 1,
             "topic": "topic-a",
@@ -38,28 +34,26 @@ def test_selects_at_most_100_verified_tasks_per_position_and_never_uses_suggesti
         }
     for index in range(2):
         qid = f"B{index}"
-        items.append({"qid": qid})
         mappings[qid] = {
             "exam_number": 2,
             "topic": "topic-b",
             "review_status": "human_verified",
             "verified_by": "subject-expert",
         }
-    items.extend([{"qid": "SUGGESTION"}, {"qid": "NO-MAP"}])
-    mappings["SUGGESTION"] = {
+    mappings["BAD"] = {
         "exam_number": 1,
-        "topic": "topic-a",
-        "review_priority": "strong_candidate",
-        "requires_human_confirmation": True,
+        "topic": "not-official",
+        "classification_method": "unique_official_kes_code_position",
+        "validation_status": "auto_accepted_by_rule",
     }
-    (queue_dir / "demo_review_queue.json").write_text(
-        __import__("json").dumps({"subject_code": "demo", "items": items}),
-        encoding="utf-8",
-    )
+    classifications = {
+        "subjects": {"demo": mappings},
+        "statistics": {"demo": {"queue": 110, "oral_excluded": 0}},
+        "suggestions": {"demo": {"SUGGESTION": {"requires_human_confirmation": True}}},
+    }
 
     report = selector.build_quota_report(
-        queue_dir,
-        {"subjects": {"demo": mappings}},
+        classifications,
         structure,
         limit_per_position=100,
     )
@@ -71,22 +65,17 @@ def test_selects_at_most_100_verified_tasks_per_position_and_never_uses_suggesti
     assert subject["positions"]["2"]["selected"] == 2
     assert subject["positions"]["2"]["shortfall"] == 98
     assert subject["rejected_or_invalid_mappings"] == 1
-    assert subject["unclassified_or_unapproved"] == 1
+    assert subject["review_suggestions_not_selected"] == 1
+    assert subject["unclassified_without_suggestion"] == 1
     assert len(report["selected_qids"]["demo"]["1"]) == 100
+    assert "BAD" not in report["selected_qids"]["demo"]["1"]
     assert "SUGGESTION" not in report["selected_qids"]["demo"]["1"]
     assert report["answer_keys_verified"] is False
     assert report["sqlite_modified"] is False
 
 
-def test_quota_selector_rejects_topic_outside_official_position(tmp_path):
-    queue_dir = tmp_path / "queues"
-    queue_dir.mkdir()
-    (queue_dir / "demo_review_queue.json").write_text(
-        '{"subject_code":"demo","items":[{"qid":"Q1"}]}',
-        encoding="utf-8",
-    )
+def test_quota_selector_rejects_topic_outside_official_position():
     report = selector.build_quota_report(
-        queue_dir,
         {"subjects": {"demo": {"Q1": {
             "exam_number": 1,
             "topic": "not-official",
