@@ -1,10 +1,6 @@
 name: FIPI per-position inventory (read-only)
 
 on:
-  push:
-    branches: [development]
-    paths:
-      - ".github/workflows/fipi-position-inventory.yml"
   workflow_dispatch:
     inputs:
       subject:
