@@ -266,7 +266,7 @@
       }
     },
     "last_dry_run": {
-      "workflow_run_id": 48995543104,
+      "workflow_run_id": 48995702966,
       "queue_branch": "main",
       "structure_branch": "development",
       "queue_files": 16,
@@ -284,12 +284,12 @@
       "quality_gate": "passed",
       "quality_gate_errors": 0,
       "validated_rubrics": {
-        "subjects": 2,
-        "rubrics": 6,
-        "criteria": 29
+        "subjects": 3,
+        "rubrics": 7,
+        "criteria": 32
       },
       "sqlite_modified": false,
-      "note": "Oral-part QIDs are excluded using the official separate FIPI oral classification file. Previous dry-run totals included oral QIDs and are superseded. Current metrics describe written tasks only.",
+      "note": "Latest complete read-only run 48995702966: oral-part QIDs are excluded using the separate official oral classification file. 680/1423 written tasks have deterministic mappings; 672 of the remaining 743 have ranked candidates. Candidates are not approved mappings. No SQLite was modified.",
       "machine_coverage_with_candidate_percent": 95.01
     },
     "per_subject": {
@@ -548,9 +548,9 @@
       "errors": 0,
       "checked_queues": 16,
       "checked_tasks": 1600,
-      "checked_rubrics": 6,
-      "checked_rubric_criteria": 29,
-      "checked_ranked_suggestions": 482
+      "checked_rubrics": 7,
+      "checked_rubric_criteria": 32,
+      "checked_ranked_suggestions": 672
     },
     "oral_part_separation": {
       "source": "data/bank/fipi_oral_classifications.json",
