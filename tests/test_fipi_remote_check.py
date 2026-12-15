@@ -238,3 +238,45 @@ def test_fipi_answer_encoding_rejects_unknown_selection_and_incomplete_matching(
                 ],
             },
         )
+
+
+def test_live_fipi_probe_uses_non_correct_shaped_answers_without_enumeration():
+    from scripts.smoke_test_fipi_checking import build_invalid_probe
+
+    assert build_invalid_probe({
+        "answer_type": "Краткий ответ",
+        "fipi_interaction": {
+            "kind": "text",
+            "answer_encoding": "raw_text",
+            "controls": [{"name": "answer", "type": "text"}],
+            "form_present": True,
+        },
+    }) == "VISHY_BALL_INVALID_ANSWER_7F3A9C"
+
+    assert build_invalid_probe({
+        "fipi_interaction": {
+            "kind": "multiple_choice",
+            "answer_encoding": "binary_mask",
+            "controls": [{"id": "a:1"}, {"id": "b:1"}, {"id": "c:1"}],
+            "form_present": True,
+        },
+    }) == "000"
+
+    assert build_invalid_probe({
+        "fipi_interaction": {
+            "kind": "matching",
+            "answer_encoding": "concatenated_select_values",
+            "controls": [{"name": "a"}, {"name": "b"}],
+            "form_present": True,
+        },
+    }) == "00"
+
+    assert build_invalid_probe({
+        "answer_type": "Краткий ответ",
+        "fipi_interaction": {
+            "kind": "unknown",
+            "answer_encoding": "unknown",
+            "controls": [],
+            "form_present": True,
+        },
+    }) is None
