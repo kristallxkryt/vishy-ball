@@ -87,6 +87,16 @@ def audit_structure(payload: dict) -> tuple[list[str], list[dict]]:
                 topic_count += 1
                 for kes_code in set(KES_PATTERN.findall(topic)):
                     code_targets.setdefault(kes_code, set()).add(number)
+            explicit_codes = group.get("kes_codes", [])
+            if explicit_codes is not None and not isinstance(explicit_codes, list):
+                errors.append(f"{code}, задание {number}: kes_codes должен быть списком.")
+            elif isinstance(explicit_codes, list):
+                for value in explicit_codes:
+                    codes = KES_PATTERN.findall(str(value))
+                    if not codes:
+                        errors.append(f"{code}, задание {number}: некорректный код КЭС {value!r}.")
+                    for kes_code in codes:
+                        code_targets.setdefault(kes_code, set()).add(number)
 
         if seen_numbers:
             expected_numbers = set(range(1, max(seen_numbers) + 1))
