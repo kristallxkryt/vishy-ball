@@ -70,7 +70,8 @@ def main() -> int:
     print(f"Обработано PDF: {len(results)}")
     print(f"Страниц с текстом: {sum(item.get('pages_with_text', 0) for item in results)}")
     print(f"Отчёт: {output_path}")
-    return 0 if results and all(item.get("status") == "ok" for item in results) else 1
+    failed = any(item.get("status") in {"error", "missing"} for item in results)
+    return 1 if not results or failed else 0
 
 
 if __name__ == "__main__":
