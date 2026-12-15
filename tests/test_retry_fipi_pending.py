@@ -72,6 +72,7 @@ def make_db(path: Path):
 def test_retry_dry_run_never_changes_database(tmp_path):
     db = tmp_path / "retry.db"
     make_db(db)
+    before = db.read_bytes()
     seen = []
 
     def checker(config, answer):
@@ -83,6 +84,7 @@ def test_retry_dry_run_never_changes_database(tmp_path):
     assert result["correct"] == 1
     assert result["updated"] == 0
     assert result["sqlite_modified"] is False
+    assert db.read_bytes() == before
     with sqlite3.connect(db) as conn:
         status = conn.execute("SELECT status FROM task_attempts WHERE id=1").fetchone()[0]
     assert status == "pending_review"
