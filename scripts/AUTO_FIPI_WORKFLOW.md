@@ -151,3 +151,11 @@ python scripts/review_fipi_exceptions.py --input data/bank/fipi_auto_classificat
 ## 8. Свежая проверка парсера ФИПИ
 
 Добавлен отдельный GitHub Actions workflow `.github/workflows/fipi-live-sample.yml`. По расписанию раз в неделю и вручную через GitHub Actions он получает по 10 заданий каждого предмета, экспортирует очереди без `--confirm-import`, отделяет устные задания, запускает классификатор и Quality Gate. Workflow не меняет SQLite и не коммитит выгруженные задания; отчёт хранится как GitHub Actions artifact.
+
+
+Выгрузка исключений для быстрой проверки:
+
+- `review_fipi_exceptions.py --export-csv` создаёт таблицу с приоритетом, исходными KES-метаданными, распознанным номером КИМ и тремя кандидатами.
+- Для каждого кандидата выводятся официальные темы соответствующего номера, источник сигнала, пересекающиеся термины и лексический балл.
+- В GitHub Actions эта CSV-таблица прикладывается к артефакту `fipi-auto-classification-dry-run` вместе с кратким отчётом и результатом quality gate.
+- Пустые поля `approved_exam_number`, `approved_topic` и `verified_by` заполняются только после фактической проверки человеком. При импорте решения повторно сверяются с официальной структурой; CSV не меняет SQLite.
