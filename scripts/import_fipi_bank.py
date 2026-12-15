@@ -716,7 +716,7 @@ def main() -> None:
         "--limit",
         type=int,
         default=10,
-        help="Максимум новых карточек на предмет за запуск (1–100).",
+        help="Максимум заданий для выборки на предмет за запуск (1–5000); без --confirm-import база не изменяется.",
     )
     parser.add_argument(
         "--delay",
@@ -761,8 +761,8 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    if not 1 <= args.limit <= 100:
-        parser.error("--limit должен быть от 1 до 100 на предмет.")
+    if not 1 <= args.limit <= 5000:
+        parser.error("--limit должен быть от 1 до 5000 на предмет.")
     if args.delay < 1:
         parser.error("--delay не может быть меньше 1 секунды.")
 
