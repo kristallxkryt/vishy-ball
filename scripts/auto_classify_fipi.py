@@ -70,11 +70,85 @@ def extract_kes_codes(values: list[str]) -> list[str]:
     return codes
 
 
+LITERATURE_SPECIFICATION_URL = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/li_11_2027.zip"
+
+
+def classify_literature_specification_form(
+    item: dict,
+    allowed: dict[int, list[str]],
+    titles: dict[int, str] | None = None,
+) -> dict | None:
+    """Classify only literature task forms explicitly separated in the official specification."""
+    answer_type = normalize(item.get("answer_type") or "")
+    question = normalize(item.get("question") or "")
+    kes_text = normalize(" ".join(str(value) for value in (item.get("kes") or [])))
+    evidence_text = f"{kes_text} {question}".strip()
+
+    if "развернутый альтернативный" in answer_type:
+        number = 11
+        evidence = "FIPI marks the item as an alternative extended response; the official specification assigns the alternative essay to task 11.1-11.5."
+    else:
+        if "развернутый ответ" not in answer_type:
+            return None
+        prose_markers = (
+            "авторы прозаических произведений", "эпос", "драма", "роман",
+            "рассказ", "повесть", "пьеса",
+        )
+        poetry_markers = (
+            "авторы стихотворных произведений", "лирика", "поэзия",
+            "стихотворение", "стихотвор",
+        )
+        prose = any(marker in evidence_text for marker in prose_markers)
+        poetry = any(marker in evidence_text for marker in poetry_markers)
+        if prose == poetry:
+            return None
+        is_comparison = bool(re.search(r"сопостав|сравнит", question))
+        is_text_supported_analysis = "с опорой на текст произведения" in question
+        if not is_comparison and not is_text_supported_analysis:
+            return None
+        if poetry:
+            number = 10 if is_comparison else 9
+            evidence = (
+                "The official literature specification assigns extended comparison of poems to task 10."
+                if is_comparison
+                else "The official literature specification assigns text-supported extended analysis of lyric works to task 9."
+            )
+        else:
+            number = 5 if is_comparison else 4
+            evidence = (
+                "The official literature specification assigns extended comparison of prose/drama works to task 5."
+                if is_comparison
+                else "The official literature specification assigns text-supported extended analysis of prose/drama works to task 4."
+            )
+
+    if number not in allowed:
+        return None
+    title = (titles or {}).get(number, "")
+    if not title:
+        return None
+    return {
+        "exam_number": number,
+        "topic": title,
+        "source_url": LITERATURE_SPECIFICATION_URL,
+        "classification_method": "official_literature_specification_task_form",
+        "classification_evidence": evidence,
+        "requires_human_review": False,
+        "validation_status": "auto_accepted_by_rule",
+        "answer_key_verified": False,
+        "task_semantic_validation": "not_performed",
+    }
+
+
 def classify_item(
     item: dict,
     allowed: dict[int, list[str]],
     titles: dict[int, str] | None = None,
+    subject: str = "",
 ) -> tuple[dict | None, str]:
+    if subject == "literature":
+        literature_entry = classify_literature_specification_form(item, allowed, titles)
+        if literature_entry is not None:
+            return literature_entry, "auto_classified_literature_specification"
     kes_values = item.get("kes") or []
     if not isinstance(kes_values, list) or not any(str(x).strip() for x in kes_values):
         return None, "missing_kes"
@@ -446,7 +520,7 @@ def main() -> int:
             detected_position = item.get("parser_detected_exam_number")
             if isinstance(detected_position, int) and not isinstance(detected_position, bool) and detected_position in allowed:
                 position_counts[str(detected_position)]["parser_detected"] += 1
-            entry, status = classify_item(item, allowed, titles)
+            entry, status = classify_item(item, allowed, titles, subject)
             counts[status] += 1
             if entry:
                 target[qid] = entry
