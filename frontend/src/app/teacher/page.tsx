@@ -22,7 +22,6 @@ export default function TeacherPage() {
   const [hasMore, setHasMore] = useState(true);
   const [selected, setSelected] = useState<number[]>([]);
   const [numberFilter, setNumberFilter] = useState("all");
-  const [singleNumberOnly, setSingleNumberOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [name, setName] = useState("Новый вариант");
   const [description, setDescription] = useState("");
@@ -85,53 +84,57 @@ export default function TeacherPage() {
     return Array.from(map.entries()).sort((a, b) => a[0] === "Без номера" ? 1 : b[0] === "Без номера" ? -1 : Number(a[0]) - Number(b[0]));
   }, [visibleTasks]);
 
+  function isSameExamType(candidate: TaskItem, current: TaskItem) {
+    return candidate.exam_number !== null
+      && candidate.exam_number === current.exam_number
+      && candidate.task_type === current.task_type;
+  }
   function toggleTask(id: number) {
-    if (!selected.includes(id) && singleNumberOnly) {
-      const nextTask = tasks.find((task) => task.id === id);
-      const currentNumber = tasks.find((task) => selected.includes(task.id))?.exam_number;
-      if (!nextTask || nextTask.exam_number === null || (currentNumber !== undefined && currentNumber !== nextTask.exam_number)) {
-        setError("В режиме одного типа выбирай задания только одного номера ЕГЭ.");
-        return;
-      }
+    if (selected.includes(id)) {
+      setSelected((old) => old.filter((value) => value !== id));
+      setError("");
+      return;
+    }
+    const nextTask = tasks.find((task) => task.id === id);
+    const currentTask = tasks.find((task) => selected.includes(task.id));
+    if (!nextTask || nextTask.exam_number === null) {
+      setError("Для учительского задания нужен подтверждённый номер ЕГЭ.");
+      return;
+    }
+    if (currentTask && !isSameExamType(nextTask, currentTask)) {
+      setError("В одной работе можно объединять только задания одного номера ЕГЭ и одного типа ответа.");
+      return;
     }
     setError("");
-    setSelected((old) => old.includes(id) ? old.filter((value) => value !== id) : [...old, id]);
+    setSelected((old) => [...old, id]);
   }
   function toggleNumberGroup(ids: number[]) {
-    if (singleNumberOnly) {
-      const groupNumber = tasks.find((task) => task.id === ids[0])?.exam_number;
-      const currentNumber = tasks.find((task) => selected.includes(task.id))?.exam_number;
-      if (groupNumber === null || (currentNumber !== undefined && currentNumber !== groupNumber)) {
-        setError("В режиме одного типа выбирай задания только одного номера ЕГЭ.");
-        return;
-      }
+    const allSelected = ids.every((id) => selected.includes(id));
+    if (allSelected) {
+      setSelected((old) => old.filter((id) => !ids.includes(id)));
+      setError("");
+      return;
+    }
+    const groupTasks = tasks.filter((task) => ids.includes(task.id));
+    const currentTask = tasks.find((task) => selected.includes(task.id));
+    if (groupTasks.some((task) => task.exam_number === null)
+      || groupTasks.some((task) => !isSameExamType(task, groupTasks[0]))
+      || (currentTask && !isSameExamType(groupTasks[0], currentTask))) {
+      setError("Выбирай задания только одного номера ЕГЭ и одного типа ответа.");
+      return;
     }
     setError("");
-    setSelected((old) => ids.every((id) => old.includes(id))
-      ? old.filter((id) => !ids.includes(id))
-      : Array.from(new Set([...old, ...ids])));
-  }
-  function changeSingleNumberMode(enabled: boolean) {
-    if (enabled && selected.length) {
-      const firstNumber = tasks.find((task) => selected.includes(task.id))?.exam_number;
-      const compatible = selected.filter((id) => tasks.find((task) => task.id === id)?.exam_number === firstNumber && firstNumber !== null);
-      if (compatible.length !== selected.length) {
-        setSelected(compatible);
-        setNotice("Выбор обновлён: оставлены задания только одного номера ЕГЭ.");
-      }
-    }
-    setSingleNumberOnly(enabled);
-    setError("");
+    setSelected((old) => Array.from(new Set([...old, ...ids])));
   }
   async function createVariant() {
     if (!activeClass || selected.length === 0) { setError("Выбери класс и хотя бы одно задание."); return; }
     if (selected.length > 100) { setError("В одном варианте может быть не более 100 заданий. Уменьши выбор."); return; }
-    if (singleNumberOnly) {
-      const selectedNumbers = new Set(tasks.filter((task) => selected.includes(task.id)).map((task) => task.exam_number));
-      if (selectedNumbers.size !== 1 || selectedNumbers.has(null)) {
-        setError("Для режима одного типа выбери задания одного номера ЕГЭ.");
-        return;
-      }
+    const selectedTasks = tasks.filter((task) => selected.includes(task.id));
+    if (selectedTasks.length !== selected.length
+      || selectedTasks.some((task) => task.exam_number === null)
+      || selectedTasks.some((task) => !isSameExamType(task, selectedTasks[0]))) {
+      setError("Работа должна содержать задания одного номера ЕГЭ и одного типа ответа.");
+      return;
     }
     if (name.trim().length < 2) { setError("Название должно содержать не менее двух символов."); return; }
     setBusy(true); setError(""); setNotice("");
@@ -162,7 +165,7 @@ export default function TeacherPage() {
       <div className="mx-auto max-w-[1250px] px-5 py-8 sm:px-8 sm:py-11">
         <p className="eyebrow">УПРАВЛЕНИЕ РАБОТАМИ</p>
         <h1 className="mt-2 text-3xl font-black sm:text-4xl">Составить вариант</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">Выбирай отдельные задания или собирай работу по номерам ЕГЭ. Вариант будет сформирован из существующего банка и привязан к выбранному классу.</p>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">Выбирай задания одного номера ЕГЭ и одного формата ответа. Вариант будет сформирован из существующего банка и привязан к выбранному классу.</p>
         {error && <div role="alert" className="mt-6 rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">{error}</div>}
         {notice && <div role="status" className="mt-6 rounded-xl border border-lime/20 bg-lime/[0.06] p-4 text-sm text-lime">{notice}</div>}
         <section className="mt-8 grid gap-4 lg:grid-cols-[.8fr_1.2fr]">
@@ -177,17 +180,16 @@ export default function TeacherPage() {
               {!classes.length && <p className="mt-3 text-xs leading-5 text-muted">Сначала создай класс в разделе управления классами.</p>}
               {activeClass && <p className="mt-3 text-xs text-muted">Предмет банка: <span className="font-bold text-white">{activeClass.subject_name}</span></p>}
               <div className="mt-5 space-y-3">
-                <label className="flex items-start gap-3 rounded-xl border border-white/[0.08] bg-[#111821] p-3 text-sm">
-                  <input type="checkbox" checked={singleNumberOnly} onChange={(event) => changeSingleNumberMode(event.target.checked)} className="mt-0.5 accent-lime" />
-                  <span><span className="block font-bold">Только один номер ЕГЭ</span><span className="mt-1 block text-xs leading-5 text-muted">Ограничить вариант заданиями одного типа, например только № 1 или только № 2.</span></span>
-                </label>
+                <div className="rounded-xl border border-white/[0.08] bg-[#111821] p-3 text-xs leading-5 text-muted">
+                  Одна работа формируется строго по одному номеру ЕГЭ и одному формату ответа. Смешивание типов не допускается.
+                </div>
                 <label className="block"><span className="mb-2 block text-xs font-bold text-muted">Название варианта</span><input value={name} onChange={(e) => setName(e.target.value)} className={fieldClass} maxLength={150} /></label>
                 <label className="block"><span className="mb-2 block text-xs font-bold text-muted">Описание (необязательно)</span><textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className={fieldClass} maxLength={2000} /></label>
               </div>
             </article>
             <article className="rounded-2xl border border-white/[0.08] bg-panel p-5">
               <div className="flex items-center justify-between"><div className="flex items-center gap-2"><ClipboardList size={18} className="text-lime" /><h2 className="font-extrabold">Состав варианта</h2></div><span className="text-xs text-muted">{selected.length} выбрано</span></div>
-              <p className="mt-3 text-xs leading-5 text-muted">Выбирай конкретные задания справа. Можно собрать работу из разных номеров или включить режим одного номера ЕГЭ и тренировать только один тип заданий.</p>
+              <p className="mt-3 text-xs leading-5 text-muted">Выбирай конкретные задания справа. В одном назначении допускается только один номер ЕГЭ и один формат ответа.</p>
               <button onClick={() => setSelected([])} disabled={!selected.length} className="mt-4 text-xs font-bold text-muted hover:text-white disabled:opacity-30">Сбросить выбор</button>
               <button onClick={createVariant} disabled={busy || !activeClass || !selected.length} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-lime px-4 py-3 text-sm font-black text-ink disabled:opacity-40">{busy ? "Сохраняем…" : "Создать и назначить"} <Send size={16} /></button>
             </article>
