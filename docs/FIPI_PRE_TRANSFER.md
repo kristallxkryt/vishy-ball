@@ -43,23 +43,19 @@ Dry-run не записывает данные в SQLite и не утвержд�
 
 ## Read-only инвентаризация банка
 
-Для получения очередей по всем предметам без записи в базу:
+После обновления проекта все 16 предметов можно подготовить одной командой:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/import_fipi_bank.py --subjects all --limit 100 --delay 2 --export-review-dir "$env:TEMP\fipi-review-all" --metadata-only
+.\scripts\prepare_fipi_bank_2027.ps1
 ```
 
-Для запуска консервативного классификатора по этим очередям:
+По умолчанию скрипт получает до 100 заданий на предмет, создаёт локальные очереди, запускает консервативную классификацию и quality gate. Он не использует `--confirm-import`, не записывает данные в SQLite и не выводит тексты заданий в консоль. Параметры можно изменить, например:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/auto_classify_fipi.py --input-dir "$env:TEMP\fipi-review-all" --oral-classifications data/bank/fipi_oral_classifications.json --output "$env:TEMP\fipi-auto-classifications.json"
+.\scripts\prepare_fipi_bank_2027.ps1 -Limit 100 -DelaySeconds 2
 ```
 
-Для проверки результата:
-
-```powershell
-.\.venv\Scripts\python.exe scripts/validate_fipi_quality.py --structure data/bank/exam_structure_2027.json --classifications "$env:TEMP\fipi-auto-classifications.json" --rubrics data/bank/fipi_rubrics_2027.json --oral-classifications data/bank/fipi_oral_classifications.json --queues-dir "$env:TEMP\fipi-review-all" --report "$env:TEMP\fipi-quality-gate.json"
-```
+Результаты сохраняются в отдельной папке `%TEMP%\vishy-ball-fipi-review-<дата-время>`: очереди, JSON классификаций и отчёт quality gate. Полные очереди остаются только локально.
 
 ## Защита базы и правила импорта
 
