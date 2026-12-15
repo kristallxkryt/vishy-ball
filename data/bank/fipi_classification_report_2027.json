@@ -628,18 +628,25 @@
       ],
       "sqlite_modified": false,
       "task_text_uploaded": false,
-      "note": "A first all-subject attempt hit a transient/blocked FIPI connection timeout. Importer now retries transient transport errors with bounded backoff and a 60-second timeout; a Russian-only 100-task connectivity check is running. The workflow uploads no question text and never passes --confirm-import.",
+      "note": "The 100-task-per-subject sample is insufficient for the requested 100-per-position quota. A read-only inventory workflow and quota selector are implemented; Ubuntu GitHub-hosted egress timed out against ege.fipi.ru, so an alternate runner connectivity check is queued. The quota importer is ready but no database import has been performed.",
       "workflow_run_id": 49625862934,
       "last_attempt": {
-        "run_id": 49624773871,
-        "result": "failed_on_initial_fipi_connection_timeout",
+        "run_id": 49625862934,
+        "result": "failed_after_three_connection_timeouts_from_ubuntu_github_runner",
         "sqlite_modified": false,
         "task_text_uploaded": false
+      },
+      "alternate_runner_test": {
+        "run_id": 49626666332,
+        "status": "queued",
+        "runner": "macos-latest",
+        "subject": "russian",
+        "limit": 100
       }
     },
     "position_quota": {
       "requested_per_exam_position": 100,
-      "status": "not_yet_verified",
+      "status": "awaiting_full_inventory",
       "rule": "Select up to 100 only from deterministically classified or human-verified tasks; never fill a position with an unapproved suggestion.",
       "availability_basis": "Requires the new read-only inventory workflow output.",
       "sample_100_per_subject": {
@@ -650,7 +657,11 @@
         "parser_detected_position_count": 0,
         "status": "sample_insufficient_for_quota"
       },
-      "note": "The current 100-task-per-subject sample is not sufficient to satisfy 100 tasks per official position: no position reaches 100 deterministic mappings, and parser-detected KIM positions are still zero. The new read-only inventory workflow is needed to measure deeper bank availability."
+      "note": "The current 100-task-per-subject sample is not sufficient to satisfy 100 tasks per official position: no position reaches 100 deterministic mappings, and parser-detected KIM positions are still zero. The new read-only inventory workflow is needed to measure deeper bank availability.",
+      "selector_status": "implemented_and_unit_tested",
+      "importer_enforcement": "implemented_and_unit_tested",
+      "importer_flag": "--position-quota",
+      "policy": "Only deterministic or explicitly human-verified mappings can enter a position quota; suggestions and --allow-unclassified are rejected."
     }
   }
 }
