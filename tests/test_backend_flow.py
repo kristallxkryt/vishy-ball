@@ -180,9 +180,10 @@ def test_teacher_class_assignment_lifecycle():
                     question,
                     answer,
                     task_type,
-                    checking_config_json
+                    checking_config_json,
+                    exam_number
                 )
-                VALUES (?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     "russian",
@@ -191,6 +192,7 @@ def test_teacher_class_assignment_lifecycle():
                     "4",
                     "text",
                     '{"grading":{"mode":"exact","max_score":1}}',
+                    1,
                 ),
             )
             task_id = cursor.lastrowid
@@ -202,17 +204,19 @@ def test_teacher_class_assignment_lifecycle():
                     question,
                     answer,
                     task_type,
-                    checking_config_json
+                    checking_config_json,
+                    exam_number
                 )
-                VALUES (?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     "russian",
                     "Ручная проверка",
                     "Напиши развёрнутый ответ",
                     "",
-                    "long_text",
+                    "text",
                     '{"grading":{"mode":"manual","max_score":2}}',
+                    1,
                 ),
             )
             manual_task_id = manual_cursor.lastrowid
@@ -224,9 +228,10 @@ def test_teacher_class_assignment_lifecycle():
                     question,
                     answer,
                     task_type,
-                    checking_config_json
+                    checking_config_json,
+                    exam_number
                 )
-                VALUES (?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     "russian",
@@ -235,6 +240,7 @@ def test_teacher_class_assignment_lifecycle():
                     "",
                     "text",
                     '{"grading":{"mode":"rules","max_score":2,"rules":[{"condition":{"type":"contains_all","value":["a"]},"score":1},{"condition":{"type":"contains_all","value":["a","b"]},"score":2}]}}',
+                    1,
                 ),
             )
             partial_task_id = partial_cursor.lastrowid
