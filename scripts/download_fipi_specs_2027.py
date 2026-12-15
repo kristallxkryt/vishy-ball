@@ -18,7 +18,19 @@ truststore.inject_into_ssl()
 
 ARCHIVES = {
     "mathematics": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip",
+    "physics": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip",
+    "chemistry": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/hi_11_2027.zip",
+    "informatics": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/inf_11_2027.zip",
+    "biology": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/bi_11_2027.zip",
+    "history": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/is_11_2027.zip",
+    "geography": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/gg_11_2027.zip",
+    "social-studies": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ob_11_2027.zip",
     "literature": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/li_11_2027.zip",
+    "english": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/aya_11_2027.zip",
+    "german": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/nya_11_2027.zip",
+    "french": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fya_11_2027.zip",
+    "spanish": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/iya_11_2027.zip",
+    "chinese": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/kya_11_2027.zip",
 }
 MAX_ARCHIVE_BYTES = 30 * 1024 * 1024
 MAX_PDF_BYTES = 20 * 1024 * 1024
@@ -103,7 +115,7 @@ def extract_pdfs(archive_path: Path, output_dir: Path) -> list[dict]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Скачать официальные спецификации ФИПИ ЕГЭ-2027.")
     parser.add_argument("--output", type=Path, default=Path(tempfile.gettempdir()) / "vishy-ball-fipi-2027")
-    parser.add_argument("--subjects", choices=("all", "mathematics", "literature"), default="all")
+    parser.add_argument("--subjects", choices=("all", *ARCHIVES.keys()), default="all")
     args = parser.parse_args()
     selected = ARCHIVES if args.subjects == "all" else {args.subjects: ARCHIVES[args.subjects]}
     manifest = {"exam_year": 2027, "source": "FIPI official archives",
