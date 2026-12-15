@@ -8,38 +8,55 @@ const RUNNER_SRC = `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"><\/script>
 <script>
-let runtime = null;
+let worker = null;
+let workerUrl = null;
 const send = (type, text) => parent.postMessage({ type, text: text == null ? "" : String(text) }, "*");
-async function boot() {
+function boot() {
   try {
-    runtime = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" });
-    runtime.setStdout({ batched: (line) => send("stdout", line) });
-    runtime.setStderr({ batched: (line) => send("stderr", line) });
-    send("ready", "");
+    const workerSource = [
+      'import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs";',
+      'const pyodidePromise = loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" });',
+      'pyodidePromise.then(() => self.postMessage({ type: "ready", text: "" })).catch(error => self.postMessage({ type: "error", text: error && error.message ? error.message : String(error) }));',
+      'self.onmessage = async (event) => {',
+      '  if (!event.data || event.data.type !== "run") return;',
+      '  try {',
+      '    const pyodide = await pyodidePromise;',
+      '    const bytes = new TextEncoder().encode(String(event.data.stdin || ""));',
+      '    let inputIndex = 0;',
+      '    pyodide.setStdin({ stdin: () => inputIndex < bytes.length ? bytes[inputIndex++] : null });',
+      '    pyodide.setStdout({ batched: line => self.postMessage({ type: "stdout", text: line }) });',
+      '    pyodide.setStderr({ batched: line => self.postMessage({ type: "stderr", text: line }) });',
+      '    const result = await pyodide.runPythonAsync(String(event.data.code || ""));',
+      '    if (result !== undefined && result !== null) self.postMessage({ type: "stdout", text: String(result) + "\\n" });',
+      '  } catch (error) {',
+      '    self.postMessage({ type: "stderr", text: error && error.message ? error.message : String(error) });',
+      '  } finally {',
+      '    self.postMessage({ type: "done", text: "" });',
+      '  }',
+      '};'
+    ].join("\\n");
+    const blob = new Blob([workerSource], { type: "text/javascript" });
+    workerUrl = URL.createObjectURL(blob);
+    worker = new Worker(workerUrl, { type: "module" });
+    worker.addEventListener("message", event => {
+      if (event.data && typeof event.data.type === "string") send(event.data.type, event.data.text);
+    });
+    worker.addEventListener("error", event => send("error", event.message || "Не удалось запустить Worker Python."));
   } catch (error) {
     send("error", error && error.message ? error.message : error);
   }
 }
-window.addEventListener("message", async (event) => {
-  if (event.source !== parent || !event.data || event.data.type !== "run" || !runtime) return;
-  try {
-    const bytes = new TextEncoder().encode(String(event.data.stdin || ""));
-    let inputIndex = 0;
-    runtime.setStdin({
-      stdin: () => inputIndex < bytes.length ? bytes[inputIndex++] : null
-    });
-    const result = await runtime.runPythonAsync(String(event.data.code || ""));
-    if (result !== undefined && result !== null) send("stdout", String(result) + "\\n");
-  } catch (error) {
-    send("stderr", error && error.message ? error.message : error);
-  } finally {
-    send("done", "");
-  }
+window.addEventListener("message", event => {
+  if (event.source !== parent || !event.data || event.data.type !== "run" || !worker) return;
+  worker.postMessage({ type: "run", code: String(event.data.code || ""), stdin: String(event.data.stdin || "") });
+});
+window.addEventListener("beforeunload", () => {
+  if (worker) worker.terminate();
+  if (workerUrl) URL.revokeObjectURL(workerUrl);
 });
 boot();
-<\/script>
+</script>
 </body>
 </html>`;
 
