@@ -145,10 +145,8 @@ def test_math_exam_plan_parser_extracts_official_position_codes_and_scores():
 
     pages = [{
         "page": 12,
-        "text": (
-            "1 Умение решать геометрические задачи 9, 10, 11 7 Б 1 5 3\\n"
-            "2 Умение решать задачи с параметром 3, 5 2-4 В 4 – 35\\n"
-        ),
+        "text": """1 Умение решать геометрические задачи 9, 10, 11 7 Б 1 5 3
+2 Умение решать задачи с параметром 3, 5 2-4 В 4 – 35""",
     }]
     rows = parse_math_exam_plan(pages)
 
