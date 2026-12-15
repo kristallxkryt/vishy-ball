@@ -86,3 +86,22 @@ def test_quota_selector_rejects_topic_outside_official_position():
     )
     assert report["subjects"]["demo"]["positions"]["1"]["available_verified"] == 0
     assert report["subjects"]["demo"]["rejected_or_invalid_mappings"] == 1
+
+
+def test_quota_selector_accepts_official_position_title_as_canonical_topic():
+    report = selector.build_quota_report(
+        {"subjects": {"demo": {"Q1": {
+            "exam_number": 1,
+            "topic": "Official title",
+            "classification_method": "unique_official_kes_code_position",
+            "validation_status": "auto_accepted_by_rule",
+        }}}},
+        {"subjects": {"demo": {"exam_numbers": [{
+            "exam_number": 1,
+            "title": "Official title",
+            "topics": ["subtopic"],
+        }]}}},
+    )
+    position = report["subjects"]["demo"]["positions"]["1"]
+    assert position["available_verified"] == 1
+    assert report["selected_qids"]["demo"]["1"] == ["Q1"]
