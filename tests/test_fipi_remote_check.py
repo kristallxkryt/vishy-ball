@@ -46,28 +46,28 @@ def test_fipi_remote_checker_maps_official_statuses(monkeypatch):
     assert fipi_remote.check_fipi_remote(config, "0.92") is False
 
     FakeFipiClient.response_content = b"3"
-    assert checking_routes.check_fipi_remote(config, "0") is True
+    assert fipi_remote.check_fipi_remote(config, "0") is True
 
     # "1" means an already accepted/solved state in observed FIPI clients;
     # it is not proof that this submitted answer is correct.
     FakeFipiClient.response_content = b"1"
-    assert checking_routes.check_fipi_remote(config, "0.92") is None
+    assert fipi_remote.check_fipi_remote(config, "0.92") is None
 
 
 def test_fipi_remote_checker_rejects_non_exact_status_payloads(monkeypatch):
-    monkeypatch.setattr(checking_routes.httpx, "Client", FakeFipiClient)
+    monkeypatch.setattr(fipi_remote.httpx, "Client", FakeFipiClient)
     config = {"fipi_guid": "GUID", "fipi_project": "PROJECT"}
 
     for payload in (b"", b"0", b"1", b"2 extra", b"30", b"<html>3</html>"):
         FakeFipiClient.response_content = payload
-        assert checking_routes.check_fipi_remote(config, "wrong-answer") is None, payload
+        assert fipi_remote.check_fipi_remote(config, "wrong-answer") is None, payload
 
 
 def test_fipi_remote_checker_sends_the_expected_multipart_fields(monkeypatch):
-    monkeypatch.setattr(checking_routes.httpx, "Client", FakeFipiClient)
+    monkeypatch.setattr(fipi_remote.httpx, "Client", FakeFipiClient)
     FakeFipiClient.response_content = b"2"
 
-    result = checking_routes.check_fipi_remote(
+    result = fipi_remote.check_fipi_remote(
         {"fipi_guid": "GUID-123", "fipi_project": "PROJECT-456"},
         "deliberately-wrong",
     )
@@ -81,18 +81,18 @@ def test_fipi_remote_checker_sends_the_expected_multipart_fields(monkeypatch):
 
 
 def test_fipi_remote_checker_requires_guid_project_and_text(monkeypatch):
-    monkeypatch.setattr(checking_routes.httpx, "Client", FakeFipiClient)
+    monkeypatch.setattr(fipi_remote.httpx, "Client", FakeFipiClient)
 
-    assert checking_routes.check_fipi_remote({}, "answer") is None
-    assert checking_routes.check_fipi_remote(
+    assert fipi_remote.check_fipi_remote({}, "answer") is None
+    assert fipi_remote.check_fipi_remote(
         {"fipi_guid": "GUID", "fipi_project": "PROJECT"},
         {"answer": "not text"},
     ) is None
 
 
 def test_fipi_remote_checker_keeps_tls_verification_enabled(monkeypatch):
-    monkeypatch.setattr(checking_routes.httpx, "Client", FakeFipiClient)
-    checking_routes.check_fipi_remote(
+    monkeypatch.setattr(fipi_remote.httpx, "Client", FakeFipiClient)
+    fipi_remote.check_fipi_remote(
         {"fipi_guid": "GUID", "fipi_project": "PROJECT"},
         "42",
     )
