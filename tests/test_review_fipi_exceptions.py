@@ -21,6 +21,7 @@ def test_export_suggestions_includes_official_topics_for_fast_confirmation(tmp_p
                 "Q1": {
                     "exception_reason": "ambiguous",
                     "review_priority": "strong_candidate",
+                    "fipi_guid": "GUID-123",
                     "parser_detected_exam_number": 4,
                     "kes_metadata": ["3.8.6 Знаки препинания", "3.8.7 Сложное предложение"],
                     "candidates": [{
@@ -46,6 +47,7 @@ def test_export_suggestions_includes_official_topics_for_fast_confirmation(tmp_p
         row = next(csv.DictReader(stream))
     assert row["candidate_1_official_topics"] == "Правописание НЕ и НИ | Слитное написание"
     assert row["review_priority"] == "strong_candidate"
+    assert row["fipi_guid"] == "GUID-123"
     assert row["parser_detected_exam_number"] == "4"
     assert row["kes_metadata"] == "3.8.6 Знаки препинания | 3.8.7 Сложное предложение"
     assert row["candidate_1_evidence_source"] == "kes"
