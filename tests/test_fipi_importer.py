@@ -711,3 +711,75 @@ def test_selection_or_unrecognized_answer_type_is_not_assumed_short():
             "PROJECT",
         )
         assert config["grading"]["mode"] == "manual"
+
+
+def test_fipi_parser_extracts_checkbox_choices_and_binary_mask():
+    from scripts.import_fipi_bank import _parse_page
+
+    html = """
+    <div class="qblock" id="qselect1">
+      <input type="hidden" name="guid" value="0123456789ABCDEF0123456789ABCDEF">
+      <table><tr><td class="cell_0">Выберите все верные утверждения.</td></tr></table>
+      <form>
+        <table class="distractors-table">
+          <tr><td><input type="checkbox" name="ans1" value="1"></td><td>А</td><td>Первый вариант</td></tr>
+          <tr><td><input type="checkbox" name="ans2" value="1"></td><td>Б</td><td>Второй вариант</td></tr>
+          <tr><td><input type="checkbox" name="ans3" value="1"></td><td>В</td><td>Третий вариант</td></tr>
+        </table>
+      </form>
+    </div>
+    """
+    task = _parse_page(html)[0]
+
+    assert task["fipi_interaction"]["kind"] == "multiple_choice"
+    assert task["fipi_interaction"]["answer_encoding"] == "binary_mask"
+    assert [item["id"] for item in task["options"]] == ["ans1:1", "ans2:1", "ans3:1"]
+    assert task["options"][0]["label"] == "А Первый вариант"
+
+
+def test_fipi_parser_extracts_matching_controls_and_order():
+    from scripts.import_fipi_bank import _parse_page
+
+    html = """
+    <div class="qblock" id="qmatch1">
+      <input type="hidden" name="guid" value="0123456789ABCDEF0123456789ABCDEF">
+      <table><tr><td class="cell_0">Установите соответствие.</td></tr></table>
+      <form>
+        <table class="answer-table"><tr><td>А</td><td>Б</td></tr></table>
+        <select name="ansA"><option value="0">—</option><option value="1">1</option><option value="2">2</option></select>
+        <select name="ansB"><option value="0">—</option><option value="1">1</option><option value="2">2</option></select>
+      </form>
+    </div>
+    """
+    task = _parse_page(html)[0]
+
+    assert task["fipi_interaction"]["kind"] == "matching"
+    assert task["fipi_interaction"]["answer_encoding"] == "concatenated_select_values"
+    assert [item["name"] for item in task["fipi_interaction"]["controls"]] == ["ansA", "ansB"]
+    assert task["options"]["left"] == [{"id": "ansA", "label": "А"}, {"id": "ansB", "label": "Б"}]
+    assert [item["id"] for item in task["options"]["right"]] == ["0", "1", "2"]
+
+
+def test_importer_configures_structured_fipi_tasks_for_remote_checking():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    task = {
+        "qid": "SEL-1",
+        "guid": "0123456789ABCDEF0123456789ABCDEF",
+        "answer_type": "Выбор из нескольких вариантов",
+        "fipi_interaction": {
+            "kind": "multiple_choice",
+            "answer_encoding": "binary_mask",
+            "controls": [
+                {"id": "a:1", "name": "a", "type": "checkbox", "value": "1"},
+                {"id": "b:1", "name": "b", "type": "checkbox", "value": "1"},
+            ],
+        },
+    }
+    task_type, config, answer = _checking_for_task(task, {}, "PROJECT")
+
+    assert task_type == "multiple_choice"
+    assert config["grading"]["mode"] == "fipi_remote"
+    assert config["fipi_answer_encoding"] == "binary_mask"
+    assert config["fipi_controls"] == task["fipi_interaction"]["controls"]
+    assert answer == ""
