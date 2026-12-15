@@ -1,10 +1,6 @@
 name: FIPI per-position inventory (read-only)
 
 on:
-  push:
-    branches: [development]
-    paths:
-      - ".github/workflows/fipi-position-inventory.yml"
   workflow_dispatch:
     inputs:
       subject:
@@ -46,7 +42,7 @@ permissions:
 
 jobs:
   inventory:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
       - name: Checkout
@@ -62,8 +58,8 @@ jobs:
           python -m pip install -r requirements.txt
       - name: Fetch read-only sample queues
         env:
-          SUBJECT: ${{ inputs.subject || 'russian' }}
-          LIMIT: ${{ inputs.limit || 100 }}
+          SUBJECT: ${{ inputs.subject || 'all' }}
+          LIMIT: ${{ inputs.limit || 1000 }}
           DELAY: ${{ inputs.delay || 2 }}
         run: |
           python scripts/import_fipi_bank.py --subjects "$SUBJECT" --limit "$LIMIT" --delay "$DELAY" --metadata-only --export-review-dir "$RUNNER_TEMP/fipi-inventory"
