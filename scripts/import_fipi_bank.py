@@ -284,7 +284,7 @@ def _parse_page(html: str) -> list[dict]:
                     # Do not extract a number from arbitrary prose: only a
                     # dedicated official position field with a numeric value.
                     match = re.fullmatch(r"\s*(?:№\s*)?(\d{1,2})\s*", value)
-                    if match:
+                    if match and exam_number is None:
                         exam_number = int(match.group(1))
                         exam_number_source = f"fipi_info_table:{label}"
                 elif "кэс" in label:
