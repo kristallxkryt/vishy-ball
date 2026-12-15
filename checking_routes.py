@@ -1368,9 +1368,12 @@ def grade_assignment_attempt(
     prepared_results: list[dict] | None = None
 ):
     """
-    Проверяет ответы назначенной попытки.
-    Вызывается из variants_routes.py внутри уже открытой транзакции.
-    Создаёт task_attempts и обновляет прогресс только один раз.
+    Сохраняет заранее проверенные ответы назначенной попытки.
+
+    Сетевые проверки ФИПИ выполняются в prepare_assignment_grading()
+    до открытия write-транзакции. Здесь повторно сверяется снимок
+    ответов и конфигурации, после чего атомарно создаются task_attempts
+    и обновляется прогресс ровно один раз.
     """
     attempt = get_assignment_attempt_for_checking(
         conn,
