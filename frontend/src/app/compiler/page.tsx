@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Code2, Play, RotateCcw, Terminal } from "lucide-react";
 
 const RUNNER_SRC = `<!doctype html>
@@ -73,6 +74,14 @@ print(len(even_numbers))
 const EXECUTION_LIMIT_MS = 8000;
 
 export default function CompilerPage() {
+  const searchParams = useSearchParams();
+  const taskId = searchParams.get("task_id");
+  const subjectCode = searchParams.get("subject") || "informatics";
+  const examNumber = searchParams.get("exam_number");
+  const backHref = taskId
+    ? `/practice/${encodeURIComponent(taskId)}?subject=${encodeURIComponent(subjectCode)}`
+    : `/subjects/${encodeURIComponent(subjectCode)}`;
+  const backLabel = taskId ? `К заданию №${examNumber || taskId}` : "К информатике";
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stdoutRef = useRef("");
@@ -147,14 +156,15 @@ export default function CompilerPage() {
       <iframe key={runtimeKey} ref={iframeRef} title="Изолированная среда Python" sandbox="allow-scripts" srcDoc={RUNNER_SRC} className="hidden" />
       <header className="border-b border-white/[0.07] bg-[#10151c]">
         <div className="mx-auto flex h-[72px] max-w-[1180px] items-center justify-between px-5 sm:px-8">
-          <Link href="/subjects/informatics" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-white"><ArrowLeft size={16}/> К информатике</Link>
+          <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-white"><ArrowLeft size={16}/> {backLabel}</Link>
           <span className="text-sm font-black">ТРЕНАЖЁР PYTHON</span>
         </div>
       </header>
       <div className="mx-auto max-w-[1180px] px-5 py-8 sm:px-8 sm:py-11">
         <p className="eyebrow">ИНФОРМАТИКА · ПРАКТИКА КОДА</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-          <div><h1 className="text-3xl font-black sm:text-4xl">Python-песочница</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-muted">Запускай Python 3 прямо в браузере. Поддерживаются input(), вывод в консоль и проверка результата по ожидаемому выводу. Код выполняется в отдельном Web Worker внутри sandbox-iframe и не отправляется на сервер платформы.</p></div>
+          <div><h1 className="text-3xl font-black sm:text-4xl">Python-песочница</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-muted">Запускай Python 3 прямо в браузере. Поддерживаются input(), вывод в консоль и проверка результата по ожидаемому выводу. Код выполняется в отдельном Web Worker внутри sandbox-iframe и не отправляется на сервер платформы.</p>
+            {examNumber && <p className="mt-2 text-xs font-semibold text-slate-300">Тренажёр открыт для задания ЕГЭ №{examNumber}. После запуска перенеси полученный ответ в форму задания.</p>}</div>
           <span className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs text-muted"><span className={runtimeReady ? "h-2 w-2 rounded-full bg-slate-200" : "h-2 w-2 rounded-full bg-slate-500"} />{runtimeReady ? "Среда готова" : "Загрузка Python…"}</span>
         </div>
         <div className="mt-7 grid gap-4 lg:grid-cols-[1.15fr_.85fr]">
