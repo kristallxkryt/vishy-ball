@@ -779,6 +779,8 @@ def main() -> None:
 
     if not 1 <= args.limit <= 5000:
         parser.error("--limit должен быть от 1 до 5000 на предмет.")
+    if args.metadata_only and args.confirm_import:
+        parser.error("--metadata-only можно использовать только в режиме предварительного просмотра.")
     if args.delay < 1:
         parser.error("--delay не может быть меньше 1 секунды.")
 
