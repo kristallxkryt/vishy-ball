@@ -73,6 +73,7 @@ def build_report(text_report: dict, structure: dict) -> dict:
             "subject": subject,
             "file": document.get("file"),
             "pages_total": document.get("pages_total"),
+            "pages_with_text": document.get("pages_with_text"),
             "positions": pages,
             "positions_found": len(pages),
         })
