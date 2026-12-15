@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Code2, Play, RotateCcw, Terminal } from "lucide-react";
 
 const RUNNER_SRC = `<!doctype html>
@@ -74,10 +73,22 @@ print(len(even_numbers))
 const EXECUTION_LIMIT_MS = 8000;
 
 export default function CompilerPage() {
-  const searchParams = useSearchParams();
-  const taskId = searchParams.get("task_id");
-  const subjectCode = searchParams.get("subject") || "informatics";
-  const examNumber = searchParams.get("exam_number");
+  const [taskContext, setTaskContext] = useState<{
+    taskId: string | null;
+    subjectCode: string;
+    examNumber: string | null;
+  }>({ taskId: null, subjectCode: "informatics", examNumber: null });
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setTaskContext({
+      taskId: params.get("task_id"),
+      subjectCode: params.get("subject") || "informatics",
+      examNumber: params.get("exam_number"),
+    });
+  }, []);
+
+  const { taskId, subjectCode, examNumber } = taskContext;
   const backHref = taskId
     ? `/practice/${encodeURIComponent(taskId)}?subject=${encodeURIComponent(subjectCode)}`
     : `/subjects/${encodeURIComponent(subjectCode)}`;
