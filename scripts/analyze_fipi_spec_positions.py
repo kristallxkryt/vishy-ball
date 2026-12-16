@@ -101,14 +101,14 @@ def parse_math_exam_plan(pages: list[dict]) -> list[dict]:
 
 def parse_russian_exam_plan(pages: list[dict]) -> list[dict]:
     """Parse the Russian specification's appendix table into official task rows."""
-    code = r"\\d+(?:\\.\\d+){0,3}"
-    code_list = rf"{code}(?:\\s*,\\s*{code})*(?:\\s*[–-]\\s*{code})?"
+    code = r"\d+(?:\.\d+){0,3}"
+    code_list = rf"{code}(?:\s*,\s*{code})*(?:\s*[–-]\s*{code})?"
     metadata_pattern = re.compile(
-        rf"(?P<kes>{code_list})\\s+(?P<requirements>{code_list})\\s+"
-        r"(?P<difficulty>[БПВ])\\s+(?P<score>\\d+)\\s*$",
+        rf"(?P<kes>{code_list})\s+(?P<requirements>{code_list})\s+"
+        r"(?P<difficulty>[БПВ])\s+(?P<score>\d+)\s*$",
         re.IGNORECASE,
     )
-    row_start = re.compile(r"^\\s*(\\d{1,2})\\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
+    row_start = re.compile(r"^\s*(\d{1,2})\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
     flattened = []
     for page in pages:
         for line in str(page.get("text") or "").splitlines():
@@ -125,19 +125,19 @@ def parse_russian_exam_plan(pages: list[dict]) -> list[dict]:
         if not block_lines:
             continue
         block_lines[0] = first_title_line
-        block = "\\n".join(block_lines)
+        block = "\n".join(block_lines)
         match = metadata_pattern.search(block)
         if not match:
             continue
-        title = re.sub(r"\\s+", " ", block[:match.start()])
-        title = re.sub(r"\\s+", " ", title).strip(" \\t\\n–-")
+        title = re.sub(r"\s+", " ", block[:match.start()])
+        title = re.sub(r"\s+", " ", title).strip(" \t\n–-")
         if not title:
             continue
         rows.append({
             "exam_number": number,
             "title": title,
-            "content_codes": [value.strip() for value in re.split(r"\\s*,\\s*", match.group("kes"))],
-            "requirement_codes": [value.strip() for value in re.split(r"\\s*,\\s*", match.group("requirements"))],
+            "content_codes": [value.strip() for value in re.split(r"\s*,\s*", match.group("kes"))],
+            "requirement_codes": [value.strip() for value in re.split(r"\s*,\s*", match.group("requirements"))],
             "difficulty": match.group("difficulty").upper(),
             "max_score": int(match.group("score")),
             "answer_type": "extended" if number == 27 else "short",
