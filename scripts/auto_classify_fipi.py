@@ -508,20 +508,36 @@ def classify_russian_task_form(
 ) -> dict | None:
     question = normalize(item.get("question") or "")
     answer_type = normalize(item.get("answer_type") or "")
-    if 27 not in allowed or not question:
+    if not question:
         return None
+    number = None
+    evidence = ""
     if (
-        "развернут" in answer_type
+        "развернутый" in answer_type
         and re.search(r"сочинени|проблем[аеы].{0,30}текст|позици[яию].{0,30}автор", question)
         and re.search(r"прочитанн|исходн.{0,20}текст|предложенн.{0,20}текст", question)
     ):
-        return _official_form_entry(
-            27, allowed, titles, RUSSIAN_SPECIFICATION_URL,
-            "official_russian_specification_task_form",
-            "The item explicitly requires an extended essay based on a supplied/read text.",
-        )
-    return None
-
+        number, evidence = 27, "The item explicitly requires an extended essay based on a supplied/read text."
+    elif "краткий ответ" in answer_type and re.search(r"однородн.{0,25}член|запят.{0,25}однородн", question):
+        number, evidence = 16, "The short-response task explicitly targets punctuation with homogeneous sentence members."
+    elif "краткий ответ" in answer_type and re.search(r"обособленн|причастн.{0,15}оборот|деепричастн.{0,15}оборот", question):
+        number, evidence = 17, "The short-response task explicitly targets detached constructions."
+    elif "краткий ответ" in answer_type and re.search(r"вводн.{0,20}слов|обращени|междомет", question):
+        number, evidence = 18, "The short-response task explicitly targets introductory constructions, forms of address, or interjections."
+    elif "краткий ответ" in answer_type and re.search(r"разными видами связи|сочинительн.{0,20}подчинительн.{0,20}бессоюзн|различн.{0,20}вид.{0,15}связи", question):
+        number, evidence = 20, "The short-response task explicitly targets a complex sentence with different types of syntactic connection."
+    elif "краткий ответ" in answer_type and re.search(r"пунктуационн.{0,15}анализ|анализ пунктуац", question):
+        number, evidence = 21, "The short-response task explicitly requests punctuation analysis."
+    elif "краткий ответ" in answer_type and re.search(r"сложносочинен|сложноподчинен|бессоюзн.{0,15}сложн", question):
+        number, evidence = 19, "The short-response task explicitly targets punctuation in a complex sentence."
+    elif "краткий ответ" in answer_type and re.search(r"средств.{0,20}выразительн|троп|стилистическ.{0,15}прием", question):
+        number, evidence = 22, "The short-response task explicitly asks to identify expressive language devices."
+    if number is None:
+        return None
+    return _official_form_entry(
+        number, allowed, titles, RUSSIAN_SPECIFICATION_URL,
+        "official_russian_specification_task_form", evidence,
+    )
 
 def classify_item(
     item: dict,
@@ -549,6 +565,18 @@ def classify_item(
         russian_entry = classify_russian_task_form(item, allowed, titles)
         if russian_entry is not None:
             return russian_entry, "auto_classified_russian_specification"
+    subject_classifiers = {
+        "physics": (classify_physics_task_form, "auto_classified_physics_specification"),
+        "chemistry": (classify_chemistry_task_form, "auto_classified_chemistry_specification"),
+        "history": (classify_history_task_form, "auto_classified_history_specification"),
+        "geography": (classify_geography_task_form, "auto_classified_geography_specification"),
+        "social-studies": (classify_social_studies_task_form, "auto_classified_social_studies_specification"),
+    }
+    if subject in subject_classifiers:
+        classifier_fn, status = subject_classifiers[subject]
+        subject_entry = classifier_fn(item, allowed, titles)
+        if subject_entry is not None:
+            return subject_entry, status
     kes_values = item.get("kes") or []
     if not isinstance(kes_values, list) or not any(str(x).strip() for x in kes_values):
         return None, "missing_kes"
