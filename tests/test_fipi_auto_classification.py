@@ -1173,3 +1173,38 @@ def test_math_profile_extended_task_forms():
         )
         assert status == "auto_classified_math_profile_specification"
         assert entry["exam_number"] == expected
+
+
+
+def test_task_form_rule_never_overrides_parser_detected_exam_number():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 29)}
+    entry, status = classifier.classify_item(
+        {
+            "question": "Определите генотип потомства при моногибридном скрещивании гетерозигот.",
+            "answer_type": "Краткий ответ",
+            "parser_detected_exam_number": 5,
+        },
+        allowed, {n: f"Позиция {n}" for n in allowed}, "biology"
+    )
+    assert entry is None
+    assert status == "missing_kes"
+
+
+def test_unique_official_kes_position_takes_precedence_over_conflicting_task_form():
+    allowed = {
+        4: ["3.3 Моногибридное скрещивание"],
+        6: ["3.4 Дигибридное скрещивание"],
+    }
+    entry, status = classifier.classify_item(
+        {
+            "question": "Определите генотип потомства при моногибридном скрещивании гетерозигот.",
+            "answer_type": "Краткий ответ",
+            "kes": ["3.4"],
+        },
+        allowed,
+        {4: "Позиция 4", 6: "Позиция 6"},
+        "biology",
+    )
+    assert status == "auto_classified"
+    assert entry["exam_number"] == 6
+    assert entry["classification_method"] == "unique_official_kes_code_position"
