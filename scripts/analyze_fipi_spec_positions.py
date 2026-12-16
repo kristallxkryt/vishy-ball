@@ -102,7 +102,7 @@ def parse_math_exam_plan(pages: list[dict]) -> list[dict]:
 
 def parse_physics_exam_plan(pages: list[dict]) -> list[dict]:
     """Parse the 2027 physics appendix, preserving all 26 official positions."""
-    row_start = re.compile(r"^\s*(\d{1,2})\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
+    row_start = re.compile(r"^\s*(\d{1,2})\s+([А-ЯЁA-Z].*)$")
     code = r"\d+(?:\.\d+){0,3}"
     code_item = rf"{code}(?:\s*[–-]\s*{code})?"
     code_list = rf"{code_item}(?:\s*,\s*{code_item})*"
