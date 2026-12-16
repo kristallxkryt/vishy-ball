@@ -732,3 +732,63 @@ def test_math_profile_answer_type_disambiguates_official_kes_positions():
     )
     assert entry is None
     assert status == "ambiguous_kes_code_position"
+
+
+
+def test_biology_specification_rules_classify_distinctive_task_forms():
+    cases = [
+        ({"question": "Определите генотип потомства при моногибридном скрещивании гетерозигот.", "answer_type": "Краткий ответ"}, 4),
+        ({"question": "Какой метод биологического исследования использовали для изучения клеток под микроскопом?", "answer_type": "Краткий ответ"}, 2),
+        ({"question": "По графику изменения показателей в эксперименте сделайте вывод о влиянии фактора.", "answer_type": "Краткий ответ"}, 21),
+        ({"question": "В молекуле ДНК аденин составляет 20%. Определите процент гуанина.", "answer_type": "Краткий ответ"}, 3),
+    ]
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 29)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    for item, expected in cases:
+        entry, status = classifier.classify_item(item, allowed, titles, "biology")
+        assert status == "auto_classified_biology_specification"
+        assert entry["exam_number"] == expected
+        assert entry["validation_status"] == "auto_accepted_by_rule"
+
+
+def test_biology_rules_leave_ambiguous_items_unclassified():
+    allowed = {n: [f"Позиция {n}"] for n in range(1, 29)}
+    entry, status = classifier.classify_item(
+        {"question": "Опишите строение клетки.", "answer_type": "Краткий ответ"},
+        allowed, {n: f"Позиция {n}" for n in allowed}, "biology"
+    )
+    assert entry is None
+    assert status == "missing_kes"
+
+
+def test_informatics_specification_rules_classify_distinctive_task_forms():
+    cases = [
+        ("Определите адрес сети по IP-адресу и маске подсети.", 10),
+        ("Постройте таблицу истинности логического выражения.", 2),
+        ("Переведите число из двоичной системы счисления в шестнадцатеричную.", 14),
+        ("Определите объём изображения при заданном разрешении и глубине цвета.", 7),
+        ("Выполните запрос к реляционной базе данных и выберите записи.", 3),
+        ("Найдите количество путей в графе между вершинами.", 23),
+    ]
+    allowed = {n: [f"Позиция {n}"] for n in range(1, 28)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    for question, expected in cases:
+        entry, status = classifier.classify_item(
+            {"question": question, "answer_type": "Краткий ответ"},
+            allowed, titles, "informatics"
+        )
+        assert status == "auto_classified_informatics_specification"
+        assert entry["exam_number"] == expected
+
+
+def test_russian_specification_rule_classifies_text_based_essay():
+    allowed = {27: ["Сочинение на основе прочитанного текста"]}
+    entry, status = classifier.classify_item(
+        {
+            "question": "Напишите сочинение по прочитанному тексту. Сформулируйте проблему и позицию автора.",
+            "answer_type": "Развернутый ответ",
+        },
+        allowed, {27: "Сочинение на основе прочитанного текста"}, "russian"
+    )
+    assert status == "auto_classified_russian_specification"
+    assert entry["exam_number"] == 27
