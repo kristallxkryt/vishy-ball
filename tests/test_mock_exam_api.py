@@ -62,10 +62,10 @@ def test_mock_exam_generation_submission_persists_task_attempt_links(tmp_path, m
             INSERT INTO tasks VALUES
                 (1, 'demo', 'Тема 1', 'Краткий ответ', 'easy', 'text', 1,
                  'Авторский вариант 001', '[]', '[]', '42', '', 'Решение',
-                 '{"grading":{"mode":"exact","max_score":1}}'),
+                 '{"grading":{"mode":"exact","max_score":1}}', 1),
                 (2, 'demo', 'Тема 2', 'Развёрнутый ответ', 'medium', 'long_text', 2,
                  'Авторский вариант 001', '[]', '[]', 'Решение', '', 'Пояснение',
-                 '{"grading":{"mode":"manual","max_score":2}}');
+                 '{"grading":{"mode":"manual","max_score":2}}', 1);
         """)
 
     @contextmanager
