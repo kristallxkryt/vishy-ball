@@ -456,7 +456,7 @@ def classify_geography_task_form(item: dict, allowed: dict[int, list[str]], titl
         number, evidence = 25, "The extended-response task explicitly compares the role of agriculture in national economies."
     elif re.search(r"сравните страны|сопоставьте страны", question) and re.search(r"статистическ|показател|данн|таблиц", question):
         number, evidence = 24, "The extended-response task explicitly compares countries using statistical indicators."
-    elif re.search(r"объясните значение|раскройте значение|объясните географическ.{0,20}явлен", question):
+    elif re.search(r"объясните географическ.{0,20}явлен|раскройте значение географическ.{0,20}явлен|объясните значение.{0,35}(?:явлен|ресурс|климат|миграц|природн)", question):
         number, evidence = 23, "The extended-response task explicitly explains a geographical phenomenon and its significance."
     elif re.search(r"объясните термин|раскройте смысл термина|дайте определение географическ", question):
         number, evidence = 22, "The extended-response task explicitly asks to explain a geographical term."
