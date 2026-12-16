@@ -53,7 +53,7 @@ def test_positional_system_tasks_have_correct_decimal_answers():
         if task["exam_number"] != 14:
             continue
         match = re.search(
-            r"Число ([0-9A-F]+) записано в системе счисления с основанием (\\d+)",
+            r"Число ([0-9A-F]+) записано в системе счисления с основанием (\d+)",
             task["question"],
         )
         assert match
