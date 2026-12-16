@@ -843,3 +843,63 @@ def test_importer_accepts_new_official_subject_specific_specification_rules(tmp_
         loaded = importer._load_classifications(mappings_path, subject, structure_path)
         assert loaded["Q1"]["exam_number"] == number
         assert loaded["Q1"]["classification_method"] == method
+
+
+
+def test_biology_extended_genetics_is_not_misclassified_as_short_task_4():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 29)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    entry, status = classifier.classify_item(
+        {
+            "question": "Составьте схему скрещивания и определите генотипы родителей и потомства.",
+            "answer_type": "Развернутый ответ",
+        },
+        allowed, titles, "biology"
+    )
+    assert status == "auto_classified_biology_specification"
+    assert entry["exam_number"] == 28
+
+
+def test_biology_short_genetics_remains_task_4():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 29)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    entry, status = classifier.classify_item(
+        {
+            "question": "Определите генотип потомства при моногибридном скрещивании гетерозигот.",
+            "answer_type": "Краткий ответ",
+        },
+        allowed, titles, "biology"
+    )
+    assert status == "auto_classified_biology_specification"
+    assert entry["exam_number"] == 4
+
+
+def test_biology_extended_experiment_methodology_and_conclusion_positions():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 29)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    cases = [
+        (
+            "Сформулируйте цель исследования и гипотезу. Укажите независимую и зависимую переменные эксперимента.",
+            22,
+        ),
+        (
+            "По результатам эксперимента сформулируйте вывод и составьте прогноз.",
+            23,
+        ),
+    ]
+    for question, expected in cases:
+        entry, status = classifier.classify_item(
+            {"question": question, "answer_type": "Развернутый ответ"},
+            allowed, titles, "biology"
+        )
+        assert status == "auto_classified_biology_specification"
+        assert entry["exam_number"] == expected
+
+
+def test_biology_genetics_without_answer_format_is_not_auto_classified():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 29)}
+    entry, status = classifier.classify_item(
+        {"question": "Определите генотип потомства при скрещивании."},
+        allowed, {n: f"Позиция {n}" for n in allowed}, "biology"
+    )
+    assert entry is None
