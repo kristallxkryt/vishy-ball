@@ -24,7 +24,8 @@ function AuthForm() {
     setError("");
     setLoading(true);
     try {
-      if (mode === "register") {
+      const isNewRegistration = mode === "register";
+      if (isNewRegistration) {
         await apiRequest("/api/auth/register", {
           method: "POST",
           body: JSON.stringify({ username, password, role }),
@@ -38,7 +39,7 @@ function AuthForm() {
       localStorage.setItem("vb_user", JSON.stringify(result.user));
       const requestedPath = searchParams.get("next");
       const safePath = requestedPath && requestedPath.startsWith("/") && !requestedPath.startsWith("//") ? requestedPath : "/dashboard";
-      router.push(safePath);
+      router.push(isNewRegistration && result.user.role === "student" ? "/my-subjects?welcome=1" : safePath);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Не удалось выполнить запрос.");
     } finally {
