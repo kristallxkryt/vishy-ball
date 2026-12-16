@@ -903,3 +903,34 @@ def test_biology_genetics_without_answer_format_is_not_auto_classified():
         allowed, {n: f"Позиция {n}" for n in allowed}, "biology"
     )
     assert entry is None
+
+
+
+def test_informatics_additional_distinctive_2027_task_forms():
+    cases = [
+        ("Определите информационный объём сообщения, используя заданный алфавит.", 11),
+        ("Вычислите количество информации по формуле Шеннона.", 8),
+        ("По схеме информационной модели определите требуемое значение.", 1),
+        ("Упростите логическое выражение, используя законы алгебры логики.", 15),
+        ("Опишите принцип параллельных вычислений в многопроцессорной системе.", 22),
+        ("Выполните кластеризацию данных и выберите подходящую модель.", 27),
+        ("Проанализируйте ход исполнения алгоритма и определите состояние переменных.", 13),
+    ]
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 28)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    for question, expected in cases:
+        entry, status = classifier.classify_item(
+            {"question": question, "answer_type": "Краткий ответ"},
+            allowed, titles, "informatics"
+        )
+        assert status == "auto_classified_informatics_specification"
+        assert entry["exam_number"] == expected
+
+
+def test_informatics_broad_algorithm_question_is_not_auto_classified():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 28)}
+    entry, status = classifier.classify_item(
+        {"question": "Определите результат выполнения программы.", "answer_type": "Краткий ответ"},
+        allowed, {n: f"Позиция {n}" for n in allowed}, "informatics"
+    )
+    assert entry is None
