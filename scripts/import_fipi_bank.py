@@ -930,14 +930,18 @@ def _auto_classify_specification_kes_positions(
         or report.get("purpose") != "evidence_only_no_open_bank_qid_classification"
     ):
         return {}
+    expected_count = 21 if subject_code == "math-basic" else 19
     documents = [
         item for item in report.get("documents", [])
         if item.get("subject") == subject_code
         and any(marker in str(item.get("file") or "").casefold() for marker in ("спец", "spec"))
-        and item.get("official_exam_plan")
+        and len(item.get("official_exam_plan", [])) == expected_count
+        and item.get("exam_plan_validation", {}).get("expected_positions") == expected_count
         and item.get("exam_plan_validation", {}).get("numbers_complete") is True
         and not item.get("exam_plan_validation", {}).get("duplicate_numbers")
         and not item.get("exam_plan_validation", {}).get("missing_numbers")
+        and sorted(row.get("exam_number") for row in item.get("official_exam_plan", []))
+            == list(range(1, expected_count + 1))
     ]
     if len(documents) != 1:
         return {}
