@@ -984,6 +984,15 @@ def check_answer(
                 detail="Настройки задания изменились во время проверки. Отправьте ответ ещё раз.",
             )
 
+        wrong_attempts_before = conn.execute("""
+            SELECT COUNT(*) AS total
+            FROM task_attempts
+            WHERE user_id = ?
+              AND task_id = ?
+              AND assignment_attempt_id IS NULL
+              AND status IN ('checked', 'reviewed')
+              AND is_correct = 0
+        """, (user_id, data.task_id)).fetchone()["total"]
         attempt_number = get_next_attempt_number(conn, user_id, data.task_id)
         submitted_answer = (
             data.answer if isinstance(data.answer, str)
@@ -1030,7 +1039,7 @@ def check_answer(
     }
     if correct:
         response["message"] = "Правильно! Отличная работа."
-    elif attempt_number == 1:
+    elif wrong_attempts_before == 0:
         response["message"] = "Ответ неверный. Попробуй ещё раз."
         response["hint"] = task["hint"] or "Попробуй внимательно разобрать условие."
     else:
