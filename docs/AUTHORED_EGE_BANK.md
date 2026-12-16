@@ -28,6 +28,6 @@
 
 ## Проверка и загрузка
 
-Тесты `tests/test_authored_math_bank.py`, `tests/test_authored_math_profile_extended.py` и `tests/test_authored_informatics_bank.py` проверяют квоты, уникальность формулировок, соответствие формата официальной позиции и отдельные вычисления.
+Тесты `tests/test_authored_math_bank.py`, `tests/test_authored_math_profile_extended.py`, `tests/test_authored_informatics_bank.py` и `tests/test_authored_russian_bank.py` проверяют квоты, уникальность формулировок, соответствие формата официальной позиции и отдельные вычисления.
 
 Наличие тестов не означает, что они уже запущены. До отдельного приглашения к переносу не выполнять seed, импорт и запись в SQLite. Существующие базы и тестовые данные должны быть сохранены.
