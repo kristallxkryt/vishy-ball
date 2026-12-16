@@ -21,6 +21,32 @@ class ExamStructureAuditTests(unittest.TestCase):
         self.assertEqual(len(reports), 16)
         self.assertEqual(sum(row["exam_numbers"] for row in reports), 450)
 
+
+    def test_required_2027_number_ranges_for_math_russian_and_informatics(self):
+        structure_path = (
+            __import__("pathlib").Path(__file__).resolve().parents[1]
+            / "data" / "bank" / "exam_structure_2027.json"
+        )
+        payload = __import__("json").loads(
+            structure_path.read_text(encoding="utf-8")
+        )
+        expected = {
+            "math-basic": list(range(1, 22)),
+            "math-profile": list(range(1, 20)),
+            "russian": list(range(1, 28)),
+            "informatics": list(range(1, 28)),
+        }
+        for subject, numbers in expected.items():
+            actual = sorted(
+                group["exam_number"]
+                for group in payload["subjects"][subject]["exam_numbers"]
+            )
+            self.assertEqual(
+                actual,
+                numbers,
+                f"Неполный или некорректный диапазон номеров ЕГЭ: {subject}",
+            )
+
     def test_reports_missing_subjects(self):
         errors, reports = audit_structure({"subjects": {}})
         self.assertTrue(any("Отсутствуют предметы" in error for error in errors))
