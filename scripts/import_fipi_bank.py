@@ -758,6 +758,9 @@ def _load_classifications(
                 "official_literature_specification_task_form",
                 "official_math_basic_specification_task_form",
                 "official_math_specification_task_form",
+                "official_biology_specification_task_form",
+                "official_informatics_specification_task_form",
+                "official_russian_specification_task_form",
             }
         ) or (
             review_status == "human_verified"
