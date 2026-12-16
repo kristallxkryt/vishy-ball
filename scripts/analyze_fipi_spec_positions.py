@@ -209,7 +209,7 @@ def parse_chemistry_exam_plan(pages: list[dict]) -> list[dict]:
     flattened = []
     for page in pages:
         page_text = str(page.get("text") or "")
-        # pypdf fixtures may contain literal escaped line endings (one or more backslashes + n/r), not actual newlines.\n        page_text = re.sub(r"\\\\+r\\\\+n|\\\\+n|\\\\+r", "\\n", page_text)
+        page_text = re.sub(r"\\+r\\+n|\\+n|\\+r", "\n", page_text)
         flattened.extend((page.get("page"), line.strip()) for line in page_text.splitlines())
 
     starts = []
