@@ -274,6 +274,87 @@ def parse_chemistry_exam_plan(pages: list[dict]) -> list[dict]:
         })
     return sorted(rows, key=lambda item: item["exam_number"])
 
+def parse_informatics_exam_plan(pages: list[dict]) -> list[dict]:
+    """Parse the 2027 informatics appendix into 27 official task positions."""
+    code = r"\\d+(?:\\.\\d+){0,3}"
+    code_list = rf"{code}(?:\\s*,\\s*{code})*"
+    metadata_pattern = re.compile(
+        rf"(?P<content>{code_list})\\s+(?P<requirements>{code_list})\\s+"
+        r"(?P<difficulty>[БПВ])\\s+(?P<software>да|нет)\\s+"
+        r"(?P<score>\\d+)\\s+(?P<time>\\d+)\\s*$",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    row_start = re.compile(r"^\\s*(\\d{1,2})\\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
+    flattened = []
+    for page in pages:
+        page_text = str(page.get("text") or "")
+        page_text = re.sub(r"\\\\+\\r?\\n", "\\n", page_text)
+        page_text = page_text.replace("\\\\r\\\\n", "\\n").replace("\\\\n", "\\n").replace("\\\\r", "\\n")
+        flattened.extend((page.get("page"), line.strip()) for line in page_text.splitlines())
+
+    starts = []
+    for index, (_, line) in enumerate(flattened):
+        match = row_start.match(line)
+        if match and 1 <= int(match.group(1)) <= 27:
+            starts.append((index, int(match.group(1)), match.group(2)))
+
+    def split_codes(raw: str) -> list[str]:
+        return [value.strip() for value in re.split(r"\\s*,\\s*", raw.strip())]
+
+    rows = []
+    for row_index, (start, number, first_title_line) in enumerate(starts):
+        end = starts[row_index + 1][0] if row_index + 1 < len(starts) else len(flattened)
+        block_lines = [line for _, line in flattened[start:end] if line]
+        if not block_lines:
+            continue
+        block_lines[0] = first_title_line
+        block = "\\n".join(block_lines)
+        match = metadata_pattern.search(block)
+        if not match:
+            continue
+        title = block[:match.start()]
+        title = re.sub(r"(?<=[А-Яа-яЁё])[-–]\\s*\\n\\s*(?=[А-Яа-яЁё])", "", title)
+        title = re.sub(r"\\s+", " ", title).strip(" \\t\\n–-")
+        if not title:
+            continue
+        rows.append({
+            "exam_number": number,
+            "title": title,
+            "content_codes": split_codes(match.group("content")),
+            "requirement_codes": split_codes(match.group("requirements")),
+            "difficulty": match.group("difficulty").upper(),
+            "requires_specialized_software": match.group("software").casefold() == "да",
+            "max_score": int(match.group("score")),
+            "time_minutes": int(match.group("time")),
+            "part": 1,
+            "answer_type": "short",
+            "source_page": next((page_no for page_no, _ in flattened[start:end] if page_no is not None), None),
+        })
+    return sorted(rows, key=lambda item: item["exam_number"])
+
+
+def validate_informatics_exam_plan(rows: list[dict]) -> dict:
+    numbers = [item["exam_number"] for item in rows]
+    expected = list(range(1, 28))
+    return {
+        "expected_positions": 27,
+        "positions_found": len(rows),
+        "numbers_complete": numbers == expected,
+        "missing_numbers": [number for number in expected if number not in numbers],
+        "duplicate_numbers": sorted({number for number in numbers if numbers.count(number) > 1}),
+        "difficulty_counts": {
+            level: sum(item.get("difficulty") == level for item in rows)
+            for level in ("Б", "П", "В")
+        },
+        "max_score_total": sum(item.get("max_score", 0) for item in rows),
+        "time_total_minutes": sum(item.get("time_minutes", 0) for item in rows),
+        "specialized_software_positions": [
+            item["exam_number"] for item in rows if item.get("requires_specialized_software")
+        ],
+        "direct_qid_mapping": False,
+    }
+
+
 def validate_chemistry_exam_plan(rows: list[dict]) -> dict:
     numbers = [item["exam_number"] for item in rows]
     expected = list(range(1, 35))
@@ -547,7 +628,7 @@ def summarize_subject_evidence(documents: list[dict], structure: dict) -> dict:
                 and not validation.get("missing_numbers")
                 else "position_plan_incomplete"
             )
-        elif subject in {"russian", "physics", "chemistry"}:
+        elif subject in {"russian", "physics", "chemistry", "informatics"}:
             validation = specs[0].get("exam_plan_validation")
             if not validation:
                 status = "text_extracted_needs_subject_parser"
@@ -659,6 +740,8 @@ def build_report(text_report: dict, structure: dict) -> dict:
             exam_plan = parse_physics_exam_plan(document.get("pages", []))
         if subject == "chemistry" and _is_specification_file(file_name):
             exam_plan = parse_chemistry_exam_plan(document.get("pages", []))
+        if subject == "informatics" and _is_specification_file(file_name):
+            exam_plan = parse_informatics_exam_plan(document.get("pages", []))
         exam_plan_validation = (
             validate_math_exam_plan(file_name, exam_plan)
             if subject in {"math-basic", "math-profile"} and exam_plan
@@ -668,6 +751,8 @@ def build_report(text_report: dict, structure: dict) -> dict:
             if subject == "physics" and exam_plan
             else validate_chemistry_exam_plan(exam_plan)
             if subject == "chemistry" and exam_plan
+            else validate_informatics_exam_plan(exam_plan)
+            if subject == "informatics" and exam_plan
             else None
         )
         literature_groups = parse_literature_task_groups(document.get("pages", [])) if subject == "literature" and _is_specification_file(file_name) else []
