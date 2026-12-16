@@ -140,7 +140,8 @@ def init_checking_db():
                 "review_comment",
                 "reviewed_at",
                 "reviewed_by",
-                "assignment_attempt_id"
+                "assignment_attempt_id",
+                "mock_exam_attempt_id"
             ]
 
             select_extras = [
@@ -164,7 +165,8 @@ def init_checking_db():
                     review_comment,
                     reviewed_at,
                     reviewed_by,
-                    assignment_attempt_id
+                    assignment_attempt_id,
+                    mock_exam_attempt_id
                 )
                 SELECT
                     id,
@@ -200,7 +202,8 @@ def init_checking_db():
             "assignment_attempt_id": (
                 "INTEGER REFERENCES assignment_attempts(id) "
                 "ON DELETE CASCADE"
-            )
+            ),
+            "mock_exam_attempt_id": "INTEGER"
         }
 
         for name, definition in migrations.items():
@@ -225,6 +228,10 @@ def init_checking_db():
         conn.execute("""
             CREATE INDEX IF NOT EXISTS idx_attempts_assignment
             ON task_attempts(assignment_attempt_id)
+        """)
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_attempts_mock_exam
+            ON task_attempts(mock_exam_attempt_id)
         """)
 
         # Одно задание может быть проверено только один раз
