@@ -138,7 +138,7 @@ def parse_russian_exam_plan(pages: list[dict]) -> list[dict]:
         title = block[:match.start()]
         # Join words split by PDF line wrapping (e.g. "отноше-\\nния"),
         # while preserving genuine hyphens inside words and phrases.
-        title = re.sub(r"(?<=[А-Яа-яЁё])[-–]\\s*\\n\\s*(?=[А-Яа-яЁё])", "", title)
+        title = re.sub(r"(?<=[А-Яа-яЁё])[-–]\s*\n\s*(?=[А-Яа-яЁё])", "", title)
         title = re.sub(r"\s+", " ", title).strip(" \t\n–-")
         if not title:
             continue
