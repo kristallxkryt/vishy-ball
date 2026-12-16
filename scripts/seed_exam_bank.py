@@ -13,6 +13,7 @@ DATA_PATHS = [
     PROJECT_ROOT / "data" / "bank" / "ege_2027_russian_seed.json",
     PROJECT_ROOT / "data" / "bank" / "ege_2027_math_probability_seed.json",
     PROJECT_ROOT / "data" / "bank" / "ege_2027_math_profile_seed.json",
+    PROJECT_ROOT / "data" / "bank" / "ege_2027_math_profile_extended_seed.json",
     PROJECT_ROOT / "data" / "bank" / "ege_2027_informatics_seed.json",
 ]
 
