@@ -348,6 +348,13 @@ def main() -> int:
     output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Документов: {len(report['documents'])}")
     print(f"Упоминаний позиций: {sum(item['positions_found'] for item in report['documents'])}")
+    coverage = report["coverage"]
+    print(
+        f"Предметов с документами: {coverage['subjects_with_documents']}/"
+        f"{coverage['subjects_total']}"
+    )
+    for subject, summary in coverage["subjects"].items():
+        print(f"  {subject}: {summary['status']}")
     print(f"Отчёт: {output_path}")
     return 0
 
