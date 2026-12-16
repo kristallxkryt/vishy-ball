@@ -217,7 +217,7 @@ def classify_biology_task_form(
     allowed: dict[int, list[str]],
     titles: dict[int, str] | None = None,
 ) -> dict | None:
-    """Conservative biology rules; accept only distinctive task wording."""
+    """Classify only biology forms whose answer format and task wording identify one KIM position."""
     question = normalize(item.get("question") or "")
     kes = normalize(" ".join(str(x) for x in (item.get("kes") or [])))
     text = f"{question} {kes}".strip()
@@ -225,34 +225,60 @@ def classify_biology_task_form(
     if not question:
         return None
 
+    is_short = "краткий ответ" in answer_type
+    is_extended = "развернутый ответ" in answer_type
     number = None
     evidence = ""
+
+    # Part 2 genetics is position 28; the short-response Mendelian task is position 4.
     if (
-        re.search(r"скрещиван|генотип|фенотип|аллел|расщеплен|гамет", text)
-        and re.search(r"потомств|вероятност|соотношени|доля|процент|определите генотип|какие генотип", question)
+        re.search(r"скрещиван|генотип|фенотип|аллел|расщеплен|гамет|родител", text)
+        and re.search(r"схем[ауе].{0,30}скрещиван|сцепленн.{0,25}наследован|генеалогическ.{0,25}анализ|определите генотип|генотип.{0,30}родител", question)
     ):
-        number = 4
-        evidence = "The item explicitly asks for inheritance/genotype outcomes or probabilities in a genetic cross."
-    elif (
-        re.search(r"метод биологическ|какой метод|назовите метод|установите соответствие.*метод", question)
-        and re.search(r"наблюден|эксперимент|измерен|микроскоп|центрифуг|сравнен|моделирован", text)
-    ):
-        number = 2
-        evidence = "The task explicitly identifies or matches a biological research method."
-    elif (
+        if is_extended:
+            number = 28
+            evidence = "The extended-response item explicitly requires a genetic cross scheme, linkage analysis, or pedigree/genotype analysis."
+        elif is_short and re.search(r"потомств|вероятност|соотношени|доля|процент|какие генотип", question):
+            number = 4
+            evidence = "The short-response item asks for inheritance outcomes or probabilities in a genetic cross."
+
+    # The short-response experimental-data task is distinct from extended experimental methodology/conclusions.
+    if number is None and is_short and (
         re.search(r"график|диаграмм|таблиц", question)
         and re.search(r"эксперимент|опыт|контрольн|влияни|изменени|зависимост|показател", text)
         and re.search(r"вывод|результат|данн|сравнит|определите.*измен", question)
     ):
         number = 21
-        evidence = "The task asks to interpret experimental results presented as a graph, chart, or data table."
-    elif (
+        evidence = "The short-response item interprets experimental results presented as a graph, chart, or data table."
+
+    if number is None and is_extended and (
+        re.search(r"цель исследован|сформулируйте гипотез|независимая переменн|зависимая переменн|контрольн.{0,20}опыт", question)
+        and re.search(r"эксперимент|опыт|исследован", text)
+    ):
+        number = 22
+        evidence = "The extended-response item explicitly asks for experimental purpose, hypothesis, or variables."
+
+    if number is None and is_extended and (
+        re.search(r"сформулируйте вывод|сделайте вывод|составьте прогноз|спрогнозируйте", question)
+        and re.search(r"эксперимент|опыт|результат|данн|таблиц|график", text)
+    ):
+        number = 23
+        evidence = "The extended-response item explicitly asks for a conclusion or prediction based on experimental results."
+
+    if number is None and is_short and (
         re.search(r"процент|сколько нуклеотид|число нуклеотид|количество.*аминокислот|длина.*молекул|масса.*молекул", question)
         and re.search(r"днк|дезоксирибонуклеин|рнк|нуклеотид|аминокислот|белк", text)
         and re.search(r"найдите|определите|вычислите|рассчитайте", question)
     ):
         number = 3
-        evidence = "The item explicitly requires a quantitative calculation involving biological molecules or their composition."
+        evidence = "The short-response item requires a quantitative calculation involving biological molecules or their composition."
+
+    if number is None and is_short and (
+        re.search(r"метод биологическ|какой метод|назовите метод|установите соответствие.*метод", question)
+        and re.search(r"наблюден|эксперимент|измерен|микроскоп|центрифуг|сравнен|моделирован", text)
+    ):
+        number = 2
+        evidence = "The short-response task explicitly identifies or matches a biological research method."
 
     if number is None:
         return None
@@ -260,7 +286,6 @@ def classify_biology_task_form(
         number, allowed, titles, BIOLOGY_SPECIFICATION_URL,
         "official_biology_specification_task_form", evidence,
     )
-
 
 INFORMATICS_SPECIFICATION_URL = OFFICIAL_INDEX
 
