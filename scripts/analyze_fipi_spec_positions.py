@@ -111,7 +111,10 @@ def parse_russian_exam_plan(pages: list[dict]) -> list[dict]:
     row_start = re.compile(r"^\s*(\d{1,2})\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
     flattened = []
     for page in pages:
-        for line in str(page.get("text") or "").splitlines():
+        page_text = str(page.get("text") or "")
+        # Accept escaped newline sequences as well as real PDF-extracted line breaks.
+        page_text = page_text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
+        for line in page_text.splitlines():
             flattened.append((page.get("page"), line.strip()))
     starts = []
     for index, (_, line) in enumerate(flattened):
