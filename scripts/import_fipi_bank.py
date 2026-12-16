@@ -761,6 +761,11 @@ def _load_classifications(
                 "official_biology_specification_task_form",
                 "official_informatics_specification_task_form",
                 "official_russian_specification_task_form",
+                "official_physics_specification_task_form",
+                "official_chemistry_specification_task_form",
+                "official_history_specification_task_form",
+                "official_geography_specification_task_form",
+                "official_social_studies_specification_task_form",
             }
         ) or (
             review_status == "human_verified"
