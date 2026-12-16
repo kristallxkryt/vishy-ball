@@ -109,6 +109,13 @@ export default function AccountPage() {
         {error && <p role="alert" className="mt-7 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p>}
         {notice && <p role="status" className="mt-7 flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-3 text-sm text-white"><CheckCircle2 size={17} />{notice}</p>}
 
+        {user?.role === "student" && (
+          <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-white/[0.08] bg-panel p-6 sm:p-8">
+            <div><h2 className="font-extrabold">Предметы для подготовки</h2><p className="mt-1 text-xs text-muted">Измени список предметов, которые отображаются в личном кабинете.</p></div>
+            <Link href="/my-subjects" className="rounded-xl border border-white/10 px-4 py-3 text-sm font-bold transition hover:border-lime/40">Настроить предметы</Link>
+          </section>
+        )}
+
         <section className="mt-8 rounded-3xl border border-white/[0.08] bg-panel p-6 sm:p-8">
           <div className="flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.06] text-muted"><UserRound size={19} /></span>
