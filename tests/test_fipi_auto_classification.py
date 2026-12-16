@@ -792,3 +792,54 @@ def test_russian_specification_rule_classifies_text_based_essay():
     )
     assert status == "auto_classified_russian_specification"
     assert entry["exam_number"] == 27
+
+
+
+def test_importer_accepts_new_official_subject_specific_specification_rules(tmp_path):
+    cases = [
+        (
+            "biology", 4, "Генетические задачи и вероятности",
+            "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/bi_11_2027.zip",
+            "official_biology_specification_task_form",
+        ),
+        (
+            "informatics", 10, "Маска подсети и адресация компьютерных сетей",
+            "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/in_11_2027.zip",
+            "official_informatics_specification_task_form",
+        ),
+        (
+            "russian", 27, "Сочинение на основе прочитанного текста",
+            "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ru_11_2027.zip",
+            "official_russian_specification_task_form",
+        ),
+    ]
+    for subject, number, title, source_url, method in cases:
+        structure_path = tmp_path / f"{subject}-structure.json"
+        mappings_path = tmp_path / f"{subject}-mappings.json"
+        structure_path.write_text(json.dumps({
+            "subjects": {
+                subject: {
+                    "exam_numbers": [{
+                        "exam_number": number,
+                        "title": title,
+                        "topics": ["Подтверждённая официальная тема"],
+                    }]
+                }
+            }
+        }), encoding="utf-8")
+        mappings_path.write_text(json.dumps({
+            "subjects": {
+                subject: {
+                    "Q1": {
+                        "exam_number": number,
+                        "topic": title,
+                        "source_url": source_url,
+                        "classification_method": method,
+                        "validation_status": "auto_accepted_by_rule",
+                    }
+                }
+            }
+        }), encoding="utf-8")
+        loaded = importer._load_classifications(mappings_path, subject, structure_path)
+        assert loaded["Q1"]["exam_number"] == number
+        assert loaded["Q1"]["classification_method"] == method
