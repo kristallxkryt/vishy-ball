@@ -33,6 +33,11 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
     if ($LASTEXITCODE -ne 0) { throw "Could not create Python virtual environment." }
 }
 $VenvPython = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
+$VenvPythonVersion = (& $VenvPython -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')").Trim()
+$VenvVersionParts = $VenvPythonVersion.Split('.')
+if ([int]$VenvVersionParts[0] -lt 3 -or ([int]$VenvVersionParts[0] -eq 3 -and [int]$VenvVersionParts[1] -lt 11)) {
+    throw "The existing .venv uses Python $VenvPythonVersion. Python 3.11+ is required; recreate .venv only after backing up any local work."
+}
 
 Write-Host "Installing backend and local test dependencies..."
 & $VenvPython -m pip install --upgrade pip
