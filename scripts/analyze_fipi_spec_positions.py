@@ -99,6 +99,100 @@ def parse_math_exam_plan(pages: list[dict]) -> list[dict]:
 
 
 
+
+def parse_physics_exam_plan(pages: list[dict]) -> list[dict]:
+    """Parse the 2027 physics appendix, preserving all 26 official positions."""
+    row_start = re.compile(r"^\s*(\d{1,2})\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
+    code = r"\d+(?:\.\d+){0,3}"
+    code_item = rf"{code}(?:\s*[–-]\s*{code})?"
+    code_list = rf"{code_item}(?:\s*,\s*{code_item})*"
+    metadata_pattern = re.compile(
+        rf"(?P<requirements>{code_list})\s+(?P<content>{code_list})\s+"
+        r"(?P<difficulty>[БПВ])\s+(?P<score>\d+)\s*$",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    flattened = []
+    for page in pages:
+        page_text = str(page.get("text") or "").replace("\\n", "\n").replace("\\r", "\n")
+        flattened.extend((page.get("page"), line.strip()) for line in page_text.splitlines())
+
+    starts = []
+    for index, (_, line) in enumerate(flattened):
+        match = row_start.match(line)
+        if match and 1 <= int(match.group(1)) <= 26:
+            starts.append((index, int(match.group(1)), match.group(2)))
+
+    rows = []
+    for row_index, (start, number, first_title_line) in enumerate(starts):
+        end = starts[row_index + 1][0] if row_index + 1 < len(starts) else len(flattened)
+        block_lines = [line for _, line in flattened[start:end] if line]
+        if not block_lines:
+            continue
+        block_lines[0] = first_title_line
+        block = "\n".join(block_lines)
+        match = metadata_pattern.search(block)
+        if not match:
+            continue
+        title = block[:match.start()]
+        title = re.sub(r"(?<=[А-Яа-яЁё])[-–]\s*\n\s*(?=[А-Яа-яЁё])", "", title)
+        title = re.sub(r"\s+", " ", title).strip(" \t\n–-")
+        if not title:
+            continue
+
+        def expand_codes(raw: str) -> list[str]:
+            values = []
+            for item in re.split(r"\s*,\s*", raw.strip()):
+                item = re.sub(r"\s+", "", item)
+                range_match = re.fullmatch(r"(.+?)[–-](.+)", item)
+                if range_match:
+                    first, last = range_match.groups()
+                    first_parts, last_parts = first.split("."), last.split(".")
+                    if len(first_parts) == len(last_parts) and first_parts[:-1] == last_parts[:-1]:
+                        low, high = int(first_parts[-1]), int(last_parts[-1])
+                        if 0 <= high - low <= 50:
+                            prefix = ".".join(first_parts[:-1])
+                            values.extend(
+                                f"{prefix}.{value}" if prefix else str(value)
+                                for value in range(low, high + 1)
+                            )
+                            continue
+                values.append(item)
+            return values
+
+        answer_type = (
+            "extended" if number >= 21
+            else "multiple_choice" if number in {5, 9, 14, 18}
+            else "short"
+        )
+        rows.append({
+            "exam_number": number,
+            "title": title,
+            "requirement_codes": expand_codes(match.group("requirements")),
+            "content_codes": expand_codes(match.group("content")),
+            "difficulty": match.group("difficulty").upper(),
+            "max_score": int(match.group("score")),
+            "part": 1 if number <= 20 else 2,
+            "answer_type": answer_type,
+            "source_page": next((page_no for page_no, _ in flattened[start:end] if page_no is not None), None),
+        })
+    return sorted(rows, key=lambda item: item["exam_number"])
+
+
+def validate_physics_exam_plan(rows: list[dict]) -> dict:
+    numbers = [item["exam_number"] for item in rows]
+    expected = list(range(1, 27))
+    return {
+        "expected_positions": 26,
+        "positions_found": len(rows),
+        "numbers_complete": numbers == expected,
+        "missing_numbers": [number for number in expected if number not in numbers],
+        "duplicate_numbers": sorted({number for number in numbers if numbers.count(number) > 1}),
+        "short_answer_positions": sum(item.get("answer_type") != "extended" for item in rows),
+        "extended_answer_positions": sum(item.get("answer_type") == "extended" for item in rows),
+        "direct_qid_mapping": False,
+    }
+
+
 def parse_russian_exam_plan(pages: list[dict]) -> list[dict]:
     """Parse the Russian specification's appendix table into official task rows."""
     code = r"\d+(?:\.\d+){0,3}"
@@ -357,7 +451,7 @@ def summarize_subject_evidence(documents: list[dict], structure: dict) -> dict:
                 and not validation.get("missing_numbers")
                 else "position_plan_incomplete"
             )
-        elif subject == "russian":
+        elif subject in {"russian", "physics"}:
             validation = specs[0].get("exam_plan_validation") or {}
             status = (
                 "complete_position_evidence"
@@ -462,11 +556,15 @@ def build_report(text_report: dict, structure: dict) -> dict:
         exam_plan = parse_math_exam_plan(document.get("pages", [])) if subject in {"math-basic", "math-profile"} and _is_specification_file(file_name) else []
         if subject == "russian" and _is_specification_file(file_name):
             exam_plan = parse_russian_exam_plan(document.get("pages", []))
+        if subject == "physics" and _is_specification_file(file_name):
+            exam_plan = parse_physics_exam_plan(document.get("pages", []))
         exam_plan_validation = (
             validate_math_exam_plan(file_name, exam_plan)
             if subject in {"math-basic", "math-profile"} and exam_plan
             else validate_russian_exam_plan(exam_plan)
             if subject == "russian" and exam_plan
+            else validate_physics_exam_plan(exam_plan)
+            if subject == "physics" and exam_plan
             else None
         )
         literature_groups = parse_literature_task_groups(document.get("pages", [])) if subject == "literature" and _is_specification_file(file_name) else []
