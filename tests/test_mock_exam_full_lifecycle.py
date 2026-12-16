@@ -167,6 +167,18 @@ def test_mock_exam_full_review_lifecycle(tmp_path, monkeypatch):
     assert submitted["max_score"] == 3.0
     assert submitted["pending_review_count"] == 1
 
+    # A submitted attempt is immutable and cannot be read by another student.
+    with pytest.raises(Exception) as save_error:
+        mock_exams_routes.save_mock_exam_answer(
+            attempt_id, 1, mock_exams_routes.SaveMockAnswer(answer="99"), student
+        )
+    assert getattr(save_error.value, "status_code", None) == 409
+    with pytest.raises(Exception) as foreign_error:
+        mock_exams_routes.get_mock_exam_attempt(
+            attempt_id, {"id": 8, "role": "student"}
+        )
+    assert getattr(foreign_error.value, "status_code", None) == 404
+
     pending = checking_routes.get_pending_reviews(
         limit=50, offset=0, current_user=admin
     )
@@ -183,6 +195,15 @@ def test_mock_exam_full_review_lifecycle(tmp_path, monkeypatch):
     )
     assert reviewed["status"] == "reviewed"
     assert reviewed["score"] == 2.0
+
+    # Manual review is one-shot; a second grading request must not change scores.
+    with pytest.raises(Exception) as duplicate_review:
+        checking_routes.grade_review(
+            review_id,
+            checking_routes.ReviewRequest(score=1, comment="Повторная проверка"),
+            admin,
+        )
+    assert getattr(duplicate_review.value, "status_code", None) == 409
 
     final_attempt = mock_exams_routes.get_mock_exam_attempt(attempt_id, student)["attempt"]
     assert final_attempt["status"] == "submitted"
