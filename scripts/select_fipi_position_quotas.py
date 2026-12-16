@@ -24,9 +24,26 @@ def is_accepted_mapping(entry: dict, allowed_topics: dict[int, set[str]]) -> boo
         return False
     if topic not in allowed_topics[number]:
         return False
+    accepted_auto_methods = {
+        "unique_official_kes_code_position",
+        "official_fipi_page_position",
+        "official_literature_specification_task_form",
+        "official_math_basic_specification_task_form",
+        "official_math_profile_specification_task_form",
+        "official_math_specification_task_form",
+        "official_biology_specification_task_form",
+        "official_informatics_specification_task_form",
+        "official_russian_specification_task_form",
+        "official_physics_specification_task_form",
+        "official_chemistry_specification_task_form",
+        "official_history_specification_task_form",
+        "official_geography_specification_task_form",
+        "official_social_studies_specification_task_form",
+        "official_language_writing_task_form",
+    }
     auto = (
         entry.get("validation_status") == "auto_accepted_by_rule"
-        and entry.get("classification_method") == "unique_official_kes_code_position"
+        and entry.get("classification_method") in accepted_auto_methods
     )
     human = (
         entry.get("review_status") == "human_verified"
