@@ -113,4 +113,4 @@ def test_russian_position_9_selects_rows_with_consistent_root_vowels():
         correct = task["checking_config"]["correct_option_ids"]
         assert 2 <= len(correct) <= 3
         assert task["answer"] == "".join(correct)
-        assert len(re.findall(r"(?m)^\\d\\) ", task["question"])) == 5
+        assert len(re.findall(r"(?m)^\d\) ", task["question"])) == 5
