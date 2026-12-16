@@ -284,7 +284,7 @@ def parse_informatics_exam_plan(pages: list[dict]) -> list[dict]:
         r"(?P<score>\d+)\s+(?P<time>\d+)\s*$",
         re.IGNORECASE | re.MULTILINE,
     )
-    row_start = re.compile(r"^\s*(\d{1,2})\s+(.+)$")
+    row_start = re.compile(r"^\s*(\d{1,2})\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
     flattened = []
     for page in pages:
         page_text = str(page.get("text") or "")
