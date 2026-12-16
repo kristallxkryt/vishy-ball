@@ -412,10 +412,14 @@ def get_current_user(
             detail="Ваш аккаунт заблокирован."
         )
 
+    email = user["email"]
+    if email and email.casefold().endswith("@accounts.invalid"):
+        email = None
+
     return {
         "id": user["id"],
         "username": user["username"],
-        "email": user["email"],
+        "email": email,
         "role": user["role"]
     }
 

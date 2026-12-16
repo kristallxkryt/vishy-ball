@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "exam_year": 2027,
-  "description": "Reviewed mapping from FIPI question IDs (qid) to the EGE task number and a precise topic. Do not assign numbers from KES codes alone.",
+  "description": "Mapping from FIPI question IDs (qid) to an official EGE task position. Automatic KES mapping is accepted only when every KES code resolves to exactly one official task number; conflicting or ambiguous cases remain for review. The stored topic is the canonical title of the official task position.",
   "classification_source": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
   "subjects": {
     "russian": {},

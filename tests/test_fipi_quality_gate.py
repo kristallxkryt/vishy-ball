@@ -63,6 +63,27 @@ def test_classification_quality_gate_requires_provenance_and_exact_topic():
     assert any("topic does not belong" in error for error in errors)
 
 
+
+def test_classification_quality_gate_accepts_canonical_position_title():
+    structure = valid_structure()
+    structure["subjects"]["russian"]["exam_numbers"][0]["title"] = "Официальное название позиции"
+    entry = {
+        "exam_number": 1,
+        "topic": "Официальное название позиции",
+        "source_url": "https://fipi.ru/spec",
+        "classification_method": "unique_official_kes_code_position",
+        "validation_status": "auto_accepted_by_rule",
+        "answer_key_verified": False,
+        "task_semantic_validation": "not_performed",
+    }
+    errors, counts = quality.validate_classifications(
+        {"subjects": {"russian": {"Q1": entry}}},
+        structure,
+    )
+    assert errors == []
+    assert counts["accepted_by_rule"] == 1
+
+
 def test_queue_quality_gate_detects_duplicate_qids(tmp_path):
     import json
 
@@ -251,3 +272,87 @@ def test_structure_quality_gate_requires_official_informatics_2027_task_27_forma
     del task["answer_format"]
     errors, _, _ = quality.validate_structure(payload)
     assert any("informatics #27: missing or invalid" in error for error in errors)
+
+
+
+def test_classification_quality_gate_accepts_official_literature_task_form():
+    structure = valid_structure()
+    structure["subjects"]["literature"]["exam_numbers"][0]["title"] = "Официальное название задания 11"
+    entry = {
+        "exam_number": 1,
+        "topic": "Официальное название задания 11",
+        "source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/li_11_2027.zip",
+        "classification_method": "official_literature_specification_task_form",
+        "validation_status": "auto_accepted_by_rule",
+        "answer_key_verified": False,
+        "task_semantic_validation": "not_performed",
+    }
+    errors, counts = quality.validate_classifications(
+        {"subjects": {"literature": {"Q-LIT": entry}}},
+        structure,
+    )
+    assert errors == []
+    assert counts["accepted_by_rule"] == 1
+
+
+
+def test_classification_quality_gate_accepts_official_basic_math_task_form():
+    structure = valid_structure()
+    structure["subjects"]["math-basic"]["exam_numbers"][0]["title"] = "Официальное название позиции"
+    entry = {
+        "exam_number": 1,
+        "topic": "Официальное название позиции",
+        "source_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip",
+        "classification_method": "official_math_basic_specification_task_form",
+        "validation_status": "auto_accepted_by_rule",
+        "answer_key_verified": False,
+        "task_semantic_validation": "not_performed",
+    }
+    errors, counts = quality.validate_classifications(
+        {"subjects": {"math-basic": {"Q-MATH": entry}}},
+        structure,
+    )
+    assert errors == []
+    assert counts["accepted_by_rule"] == 1
+
+
+
+def test_classification_quality_gate_accepts_every_trusted_auto_method():
+    structure = valid_structure()
+    methods = [
+        "official_fipi_page_position",
+        "official_literature_specification_task_form",
+        "official_math_basic_specification_task_form",
+        "official_math_profile_specification_task_form",
+        "official_math_specification_task_form",
+        "official_biology_specification_task_form",
+        "official_informatics_specification_task_form",
+        "official_russian_specification_task_form",
+        "official_physics_specification_task_form",
+        "official_chemistry_specification_task_form",
+        "official_history_specification_task_form",
+        "official_geography_specification_task_form",
+        "official_social_studies_specification_task_form",
+        "official_language_writing_task_form",
+    ]
+    entries = {}
+    for index, method in enumerate(methods):
+        entries[f"Q{index}"] = {
+            "exam_number": 1,
+            "topic": "1.1 Тема",
+            "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+            "classification_method": method,
+            "validation_status": "auto_accepted_by_rule",
+            "answer_key_verified": False,
+            "task_semantic_validation": "not_performed",
+        }
+    entries["UNTRUSTED"] = {
+        **entries["Q0"],
+        "classification_method": "unreviewed_text_similarity",
+    }
+    errors, counts = quality.validate_classifications(
+        {"subjects": {"russian": entries}},
+        structure,
+    )
+    assert counts["accepted_by_rule"] == len(methods)
+    assert sum("missing or invalid provenance" in error for error in errors) == 1

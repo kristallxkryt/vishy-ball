@@ -92,7 +92,7 @@ export default function AccountPage() {
   return (
     <main className="min-h-screen bg-ink px-5 py-8 text-white sm:px-8 sm:py-12">
       <div className="mx-auto max-w-3xl">
-        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-muted transition hover:text-white">
+        <Link href={user?.role === "admin" ? "/admin" : "/dashboard"} className="inline-flex items-center gap-2 text-sm font-semibold text-muted transition hover:text-white">
           <ArrowLeft size={16} /> Вернуться в личный кабинет
         </Link>
 

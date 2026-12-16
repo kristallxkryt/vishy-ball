@@ -98,7 +98,10 @@ def validate_classifications(payload: dict, structure: dict) -> tuple[list[str],
             continue
         groups = subject_structures.get(subject, {}).get("exam_numbers", [])
         allowed = {
-            group.get("exam_number"): set(group.get("topics", []))
+            group.get("exam_number"): {
+                *group.get("topics", []),
+                *([str(group.get("title") or "").strip()] if str(group.get("title") or "").strip() else []),
+            }
             for group in groups if isinstance(group, dict)
         }
         for qid, entry in entries.items():
@@ -111,7 +114,24 @@ def validate_classifications(payload: dict, structure: dict) -> tuple[list[str],
             source = urlparse(str(entry.get("source_url") or ""))
             method = entry.get("classification_method")
             status = entry.get("validation_status")
-            is_auto = status == "auto_accepted_by_rule" and method == "unique_official_kes_code_position"
+            accepted_auto_methods = {
+                "unique_official_kes_code_position",
+                "official_fipi_page_position",
+                "official_literature_specification_task_form",
+                "official_math_basic_specification_task_form",
+                "official_math_profile_specification_task_form",
+                "official_math_specification_task_form",
+                "official_biology_specification_task_form",
+                "official_informatics_specification_task_form",
+                "official_russian_specification_task_form",
+                "official_physics_specification_task_form",
+                "official_chemistry_specification_task_form",
+                "official_history_specification_task_form",
+                "official_geography_specification_task_form",
+                "official_social_studies_specification_task_form",
+                "official_language_writing_task_form",
+            }
+            is_auto = status == "auto_accepted_by_rule" and method in accepted_auto_methods
             is_human = entry.get("review_status") == "human_verified" and bool(str(entry.get("verified_by") or "").strip())
             if not (is_auto or is_human):
                 errors.append(f"{subject}/{qid}: missing or invalid provenance")

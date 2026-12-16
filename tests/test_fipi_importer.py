@@ -652,3 +652,455 @@ def test_importer_rejects_position_quota_for_missing_subject():
         assert "informatics" in str(exc)
     else:
         raise AssertionError("Quota must be subject-specific")
+
+
+def test_unknown_fipi_answer_type_is_not_silently_sent_to_remote_checker():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    task_type, config, answer = _checking_for_task(
+        {
+            "qid": "UNKNOWN-1",
+            "guid": "GUID-UNKNOWN",
+            "answer_type": "",
+            "question": "Выполните задание.",
+        },
+        {"UNKNOWN-1": {
+            "answers": ["42"],
+            "source_url": "https://fipi.ru/key",
+            "verified_by": "reviewer",
+        }},
+        "PROJECT",
+    )
+
+    assert task_type == "text"
+    assert config["grading"]["mode"] == "manual"
+    assert "Формат ответа ФИПИ не распознан" in config["note"]
+    assert answer == ""
+
+
+def test_only_explicit_short_answer_metadata_uses_remote_checker():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    for answer_type in ("Краткий ответ", "Короткий ответ", "Short answer"):
+        task_type, config, _ = _checking_for_task(
+            {
+                "qid": "SHORT-1",
+                "guid": "GUID-SHORT",
+                "answer_type": answer_type,
+                "question": "Выполните задание.",
+            },
+            {},
+            "PROJECT",
+        )
+        assert task_type == "text"
+        assert config["grading"]["mode"] == "fipi_remote"
+
+
+def test_selection_or_unrecognized_answer_type_is_not_assumed_short():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    for answer_type in ("Выбор из списка", "Соответствие", "Таблица", ""):
+        _, config, _ = _checking_for_task(
+            {
+                "qid": "NON-SHORT",
+                "guid": "GUID-NON-SHORT",
+                "answer_type": answer_type,
+                "question": "Выберите или сопоставьте ответ.",
+            },
+            {},
+            "PROJECT",
+        )
+        assert config["grading"]["mode"] == "manual"
+
+
+def test_fipi_parser_extracts_checkbox_choices_and_binary_mask():
+    from scripts.import_fipi_bank import _parse_page
+
+    html = """
+    <div class="qblock" id="qselect1">
+      <input type="hidden" name="guid" value="0123456789ABCDEF0123456789ABCDEF">
+      <table><tr><td class="cell_0">Выберите все верные утверждения.</td></tr></table>
+      <form>
+        <table class="distractors-table">
+          <tr><td><input type="checkbox" name="ans1" value="1"></td><td>А</td><td>Первый вариант</td></tr>
+          <tr><td><input type="checkbox" name="ans2" value="1"></td><td>Б</td><td>Второй вариант</td></tr>
+          <tr><td><input type="checkbox" name="ans3" value="1"></td><td>В</td><td>Третий вариант</td></tr>
+        </table>
+      </form>
+    </div>
+    """
+    task = _parse_page(html)[0]
+
+    assert task["fipi_interaction"]["kind"] == "multiple_choice"
+    assert task["fipi_interaction"]["answer_encoding"] == "binary_mask"
+    assert [item["id"] for item in task["options"]] == ["ans1:1", "ans2:1", "ans3:1"]
+    assert task["options"][0]["label"] == "А Первый вариант"
+
+
+def test_fipi_parser_extracts_matching_controls_and_order():
+    from scripts.import_fipi_bank import _parse_page
+
+    html = """
+    <div class="qblock" id="qmatch1">
+      <input type="hidden" name="guid" value="0123456789ABCDEF0123456789ABCDEF">
+      <table><tr><td class="cell_0">Установите соответствие.</td></tr></table>
+      <form>
+        <table class="answer-table"><tr><td>А</td><td>Б</td></tr></table>
+        <select name="ansA"><option value="0">—</option><option value="1">1</option><option value="2">2</option></select>
+        <select name="ansB"><option value="0">—</option><option value="1">1</option><option value="2">2</option></select>
+      </form>
+    </div>
+    """
+    task = _parse_page(html)[0]
+
+    assert task["fipi_interaction"]["kind"] == "matching"
+    assert task["fipi_interaction"]["answer_encoding"] == "concatenated_select_values"
+    assert [item["name"] for item in task["fipi_interaction"]["controls"]] == ["ansA", "ansB"]
+    assert task["options"]["left"] == [{"id": "ansA", "label": "А"}, {"id": "ansB", "label": "Б"}]
+    assert [item["id"] for item in task["options"]["right"]] == ["1", "2"]
+    assert all(option["value"] != "0" for control in task["fipi_interaction"]["controls"] for option in control["options"])
+
+
+def test_importer_configures_structured_fipi_tasks_for_remote_checking():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    task = {
+        "qid": "SEL-1",
+        "guid": "0123456789ABCDEF0123456789ABCDEF",
+        "answer_type": "Выбор из нескольких вариантов",
+        "fipi_interaction": {
+            "kind": "multiple_choice",
+            "answer_encoding": "binary_mask",
+            "controls": [
+                {"id": "a:1", "name": "a", "type": "checkbox", "value": "1"},
+                {"id": "b:1", "name": "b", "type": "checkbox", "value": "1"},
+            ],
+        },
+    }
+    task_type, config, answer = _checking_for_task(task, {}, "PROJECT")
+
+    assert task_type == "multiple_choice"
+    assert config["grading"]["mode"] == "fipi_remote"
+    assert config["fipi_answer_encoding"] == "binary_mask"
+    assert config["fipi_controls"] == task["fipi_interaction"]["controls"]
+    assert answer == ""
+
+
+def test_unknown_present_fipi_form_is_not_assumed_to_be_raw_text():
+    from scripts.import_fipi_bank import _checking_for_task
+
+    task_type, config, answer = _checking_for_task(
+        {
+            "qid": "UNKNOWN-FORM",
+            "guid": "0123456789ABCDEF0123456789ABCDEF",
+            "answer_type": "Краткий ответ",
+            "fipi_interaction": {
+                "kind": "unknown",
+                "answer_encoding": "unknown",
+                "controls": [],
+                "form_present": True,
+            },
+        },
+        {},
+        "PROJECT",
+    )
+
+    assert task_type == "text"
+    assert config["grading"]["mode"] == "manual"
+    assert answer == ""
+
+
+
+def test_fipi_parser_preserves_all_info_rows_and_diagnostic_attributes():
+    html = """
+    <html><body>
+      <div class="qblock" id="qmeta" data-position="12" data-custom-tag="official">
+        <input type="hidden" name="guid" value="GUIDMETA" />
+        <table><tr><td class="cell_0">Условие задания.</td></tr></table>
+      </div>
+      <div id="imeta"><table>
+        <tr><th>Тип ответа</th><th>Краткий ответ</th></tr>
+        <tr><td>Номер задания в КИМ</td><td>12</td></tr>
+        <tr><td>Дополнительное поле</td><td>Значение для диагностики</td></tr>
+        <tr><td>КЭС</td><td>1.2</td></tr>
+      </table></div>
+    </body></html>
+    """
+    task = _parse_page(html)[0]
+
+    assert task["exam_number"] == 12
+    assert task["exam_number_source"] == "fipi_page_attribute:data-position"
+    assert task["fipi_info_present"] is True
+    assert {"label": "дополнительное поле", "value": "Значение для диагностики"} in task["fipi_info_rows"]
+    assert task["fipi_block_attributes"]["data-custom-tag"] == "official"
+
+
+def test_review_queue_exports_fipi_diagnostic_metadata(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _write_review_queue
+
+    target = _write_review_queue(
+        tmp_path,
+        "math-basic",
+        [{
+            "qid": "q-meta",
+            "guid": "GUID-META",
+            "answer_type": "Краткий ответ",
+            "question": "Условие.",
+            "kes": ["1.2"],
+            "fipi_info_present": True,
+            "fipi_info_rows": [{"label": "дополнительное поле", "value": "позиция 4"}],
+            "fipi_block_attributes": {"data-custom": "source-value"},
+        }],
+    )
+    payload = json.loads(target.read_text(encoding="utf-8"))
+    item = payload["items"][0]
+
+    assert item["fipi_info_present"] is True
+    assert item["fipi_info_rows"][0]["value"] == "позиция 4"
+    assert item["fipi_block_attributes"]["data-custom"] == "source-value"
+    assert payload["subjects"]["math-basic"]["q-meta"]["fipi_info_rows"] == item["fipi_info_rows"]
+
+
+
+def test_importer_disambiguates_math_profile_kes_by_official_response_type(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _auto_classify_unique_kes_positions
+
+    source_url = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
+    structure_path = tmp_path / "math-profile-structure.json"
+    structure_path.write_text(json.dumps({
+        "subjects": {
+            "math-profile": {
+                "exam_numbers": [
+                    {
+                        "exam_number": 1,
+                        "title": "Планиметрия",
+                        "topics": ["Плоские геометрические фигуры"],
+                        "part": 1,
+                        "answer_type": "short",
+                        "kes_codes": ["7.1"],
+                        "kes_codes_source_url": source_url,
+                    },
+                    {
+                        "exam_number": 17,
+                        "title": "Планиметрия",
+                        "topics": ["Плоские геометрические фигуры"],
+                        "part": 2,
+                        "answer_type": "extended",
+                        "kes_codes": ["7.1"],
+                        "kes_codes_source_url": source_url,
+                    },
+                ]
+            }
+        }
+    }), encoding="utf-8")
+    tasks = [
+        {"qid": "SHORT", "answer_type": "Краткий ответ", "kes": ["7.1"]},
+        {"qid": "EXTENDED", "answer_type": "Развернутый ответ", "kes": ["7.1"]},
+        {"qid": "UNKNOWN", "answer_type": "", "kes": ["7.1"]},
+    ]
+
+    result = _auto_classify_unique_kes_positions(tasks, "math-profile", structure_path)
+
+    assert result["SHORT"]["exam_number"] == 1
+    assert result["EXTENDED"]["exam_number"] == 17
+    assert "UNKNOWN" not in result
+
+
+def test_unique_kes_classifier_ignores_codes_embedded_in_topic_text(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _auto_classify_unique_kes_positions
+
+    path = tmp_path / "structure.json"
+    path.write_text(json.dumps({
+        "subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1, "title": "Topic 1.2", "topics": ["KES 1.2"], "answer_type": "short"}
+        ]}}
+    }), encoding="utf-8")
+    result = _auto_classify_unique_kes_positions(
+        [{"qid": "Q1", "kes": ["1.2"], "answer_type": "Краткий ответ"}],
+        "sample",
+        path,
+    )
+    assert result == {}
+
+
+def test_unique_kes_classifier_requires_official_provenance(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _auto_classify_unique_kes_positions
+
+    path = tmp_path / "structure.json"
+    path.write_text(json.dumps({
+        "subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1, "title": "Topic", "kes_codes": ["1.2"],
+             "kes_codes_source_url": "https://example.org/codifier", "answer_type": "short"}
+        ]}}
+    }), encoding="utf-8")
+    result = _auto_classify_unique_kes_positions(
+        [{"qid": "Q1", "kes": ["1.2"], "answer_type": "Краткий ответ"}],
+        "sample",
+        path,
+    )
+    assert result == {}
+
+
+def test_unique_kes_classifier_rejects_answer_type_mismatch(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _auto_classify_unique_kes_positions
+
+    path = tmp_path / "structure.json"
+    path.write_text(json.dumps({
+        "subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1, "title": "Topic", "kes_codes": ["1.2"],
+             "kes_codes_source_url": "https://fipi.ru/codifier", "answer_type": "short"}
+        ]}}
+    }), encoding="utf-8")
+    result = _auto_classify_unique_kes_positions(
+        [{"qid": "Q1", "kes": ["1.2"], "answer_type": "Развернутый ответ"}],
+        "sample",
+        path,
+    )
+    assert result == {}
+
+
+def test_math_specification_evidence_maps_only_unique_complete_kes(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _auto_classify_specification_kes_positions
+
+    structure_path = tmp_path / "structure.json"
+    structure_path.write_text(json.dumps({
+        "subjects": {"math-basic": {"exam_numbers": [
+            {"exam_number": 1, "title": "Вычисления", "answer_type": "short", "part": 1},
+            {"exam_number": 2, "title": "Задачи", "answer_type": "short", "part": 1},
+        ]}}
+    }), encoding="utf-8")
+    evidence_path = tmp_path / "position_evidence_report.json"
+    evidence_path.write_text(json.dumps({
+        "exam_year": 2027,
+        "purpose": "evidence_only_no_open_bank_qid_classification",
+        "documents": [{
+            "subject": "math-basic",
+            "file": "МА-11_спецификация.pdf",
+            "archive_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip",
+            "archive_sha256": "a" * 64,
+            "pdf_sha256": "b" * 64,
+            "official_exam_plan": [
+                {"exam_number": number, "content_codes": [1.1] if number == 1 else [1.2] if number == 2 else []}
+                for number in range(1, 22)
+            ],
+            "exam_plan_validation": {
+                "expected_positions": 21,
+                "numbers_complete": True,
+                "duplicate_numbers": [],
+                "missing_numbers": [],
+            },
+        }],
+    }), encoding="utf-8")
+
+    result = _auto_classify_specification_kes_positions(
+        [
+            {"qid": "UNIQUE", "kes": ["1.1"], "answer_type": "Краткий ответ"},
+            {"qid": "MISSING", "kes": ["9.9"], "answer_type": "Краткий ответ"},
+            {"qid": "CONFLICT", "kes": ["1.1", "1.2"], "answer_type": "Краткий ответ"},
+        ],
+        "math-basic",
+        evidence_path,
+        structure_path,
+    )
+    assert result["UNIQUE"]["exam_number"] == 1
+    assert result["UNIQUE"]["classification_method"] == "official_math_specification_task_form"
+    assert "MISSING" not in result
+    assert "CONFLICT" not in result
+
+
+def test_math_specification_evidence_rejects_incomplete_or_wrong_year_report(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _auto_classify_specification_kes_positions
+
+    evidence_path = tmp_path / "position_evidence_report.json"
+    evidence_path.write_text(json.dumps({
+        "exam_year": 2026,
+        "purpose": "evidence_only_no_open_bank_qid_classification",
+        "documents": [{
+            "subject": "math-basic",
+            "file": "specification.pdf",
+            "official_exam_plan": [{"exam_number": 1, "content_codes": [1.1]}],
+            "exam_plan_validation": {
+                "numbers_complete": True,
+                "duplicate_numbers": [],
+                "missing_numbers": [],
+            },
+        }],
+    }), encoding="utf-8")
+    assert _auto_classify_specification_kes_positions(
+        [{"qid": "Q1", "kes": ["1.1"], "answer_type": "Краткий ответ"}],
+        "math-basic",
+        evidence_path,
+    ) == {}
+
+
+def test_russian_task_16_and_17_kes_remain_distinct():
+    from scripts.import_fipi_bank import _auto_classify_unique_kes_positions
+
+    result = _auto_classify_unique_kes_positions(
+        [
+            {"qid": "RUS-16-UNIQUE", "kes": ["3.8.4"], "answer_type": "Краткий ответ"},
+            {"qid": "RUS-17", "kes": ["3.8.5"], "answer_type": "Краткий ответ"},
+            {"qid": "RUS-AMBIGUOUS", "kes": ["3.8.7"], "answer_type": "Краткий ответ"},
+        ],
+        "russian",
+    )
+    assert result["RUS-16-UNIQUE"]["exam_number"] == 16
+    assert result["RUS-17"]["exam_number"] == 17
+    assert "RUS-AMBIGUOUS" not in result
+
+
+def test_review_reason_distinguishes_missing_and_ambiguous_kes(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _classification_review_reason
+
+    path = tmp_path / "structure.json"
+    path.write_text(json.dumps({
+        "subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1, "kes_codes": ["1.2"], "kes_codes_source_url": "https://fipi.ru/spec"},
+            {"exam_number": 2, "kes_codes": ["1.2"], "kes_codes_source_url": "https://doc.fipi.ru/spec"},
+            {"exam_number": 3, "kes_codes": ["2.1"], "kes_codes_source_url": "https://fipi.ru/spec"},
+        ]}}
+    }), encoding="utf-8")
+
+    assert _classification_review_reason({"kes": []}, "sample", path) == "missing_kes_metadata"
+    assert _classification_review_reason({"kes": ["9.9"]}, "sample", path) == "kes_not_in_official_mapping"
+    assert _classification_review_reason({"kes": ["1.2"]}, "sample", path) == "kes_maps_to_multiple_positions"
+    assert _classification_review_reason({"kes": ["2.1"]}, "sample", path) == "no_verified_unique_mapping"
+
+
+def test_review_reason_detects_conflicting_kes_codes(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _classification_review_reason
+
+    path = tmp_path / "structure.json"
+    path.write_text(json.dumps({
+        "subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1, "kes_codes": ["1.1"], "kes_codes_source_url": "https://fipi.ru/spec"},
+            {"exam_number": 2, "kes_codes": ["1.2"], "kes_codes_source_url": "https://fipi.ru/spec"},
+        ]}}
+    }), encoding="utf-8")
+
+    assert _classification_review_reason(
+        {"kes": ["1.1", "1.2"]}, "sample", path
+    ) == "kes_codes_point_to_different_positions"
+
+
+def test_review_reason_rejects_non_official_kes_sources(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _classification_review_reason
+
+    path = tmp_path / "structure.json"
+    path.write_text(json.dumps({
+        "subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1, "kes_codes": ["1.1"], "kes_codes_source_url": "https://example.org/spec"},
+        ]}}
+    }), encoding="utf-8")
+
+    assert _classification_review_reason({"kes": ["1.1"]}, "sample", path) == "official_kes_mapping_unavailable"

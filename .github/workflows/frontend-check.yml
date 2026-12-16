@@ -7,12 +7,14 @@ on:
       - development
       - frontend/design-foundation
       - 'frontend/**'
+      - stage-1-question-bank
     paths:
       - "frontend/**"
       - ".github/workflows/frontend-check.yml"
   pull_request:
     branches:
       - frontend/design-foundation
+      - development
     paths:
       - "frontend/**"
       - ".github/workflows/frontend-check.yml"

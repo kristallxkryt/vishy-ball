@@ -1,0 +1,36 @@
+name: FIPI live answer-checking verification
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  live-checking:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Test FIPI short-answer checker live (read-only)
+        run: |
+          python scripts/smoke_test_fipi_checking.py --subjects all --sample-limit 20 --delay 1.5 --report "$RUNNER_TEMP/fipi-live-checking-report.json"
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fipi-live-checking-report
+          path: "$RUNNER_TEMP/fipi-live-checking-report.json"
+          if-no-files-found: warn

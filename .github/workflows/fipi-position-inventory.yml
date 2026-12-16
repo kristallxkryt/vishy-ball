@@ -27,10 +27,10 @@ on:
           - spanish
           - chinese
       limit:
-        description: Maximum tasks to sample per subject (1–5000)
+        description: Maximum tasks to sample per subject (1–5000; raise to cover all official positions)
         type: number
         required: true
-        default: 1000
+        default: 5000
       delay:
         description: Delay between FIPI pages in seconds (minimum 1)
         type: number
@@ -59,7 +59,7 @@ jobs:
       - name: Fetch read-only sample queues
         env:
           SUBJECT: ${{ inputs.subject || 'all' }}
-          LIMIT: ${{ inputs.limit || 1000 }}
+          LIMIT: ${{ inputs.limit || 5000 }}
           DELAY: ${{ inputs.delay || 2 }}
         run: |
           python scripts/import_fipi_bank.py --subjects "$SUBJECT" --limit "$LIMIT" --delay "$DELAY" --metadata-only --export-review-dir "$RUNNER_TEMP/fipi-inventory"
@@ -131,7 +131,7 @@ jobs:
           lines = [
               "# FIPI read-only per-position inventory",
               "",
-              "This report is a sample, not a complete census unless the FIPI listing ended before the requested limit.",
+              "This report is a sample, not a complete census unless the FIPI listing ended before the requested limit. The requested limit is 5,000 per subject by default; raise it only if the listing is still truncated.",
               "No task corpus is uploaded; no SQLite import is performed; no answer keys are inferred.",
               "",
               "| Subject | Fetched | Written | Oral excluded | Auto-classified | Review suggestions |",

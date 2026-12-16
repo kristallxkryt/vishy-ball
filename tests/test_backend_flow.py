@@ -15,10 +15,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from main import app
+import checking_routes
 from auth_routes import create_session, get_connection, hash_password
 from checking_routes import evaluate_answer
 from tasks_routes import task_to_public
 from scripts.seed_exam_bank import seed_exam_bank
+import mock_exams_routes
 
 
 DB_PATH = PROJECT_ROOT / "users.db"
@@ -180,9 +182,10 @@ def test_teacher_class_assignment_lifecycle():
                     question,
                     answer,
                     task_type,
-                    checking_config_json
+                    checking_config_json,
+                    exam_number
                 )
-                VALUES (?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     "russian",
@@ -191,6 +194,7 @@ def test_teacher_class_assignment_lifecycle():
                     "4",
                     "text",
                     '{"grading":{"mode":"exact","max_score":1}}',
+                    1,
                 ),
             )
             task_id = cursor.lastrowid
@@ -202,17 +206,19 @@ def test_teacher_class_assignment_lifecycle():
                     question,
                     answer,
                     task_type,
-                    checking_config_json
+                    checking_config_json,
+                    exam_number
                 )
-                VALUES (?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     "russian",
                     "Ручная проверка",
                     "Напиши развёрнутый ответ",
                     "",
-                    "long_text",
+                    "text",
                     '{"grading":{"mode":"manual","max_score":2}}',
+                    1,
                 ),
             )
             manual_task_id = manual_cursor.lastrowid
@@ -224,9 +230,10 @@ def test_teacher_class_assignment_lifecycle():
                     question,
                     answer,
                     task_type,
-                    checking_config_json
+                    checking_config_json,
+                    exam_number
                 )
-                VALUES (?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     "russian",
@@ -235,6 +242,7 @@ def test_teacher_class_assignment_lifecycle():
                     "",
                     "text",
                     '{"grading":{"mode":"rules","max_score":2,"rules":[{"condition":{"type":"contains_all","value":["a"]},"score":1},{"condition":{"type":"contains_all","value":["a","b"]},"score":2}]}}',
+                    1,
                 ),
             )
             partial_task_id = partial_cursor.lastrowid
@@ -844,7 +852,15 @@ def test_authored_russian_bank_seed_is_repeatable_and_answers_are_private(tmp_pa
         connection.close()
 
 
-def test_mock_exam_presets_bank_mix_and_persisted_results():
+def test_mock_exam_presets_bank_mix_and_persisted_results(tmp_path, monkeypatch):
+    structure = tmp_path / "exam_structure.json"
+    structure.write_text(json.dumps({
+        "subjects": {"russian": {"exam_numbers": [
+            {"exam_number": 98, "answer_type": "short"},
+            {"exam_number": 99, "answer_type": "short"},
+        ]}}
+    }), encoding="utf-8")
+    monkeypatch.setattr(mock_exams_routes, "EXAM_STRUCTURE_PATH", structure)
     with TestClient(app) as client:
         student = register_and_login(client, "student")
         suffix = uuid4().hex[:8]
@@ -878,6 +894,8 @@ def test_mock_exam_presets_bank_mix_and_persisted_results():
             "Пробник А",
             "Пробник Б",
         }
+        assert catalog_data["bank_is_complete"] is True
+        assert all(item["is_complete"] for item in catalog_data["presets"])
 
         created = client.post(
             "/api/mock-exams/russian/generate",
@@ -924,6 +942,34 @@ def test_mock_exam_presets_bank_mix_and_persisted_results():
             item["id"] == attempt["id"] and item["status"] == "submitted"
             for item in history.json()["history"]
         )
+
+        locked_mix = client.post(
+            "/api/mock-exams/russian/generate",
+            headers=student["headers"],
+            json={"mode": "bank_mix"},
+        )
+        assert locked_mix.status_code == 409, locked_mix.text
+        assert locked_mix.json()["detail"]["remaining_presets"] == ["Пробник Б"]
+
+        second_preset = client.post(
+            "/api/mock-exams/russian/generate",
+            headers=student["headers"],
+            json={"mode": "preset", "variant_label": "Пробник Б"},
+        )
+        assert second_preset.status_code == 201, second_preset.text
+        second_attempt = second_preset.json()["attempt"]
+        for task, answer in zip(second_attempt["tasks"], ["C", "D"]):
+            saved = client.put(
+                f"/api/mock-exams/attempts/{second_attempt['id']}/answers/{task['id']}",
+                headers=student["headers"],
+                json={"answer": answer},
+            )
+            assert saved.status_code == 200, saved.text
+        second_submit = client.post(
+            f"/api/mock-exams/attempts/{second_attempt['id']}/submit",
+            headers=student["headers"],
+        )
+        assert second_submit.status_code == 200, second_submit.text
 
         mixed = client.post(
             "/api/mock-exams/russian/generate",
@@ -1028,3 +1074,285 @@ def test_public_registration_can_create_teacher_but_not_admin():
             },
         )
         assert forbidden.status_code == 422, forbidden.text
+
+def test_admin_user_filters_and_role_change_revokes_sessions():
+    with TestClient(app) as client:
+        admin = register_and_login(client, "student")
+        teacher = register_and_login(client, "teacher")
+        student = register_and_login(client, "student")
+
+        with get_connection() as connection:
+            connection.execute(
+                "UPDATE auth_users SET role = 'admin' WHERE id = ?",
+                (admin["id"],),
+            )
+
+        teachers = client.get(
+            f"/api/users?role=teacher&status=active&q={teacher['username']}",
+            headers=admin["headers"],
+        )
+        assert teachers.status_code == 200, teachers.text
+        teacher_rows = teachers.json()["users"]
+        assert any(item["id"] == teacher["id"] for item in teacher_rows)
+        assert all(item["role"] == "teacher" and item["is_active"] for item in teacher_rows)
+
+        blocked = client.patch(
+            f"/api/users/{student['id']}/status",
+            headers=admin["headers"],
+            json={"is_active": False},
+        )
+        assert blocked.status_code == 200, blocked.text
+
+        blocked_rows = client.get(
+            f"/api/users?status=blocked&q={student['username']}",
+            headers=admin["headers"],
+        )
+        assert blocked_rows.status_code == 200, blocked_rows.text
+        assert any(
+            item["id"] == student["id"] and not item["is_active"]
+            for item in blocked_rows.json()["users"]
+        )
+
+        changed_role = client.patch(
+            f"/api/users/{teacher['id']}/role",
+            headers=admin["headers"],
+            json={"role": "student"},
+        )
+        assert changed_role.status_code == 200, changed_role.text
+        assert changed_role.json()["revoked_sessions"] >= 1
+
+        old_session = client.get("/api/auth/me", headers=teacher["headers"])
+        assert old_session.status_code == 401
+
+def test_practice_hint_then_solution_and_private_topic_statistics():
+    with TestClient(app) as client:
+        student = register_and_login(client, "student")
+        other_student = register_and_login(client, "student")
+
+        with sqlite3.connect(DB_PATH) as connection:
+            cursor = connection.execute(
+                """
+                INSERT INTO tasks (
+                    subject_code, topic, question, answer, task_type,
+                    hint, explanation, checking_config_json, is_active
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+                """,
+                (
+                    "russian",
+                    f"Тема статистики {uuid4().hex[:8]}",
+                    "Сколько будет 6 × 7?",
+                    "42",
+                    "text",
+                    "Подсказка: умножь 6 на 7.",
+                    "Решение: 6 × 7 = 42.",
+                    json.dumps({
+                        "grading": {"mode": "exact", "max_score": 1},
+                        "correct_answer": "42",
+                    }, ensure_ascii=False),
+                ),
+            )
+            task_id = cursor.lastrowid
+            topic = connection.execute(
+                "SELECT topic FROM tasks WHERE id = ?",
+                (task_id,),
+            ).fetchone()[0]
+
+        first_wrong = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "41"},
+        )
+        assert first_wrong.status_code == 200, first_wrong.text
+        assert first_wrong.json()["status"] == "incorrect"
+        assert first_wrong.json()["hint"] == "Подсказка: умножь 6 на 7."
+        assert "explanation" not in first_wrong.json()
+
+        second_wrong = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "43"},
+        )
+        assert second_wrong.status_code == 200, second_wrong.text
+        assert second_wrong.json()["status"] == "incorrect"
+        assert second_wrong.json()["explanation"] == "Решение: 6 × 7 = 42."
+        assert "hint" not in second_wrong.json()
+
+        stats = client.get("/api/profile/stats", headers=student["headers"])
+        assert stats.status_code == 200, stats.text
+        assert stats.json()["total_answered"] == 2
+        assert stats.json()["wrong_answers"] == 2
+        assert stats.json()["accuracy_percent"] == 0
+
+        topic_stats = client.get(
+            "/api/profile/topic-stats?subject_code=russian",
+            headers=student["headers"],
+        )
+        assert topic_stats.status_code == 200, topic_stats.text
+        topic_row = next(item for item in topic_stats.json()["topics"] if item["topic"] == topic)
+        assert topic_row["total_answered"] == 2
+        assert topic_row["wrong_answers"] == 2
+
+        recommendations = client.get(
+            "/api/profile/recommendations?subject_code=russian",
+            headers=student["headers"],
+        )
+        assert recommendations.status_code == 200, recommendations.text
+        recommendation = next(
+            item for item in recommendations.json()["recommendations"]
+            if item["topic"] == topic
+        )
+        assert recommendation["status"] == "repeat_theory"
+        assert recommendation["accuracy_percent"] == 0
+
+        other_stats = client.get(
+            "/api/profile/stats",
+            headers=other_student["headers"],
+        )
+        assert other_stats.status_code == 200, other_stats.text
+        assert other_stats.json()["total_answered"] == 0
+        assert other_stats.json()["subjects"] == []
+
+
+
+
+def test_mock_exam_blocks_incomplete_or_wrong_answer_format_bank(tmp_path, monkeypatch):
+    structure = tmp_path / "exam_structure.json"
+    structure.write_text(json.dumps({
+        "subjects": {"russian": {"exam_numbers": [
+            {"exam_number": 77, "answer_type": "matching"},
+            {"exam_number": 78, "answer_type": "short"},
+        ]}}
+    }), encoding="utf-8")
+    monkeypatch.setattr(mock_exams_routes, "EXAM_STRUCTURE_PATH", structure)
+
+    with TestClient(app) as client:
+        student = register_and_login(client, "student")
+        with get_connection() as connection:
+            connection.execute(
+                """
+                INSERT INTO tasks (
+                    subject_code, topic, question, answer, task_type,
+                    exam_number, variant_label, is_active
+                )
+                VALUES ('russian', 'Тестовая тема', 'Тестовое условие', 'ответ',
+                        'text', 77, 'Неполный вариант', 1)
+                """
+            )
+
+        catalog = client.get(
+            "/api/mock-exams/russian",
+            headers=student["headers"],
+        )
+        assert catalog.status_code == 200, catalog.text
+        payload = catalog.json()
+        assert payload["bank_is_complete"] is False
+        assert payload["missing_numbers"] == [77, 78]
+        preset = next(item for item in payload["presets"] if item["variant_label"] == "Неполный вариант")
+        assert preset["is_complete"] is False
+        assert preset["missing_numbers"] == [77, 78]
+
+        generated = client.post(
+            "/api/mock-exams/russian/generate",
+            headers=student["headers"],
+            json={"mode": "bank_mix"},
+        )
+        assert generated.status_code == 409, generated.text
+        assert generated.json()["detail"]["missing_numbers"] == [77, 78]
+
+
+
+def test_first_incorrect_answer_gets_hint_even_after_a_correct_attempt():
+    with TestClient(app) as client:
+        student = register_and_login(client, "student")
+        with sqlite3.connect(DB_PATH) as connection:
+            cursor = connection.execute(
+                """
+                INSERT INTO tasks (
+                    subject_code, topic, question, answer, task_type,
+                    hint, explanation, checking_config_json, is_active
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+                """,
+                (
+                    "russian", f"Тема первой ошибки {uuid4().hex[:8]}",
+                    "Сколько будет 6 × 7?", "42", "text",
+                    "Подсказка", "Решение", json.dumps({
+                        "grading": {"mode": "exact", "max_score": 1},
+                        "correct_answer": "42",
+                    }),
+                ),
+            )
+            task_id = cursor.lastrowid
+
+        correct = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "42"},
+        )
+        assert correct.status_code == 200
+        assert correct.json()["status"] == "correct"
+
+        first_wrong = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "41"},
+        )
+        assert first_wrong.status_code == 200
+        assert first_wrong.json()["hint"] == "Подсказка"
+        assert "explanation" not in first_wrong.json()
+
+        second_wrong = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "43"},
+        )
+        assert second_wrong.status_code == 200
+        assert second_wrong.json()["explanation"] == "Решение"
+        assert "hint" not in second_wrong.json()
+
+
+def test_pending_fipi_submission_does_not_consume_first_wrong_hint(monkeypatch):
+    with TestClient(app) as client:
+        student = register_and_login(client, "student")
+        with sqlite3.connect(DB_PATH) as connection:
+            cursor = connection.execute(
+                """
+                INSERT INTO tasks (
+                    subject_code, topic, question, answer, task_type,
+                    hint, explanation, checking_config_json, is_active
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+                """,
+                (
+                    "russian", f"Тема pending {uuid4().hex[:8]}",
+                    "Введите ответ", "не используется", "text",
+                    "Подсказка после первой ошибки", "Полное решение",
+                    json.dumps({
+                        "grading": {"mode": "fipi_remote", "max_score": 1},
+                        "fipi_guid": "GUID",
+                        "fipi_project": "PROJECT",
+                    }),
+                ),
+            )
+            task_id = cursor.lastrowid
+
+        monkeypatch.setattr(checking_routes, "check_fipi_remote", lambda *_args: None)
+        pending = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "candidate"},
+        )
+        assert pending.status_code == 200
+        assert pending.json()["status"] == "pending_review"
+
+        monkeypatch.setattr(checking_routes, "check_fipi_remote", lambda *_args: False)
+        first_wrong = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "different-candidate"},
+        )
+        assert first_wrong.status_code == 200
+        assert first_wrong.json()["status"] == "incorrect"
+        assert first_wrong.json()["hint"] == "Подсказка после первой ошибки"
+        assert "explanation" not in first_wrong.json()

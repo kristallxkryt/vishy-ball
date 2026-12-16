@@ -22,7 +22,7 @@ from fastapi import (
 from pydantic import BaseModel, Field
 
 from auth_routes import get_connection, get_current_user
-from checking_routes import grade_assignment_attempt
+from checking_routes import grade_assignment_attempt, prepare_assignment_grading
 
 
 router = APIRouter(
@@ -257,6 +257,23 @@ def require_student(user: dict):
         )
 
     return user
+
+def validate_single_exam_task_type(tasks):
+    """Reject teacher variants that mix official EGE positions or answer formats."""
+    exam_numbers = {task["exam_number"] for task in tasks}
+    task_types = {task["task_type"] for task in tasks}
+
+    if len(exam_numbers) != 1 or None in exam_numbers:
+        raise HTTPException(
+            status_code=400,
+            detail="Все задания варианта должны относиться к одному номеру ЕГЭ."
+        )
+    if len(task_types) != 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Все задания варианта должны иметь один тип ответа."
+        )
+
 
 
 def encode_answer(answer: Any) -> str:
@@ -746,7 +763,7 @@ def create_variant(
 
         tasks = conn.execute(
             f"""
-            SELECT id, subject_code
+            SELECT id, subject_code, task_type, exam_number
             FROM tasks
             WHERE id IN ({placeholders})
               AND is_active = 1
@@ -777,6 +794,9 @@ def create_variant(
                     "к предмету класса."
                 )
             )
+
+        # Одно назначение = один официальный номер ЕГЭ и один формат ответа.
+        validate_single_exam_task_type(tasks)
 
         created_at = now_iso()
 
@@ -1703,88 +1723,76 @@ def submit_assignment(
 ):
     require_student(current_user)
 
+    # First validate and snapshot the attempt without holding a write lock.
     with get_connection() as conn:
-        conn.execute("BEGIN IMMEDIATE")
-
         assignment = ensure_student_assignment(
-            conn,
-            assignment_id,
-            current_user["id"]
+            conn, assignment_id, current_user["id"]
         )
-
         attempt = get_student_attempt(
-            conn,
-            assignment_id,
-            current_user["id"]
+            conn, assignment_id, current_user["id"]
         )
-
         if attempt is None:
             raise HTTPException(
                 status_code=409,
                 detail="Вы ещё не начинали выполнение этой работы."
             )
-
         if attempt["status"] != "in_progress":
             raise HTTPException(
                 status_code=409,
-                detail=(
-                    "Эта работа уже отправлена. "
-                    "Повторная отправка запрещена."
-                )
+                detail="Эта работа уже отправлена. Повторная отправка запрещена."
             )
-
-        tasks = conn.execute(
-            """
-            SELECT task_id
-            FROM variant_tasks
-            WHERE variant_id = ?
-            ORDER BY position
-            """,
-            (assignment["variant_id"],)
+        task_rows = conn.execute(
+            "SELECT task_id FROM variant_tasks WHERE variant_id = ? ORDER BY position",
+            (assignment["variant_id"],),
         ).fetchall()
-
-        answered = conn.execute(
-            """
-            SELECT task_id
-            FROM assignment_answers
-            WHERE attempt_id = ?
-            """,
-            (attempt["id"],)
+        answered_rows = conn.execute(
+            "SELECT task_id FROM assignment_answers WHERE attempt_id = ?",
+            (attempt["id"],),
         ).fetchall()
-
-        answered_ids = {
-            row["task_id"]
-            for row in answered
-        }
-
+        answered_ids = {row["task_id"] for row in answered_rows}
         missing_tasks = [
-            row["task_id"]
-            for row in tasks
+            row["task_id"] for row in task_rows
             if row["task_id"] not in answered_ids
         ]
-
         if missing_tasks:
+            raise HTTPException(status_code=400, detail={
+                "message": "Нельзя завершить вариант: не на все задания сохранены ответы.",
+                "missing_task_ids": missing_tasks,
+                "missing_count": len(missing_tasks),
+            })
+        attempt_id = attempt["id"]
+        tasks_count = len(task_rows)
+
+    # Network checks (including FIPI) run outside SQLite's write transaction.
+    prepared_grading = prepare_assignment_grading(
+        assignment_attempt_id=attempt_id,
+        user_id=current_user["id"],
+    )
+
+    submitted_at = now_iso()
+    with get_connection() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+
+        assignment = ensure_student_assignment(
+            conn, assignment_id, current_user["id"]
+        )
+        attempt = get_student_attempt(
+            conn, assignment_id, current_user["id"]
+        )
+        if attempt is None or attempt["id"] != attempt_id:
+            raise HTTPException(status_code=409, detail="Попытка изменилась во время проверки.")
+        if attempt["status"] != "in_progress":
             raise HTTPException(
-                status_code=400,
-                detail={
-                    "message": (
-                        "Нельзя завершить вариант: "
-                        "не на все задания сохранены ответы."
-                    ),
-                    "missing_task_ids": missing_tasks,
-                    "missing_count": len(missing_tasks)
-                }
+                status_code=409,
+                detail="Эта работа уже отправлена. Повторная отправка запрещена."
             )
 
-        submitted_at = now_iso()
-
-        # Проверка всех сохранённых ответов.
-        # Функция находится в checking_routes.py.
-        grading_result = grade_assignment_attempt(
+        grade_assignment_attempt(
             conn=conn,
-            assignment_attempt_id=attempt["id"],
+            assignment_attempt_id=attempt_id,
             user_id=current_user["id"],
-            now=submitted_at
+            now=submitted_at,
+            prepared_results=prepared_grading,
         )
 
         cursor = conn.execute(
@@ -1795,37 +1803,27 @@ def submit_assignment(
             WHERE id = ?
               AND status = 'in_progress'
             """,
-            (
-                submitted_at,
-                attempt["id"]
-            )
+            (submitted_at, attempt_id),
         )
-
         if cursor.rowcount != 1:
-            raise HTTPException(
-                status_code=409,
-                detail="Работа уже была отправлена."
-            )
+            raise HTTPException(status_code=409, detail="Работа уже была отправлена.")
 
-        result_summary = get_attempt_result_summary(
-            conn,
-            attempt["id"]
-        )
+        result_summary = get_attempt_result_summary(conn, attempt_id)
 
     return {
         "message": "Работа успешно отправлена и передана на проверку.",
         "assignment_id": assignment_id,
-        "attempt_id": attempt["id"],
+        "attempt_id": attempt_id,
         "status": "submitted",
         "submitted_at": submitted_at,
         "answered_count": len(answered_ids),
-        "tasks_count": len(tasks),
+        "tasks_count": tasks_count,
         "grading": {
             "score": result_summary["score"],
             "max_score": result_summary["max_score"],
             "checked_count": result_summary["checked_count"],
-            "pending_review_count": result_summary["pending_review_count"]
-        }
+            "pending_review_count": result_summary["pending_review_count"],
+        },
     }
 
 

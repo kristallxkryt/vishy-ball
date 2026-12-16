@@ -26,11 +26,6 @@ import json
 import math
 import sqlite3
 
-import truststore
-truststore.inject_into_ssl()
-
-import httpx
-
 from pathlib import Path
 from datetime import datetime, timezone
 from contextlib import contextmanager
@@ -40,6 +35,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from auth_routes import get_current_user, require_admin
+from fipi_remote import check_fipi_remote
 
 
 router = APIRouter(
@@ -144,7 +140,8 @@ def init_checking_db():
                 "review_comment",
                 "reviewed_at",
                 "reviewed_by",
-                "assignment_attempt_id"
+                "assignment_attempt_id",
+                "mock_exam_attempt_id"
             ]
 
             select_extras = [
@@ -168,7 +165,8 @@ def init_checking_db():
                     review_comment,
                     reviewed_at,
                     reviewed_by,
-                    assignment_attempt_id
+                    assignment_attempt_id,
+                    mock_exam_attempt_id
                 )
                 SELECT
                     id,
@@ -204,7 +202,8 @@ def init_checking_db():
             "assignment_attempt_id": (
                 "INTEGER REFERENCES assignment_attempts(id) "
                 "ON DELETE CASCADE"
-            )
+            ),
+            "mock_exam_attempt_id": "INTEGER"
         }
 
         for name, definition in migrations.items():
@@ -229,6 +228,10 @@ def init_checking_db():
         conn.execute("""
             CREATE INDEX IF NOT EXISTS idx_attempts_assignment
             ON task_attempts(assignment_attempt_id)
+        """)
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_attempts_mock_exam
+            ON task_attempts(mock_exam_attempt_id)
         """)
 
         # Одно задание может быть проверено только один раз
@@ -454,70 +457,6 @@ def get_grading_config(config: dict) -> dict:
         "max_score": float(max_score),
         "mode": mode
     }
-
-
-def check_fipi_remote(config: dict, submitted: Any) -> bool | None:
-    """Ask FIPI to validate one short answer; never retrieve or guess its key.
-
-    Returns True/False for FIPI's explicit correct/incorrect statuses, or None
-    when the official service is unavailable or returns an unknown status.
-    TLS verification stays enabled. No answer is sent for manual/long-text tasks.
-    """
-    guid = str(config.get("fipi_guid", "")).strip()
-    project = str(config.get("fipi_project", "")).strip()
-    if not guid or not project or not isinstance(submitted, str):
-        return None
-    if not submitted.strip() or len(submitted) > 10000:
-        raise HTTPException(status_code=422, detail="Некорректный краткий ответ.")
-
-    base_url = "https://ege.fipi.ru/bank/"
-    headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/120.0.0.0 Safari/537.36"
-        ),
-        "Accept-Language": "ru-RU,ru;q=0.9",
-    }
-    try:
-        with httpx.Client(
-            base_url=base_url,
-            headers=headers,
-            timeout=httpx.Timeout(12.0, connect=6.0),
-            follow_redirects=True,
-            verify=True,
-        ) as client:
-            page = client.get(
-                "questions.php",
-                params={"proj": project, "page": 0, "pagesize": 10},
-            )
-            page.raise_for_status()
-            fields = {
-                "guid": (None, guid),
-                "answer": (None, submitted),
-                "ajax": (None, "1"),
-                "proj": (None, project),
-            }
-            response = client.post(
-                "solve.php",
-                files=fields,
-                headers={
-                    "Referer": str(page.url),
-                    "Origin": "https://ege.fipi.ru",
-                },
-            )
-            response.raise_for_status()
-            status = response.content.decode("cp1251", errors="replace").strip()
-    except (httpx.HTTPError, UnicodeError):
-        return None
-
-    # FIPI solve.php status codes: 3 = correct, 2 = incorrect.
-    # Unknown statuses remain pending; never infer correctness.
-    if status == "3":
-        return True
-    if status == "2":
-        return False
-    return None
 
 
 def is_fully_correct(score: float, max_score: float) -> bool:
@@ -791,6 +730,61 @@ def calculate_rule_score(
 # CHECK ONE ANSWER
 # =========================================================
 
+
+def encode_fipi_answer(task_type: str, submitted: Any, config: dict) -> str:
+    """Encode structured UI answers exactly as the FIPI form expects."""
+    encoding = config.get("fipi_answer_encoding", "raw_text")
+    controls = config.get("fipi_controls", [])
+
+    if not isinstance(controls, list) or any(not isinstance(item, dict) for item in controls):
+        raise HTTPException(status_code=500, detail="Некорректная схема ответа ФИПИ.")
+
+    if encoding == "raw_text":
+        if not isinstance(submitted, str):
+            raise HTTPException(status_code=422, detail="Для этого задания нужен текстовый ответ.")
+        return submitted
+
+    if encoding == "binary_mask":
+        if task_type == "single_choice":
+            if not isinstance(submitted, str) or not submitted:
+                raise HTTPException(status_code=422, detail="Выбери один вариант ответа.")
+            selected = {submitted}
+        elif task_type == "multiple_choice":
+            if not isinstance(submitted, list) or not submitted or not all(isinstance(item, str) for item in submitted):
+                raise HTTPException(status_code=422, detail="Выбери один или несколько вариантов ответа.")
+            if len(submitted) != len(set(submitted)):
+                raise HTTPException(status_code=422, detail="В ответе есть повторяющиеся варианты.")
+            selected = set(submitted)
+        else:
+            raise HTTPException(status_code=500, detail="Тип выбора ФИПИ не совпадает с форматом ответа.")
+
+        allowed = {str(control.get("id", "")) for control in controls}
+        if not allowed or "" in allowed or not selected.issubset(allowed):
+            raise HTTPException(status_code=422, detail="Выбранный вариант отсутствует в исходной форме ФИПИ.")
+        return "".join("1" if str(control["id"]) in selected else "0" for control in controls)
+
+    if encoding == "concatenated_select_values":
+        if not isinstance(submitted, dict) or not all(isinstance(key, str) and isinstance(value, str) for key, value in submitted.items()):
+            raise HTTPException(status_code=422, detail="Заполни все поля соответствия.")
+        names = [str(control.get("name", "")) for control in controls]
+        if not names or any(not name for name in names) or set(submitted) != set(names):
+            raise HTTPException(status_code=422, detail="Заполни каждый пункт соответствия ровно один раз.")
+        encoded = []
+        for control in controls:
+            name = str(control["name"])
+            value = submitted[name]
+            allowed_values = {
+                str(option.get("value", ""))
+                for option in control.get("options", [])
+                if isinstance(option, dict)
+            }
+            if not value or value not in allowed_values:
+                raise HTTPException(status_code=422, detail=f"Недопустимый вариант соответствия для поля {name}.")
+            encoded.append(value)
+        return "".join(encoded)
+
+    raise HTTPException(status_code=500, detail="Неизвестный формат ответа ФИПИ.")
+
 def evaluate_answer(task, submitted: Any):
     """
     Возвращает результат проверки.
@@ -845,7 +839,8 @@ def evaluate_answer(task, submitted: Any):
         score = max_score if correct else 0.0
 
     elif grading["mode"] == "fipi_remote":
-        correct = check_fipi_remote(config, submitted)
+        fipi_answer = encode_fipi_answer(task_type, submitted, config)
+        correct = check_fipi_remote(config, fipi_answer)
         if correct is None:
             return {
                 "status": "pending_review",
@@ -974,69 +969,59 @@ def check_answer(
     current_user=Depends(get_current_user)
 ):
     user_id = current_user["id"]
+
+    # Do not keep a SQLite write transaction open while contacting FIPI.
+    with get_connection() as conn:
+        task_snapshot = get_task_for_checking(conn, data.task_id)
+        snapshot = dict(task_snapshot)
+
+    result = evaluate_answer(snapshot, data.answer)
     now = now_iso()
 
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
-
-        task = get_task_for_checking(
-            conn,
-            data.task_id
+        task = get_task_for_checking(conn, data.task_id)
+        fields_to_compare = (
+            "subject_code", "topic", "answer", "hint", "explanation",
+            "task_type", "checking_config_json",
         )
+        if any(task[field] != snapshot[field] for field in fields_to_compare):
+            raise HTTPException(
+                status_code=409,
+                detail="Настройки задания изменились во время проверки. Отправьте ответ ещё раз.",
+            )
 
-        result = evaluate_answer(
-            task,
-            data.answer
-        )
-
-        attempt_number = get_next_attempt_number(
-            conn,
-            user_id,
-            data.task_id
-        )
-
+        wrong_attempts_before = conn.execute("""
+            SELECT COUNT(*) AS total
+            FROM task_attempts
+            WHERE user_id = ?
+              AND task_id = ?
+              AND assignment_attempt_id IS NULL
+              AND status IN ('checked', 'reviewed')
+              AND is_correct = 0
+        """, (user_id, data.task_id)).fetchone()["total"]
+        attempt_number = get_next_attempt_number(conn, user_id, data.task_id)
         submitted_answer = (
-            data.answer
-            if isinstance(data.answer, str)
+            data.answer if isinstance(data.answer, str)
             else serialize_answer(data.answer)
         )
-
         cursor = conn.execute("""
             INSERT INTO task_attempts (
-                user_id,
-                task_id,
-                submitted_answer,
-                is_correct,
-                attempt_number,
-                created_at,
-                status,
-                score,
-                max_score,
+                user_id, task_id, submitted_answer, is_correct,
+                attempt_number, created_at, status, score, max_score,
                 assignment_attempt_id
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
         """, (
-            user_id,
-            data.task_id,
-            submitted_answer,
-            result["is_correct"],
-            attempt_number,
-            now,
-            result["status"],
-            result["score"],
-            result["max_score"]
+            user_id, data.task_id, submitted_answer, result["is_correct"],
+            attempt_number, now, result["status"], result["score"],
+            result["max_score"],
         ))
-
         attempt_id = cursor.lastrowid
 
         if result["status"] == "checked":
             update_progress(
-                conn,
-                user_id,
-                task,
-                result["score"],
-                result["max_score"],
-                now
+                conn, user_id, task, result["score"], result["max_score"], now
             )
 
     if result["status"] == "pending_review":
@@ -1047,39 +1032,29 @@ def check_answer(
             "score": None,
             "max_score": result["max_score"],
             "attempt": attempt_number,
-            "message": (
-                "Ответ отправлен и ожидает проверки."
-            )
+            "message": "Ответ сохранён. ФИПИ временно не подтвердил результат; проверку можно повторить позже.",
         }
 
     correct = bool(result["is_correct"])
-
     response = {
         "status": "correct" if correct else "incorrect",
         "attempt_id": attempt_id,
         "is_correct": correct,
         "score": result["score"],
         "max_score": result["max_score"],
-        "attempt": attempt_number
+        "attempt": attempt_number,
     }
-
     if correct:
         response["message"] = "Правильно! Отличная работа."
-
-    elif attempt_number == 1:
+    elif wrong_attempts_before == 0:
         response["message"] = "Ответ неверный. Попробуй ещё раз."
-        response["hint"] = (
-            task["hint"]
-            or "Попробуй внимательно разобрать условие."
-        )
-
+        response["hint"] = task["hint"] or "Попробуй внимательно разобрать условие."
     else:
         response["message"] = "Ответ снова неверный. Изучи решение."
         response["explanation"] = (
             task["explanation"]
             or "Подробное объяснение для этого задания пока не добавлено."
         )
-
     return response
 
 
@@ -1153,9 +1128,70 @@ def finalize_assignment_attempt(
             """, (assignment_attempt_id,))
 
 
+def prepare_assignment_grading(assignment_attempt_id: int, user_id: int):
+    """Read answers and evaluate them before opening the write transaction.
+
+    FIPI network requests may take several seconds. Keeping them outside the
+    SQLite write transaction prevents one student's exam from locking writes
+    for the entire application.
+    """
+    with get_connection() as conn:
+        attempt = get_assignment_attempt_for_checking(conn, assignment_attempt_id)
+        if attempt["student_id"] != user_id:
+            raise HTTPException(status_code=403, detail="Это не ваша попытка.")
+        if attempt["status"] != "in_progress":
+            raise HTTPException(status_code=409, detail="Эта попытка уже была отправлена.")
+
+        rows = conn.execute("""
+            SELECT vt.task_id, t.id, t.subject_code, t.topic, t.answer,
+                   t.hint, t.explanation, t.task_type, t.checking_config_json,
+                   ans.answer AS submitted_answer
+            FROM variant_tasks vt
+            JOIN tasks t ON t.id = vt.task_id
+            LEFT JOIN assignment_answers ans
+              ON ans.task_id = vt.task_id AND ans.attempt_id = ?
+            WHERE vt.variant_id = ?
+            ORDER BY vt.position
+        """, (assignment_attempt_id, attempt["variant_id"])).fetchall()
+
+        if not rows:
+            raise HTTPException(status_code=400, detail="В назначенном варианте нет заданий.")
+        missing = [row["task_id"] for row in rows if row["submitted_answer"] is None]
+        if missing:
+            raise HTTPException(status_code=400, detail={
+                "message": "Не на все задания сохранены ответы.",
+                "missing_task_ids": missing,
+                "missing_count": len(missing),
+            })
+        existing = conn.execute(
+            "SELECT COUNT(*) AS total FROM task_attempts WHERE assignment_attempt_id = ?",
+            (assignment_attempt_id,),
+        ).fetchone()["total"]
+        if existing:
+            raise HTTPException(status_code=409, detail="Ответы этой попытки уже переданы на проверку.")
+        snapshots = [dict(row) for row in rows]
+
+    prepared = []
+    for task in snapshots:
+        submitted = decode_assignment_answer(task["submitted_answer"])
+        result = evaluate_answer(task, submitted)
+        prepared.append({
+            "task_id": task["task_id"],
+            "submitted_answer": task["submitted_answer"],
+            "answer": task["answer"],
+            "subject_code": task["subject_code"],
+            "topic": task["topic"],
+            "task_type": task["task_type"],
+            "checking_config_json": task["checking_config_json"],
+            "result": result,
+        })
+    return prepared
+
+
 def process_assignment_submission(
     conn,
-    assignment_attempt_id: int
+    assignment_attempt_id: int,
+    prepared_results: list[dict] | None = None
 ):
     """
     Проверяет сохранённые ответы назначенного варианта
@@ -1244,16 +1280,34 @@ def process_assignment_submission(
 
     now = now_iso()
     created_attempts = []
+    prepared_by_id = {
+        item["task_id"]: item for item in (prepared_results or [])
+    }
+    if prepared_results is not None and set(prepared_by_id) != {
+        row["task_id"] for row in tasks
+    }:
+        raise HTTPException(status_code=409, detail="Состав варианта изменился во время проверки.")
 
     for task in tasks:
-        submitted = decode_assignment_answer(
-            task["submitted_answer"]
-        )
-
-        result = evaluate_answer(
-            task,
-            submitted
-        )
+        submitted = decode_assignment_answer(task["submitted_answer"])
+        if prepared_results is None:
+            result = evaluate_answer(task, submitted)
+        else:
+            prepared = prepared_by_id[task["task_id"]]
+            unchanged = (
+                prepared["submitted_answer"] == task["submitted_answer"]
+                and prepared["answer"] == task["answer"]
+                and prepared["subject_code"] == task["subject_code"]
+                and prepared["topic"] == task["topic"]
+                and prepared["task_type"] == task["task_type"]
+                and prepared["checking_config_json"] == task["checking_config_json"]
+            )
+            if not unchanged:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Ответ или настройки задания изменились во время проверки. Отправьте работу повторно.",
+                )
+            result = prepared["result"]
 
         attempt_number = get_next_attempt_number(
             conn,
@@ -1326,12 +1380,16 @@ def grade_assignment_attempt(
     conn,
     assignment_attempt_id: int,
     user_id: int,
-    now: str
+    now: str,
+    prepared_results: list[dict] | None = None
 ):
     """
-    Проверяет ответы назначенной попытки.
-    Вызывается из variants_routes.py внутри уже открытой транзакции.
-    Создаёт task_attempts и обновляет прогресс только один раз.
+    Сохраняет заранее проверенные ответы назначенной попытки.
+
+    Сетевые проверки ФИПИ выполняются в prepare_assignment_grading()
+    до открытия write-транзакции. Здесь повторно сверяется снимок
+    ответов и конфигурации, после чего атомарно создаются task_attempts
+    и обновляется прогресс ровно один раз.
     """
     attempt = get_assignment_attempt_for_checking(
         conn,
@@ -1352,7 +1410,8 @@ def grade_assignment_attempt(
 
     return process_assignment_submission(
         conn,
-        assignment_attempt_id
+        assignment_attempt_id,
+        prepared_results=prepared_results
     )
 
 
@@ -1365,96 +1424,62 @@ def submit_assignment_for_checking(
     assignment_attempt_id: int,
     current_user=Depends(get_current_user)
 ):
-    """
-    Внутренний этап завершения назначенной работы.
-
-    Основной маршрут отправки:
-    POST /api/assignments/{assignment_id}/submit
-
-    Этот маршрут оставлен для внутренней интеграции
-    и прямого завершения попытки через checking.
-    """
-
     if current_user["role"] != "student":
-        raise HTTPException(
-            status_code=403,
-            detail="Доступ разрешён только ученикам."
-        )
+        raise HTTPException(status_code=403, detail="Доступ разрешён только ученикам.")
 
     with get_connection() as conn:
-        conn.execute("BEGIN IMMEDIATE")
-
-        attempt = get_assignment_attempt_for_checking(
-            conn,
-            assignment_attempt_id
-        )
-
+        attempt = get_assignment_attempt_for_checking(conn, assignment_attempt_id)
         if attempt["student_id"] != current_user["id"]:
-            raise HTTPException(
-                status_code=403,
-                detail="Это не ваша попытка."
-            )
-
+            raise HTTPException(status_code=403, detail="Это не ваша попытка.")
         membership = conn.execute("""
-            SELECT 1
-            FROM class_members
-            WHERE class_id = ?
-              AND student_id = ?
-              AND status = 'active'
-        """, (
-            attempt["class_id"],
-            current_user["id"]
-        )).fetchone()
-
+            SELECT 1 FROM class_members
+            WHERE class_id = ? AND student_id = ? AND status = 'active'
+        """, (attempt["class_id"], current_user["id"])).fetchone()
         if membership is None:
-            raise HTTPException(
-                status_code=403,
-                detail="Вы больше не состоите в этом классе."
-            )
+            raise HTTPException(status_code=403, detail="Вы больше не состоите в этом классе.")
 
-        # Закрытие назначения запрещает новые попытки,
-        # но не мешает завершить уже начатую работу.
+    prepared_grading = prepare_assignment_grading(
+        assignment_attempt_id=assignment_attempt_id,
+        user_id=current_user["id"],
+    )
+
+    submitted_at = now_iso()
+    with get_connection() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        attempt = get_assignment_attempt_for_checking(conn, assignment_attempt_id)
+        if attempt["student_id"] != current_user["id"]:
+            raise HTTPException(status_code=403, detail="Это не ваша попытка.")
+        if attempt["status"] != "in_progress":
+            raise HTTPException(status_code=409, detail="Эта попытка уже была отправлена.")
+        membership = conn.execute("""
+            SELECT 1 FROM class_members
+            WHERE class_id = ? AND student_id = ? AND status = 'active'
+        """, (attempt["class_id"], current_user["id"])).fetchone()
+        if membership is None:
+            raise HTTPException(status_code=403, detail="Вы больше не состоите в этом классе.")
+
         created_attempts = process_assignment_submission(
-            conn,
-            assignment_attempt_id
+            conn, assignment_attempt_id, prepared_results=prepared_grading
         )
-
-        submitted_at = now_iso()
-
         cursor = conn.execute("""
             UPDATE assignment_attempts
-            SET status = 'submitted',
-                submitted_at = ?
-            WHERE id = ?
-              AND status = 'in_progress'
-        """, (
-            submitted_at,
-            assignment_attempt_id
-        ))
-
+            SET status = 'submitted', submitted_at = ?
+            WHERE id = ? AND status = 'in_progress'
+        """, (submitted_at, assignment_attempt_id))
         if cursor.rowcount != 1:
-            raise HTTPException(
-                status_code=409,
-                detail="Попытка уже была отправлена."
-            )
-
-        finalize_assignment_attempt(
-            conn,
-            assignment_attempt_id
-        )
-
-        final_status = conn.execute("""
-            SELECT status
-            FROM assignment_attempts
-            WHERE id = ?
-        """, (assignment_attempt_id,)).fetchone()["status"]
+            raise HTTPException(status_code=409, detail="Попытка уже была отправлена.")
+        finalize_assignment_attempt(conn, assignment_attempt_id)
+        final_status = conn.execute(
+            "SELECT status FROM assignment_attempts WHERE id = ?",
+            (assignment_attempt_id,),
+        ).fetchone()["status"]
 
     return {
         "message": "Работа отправлена на проверку.",
         "assignment_attempt_id": assignment_attempt_id,
         "status": final_status,
         "submitted_at": submitted_at,
-        "tasks": created_attempts
+        "tasks": created_attempts,
     }
 
 

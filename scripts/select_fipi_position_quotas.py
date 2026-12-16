@@ -24,9 +24,26 @@ def is_accepted_mapping(entry: dict, allowed_topics: dict[int, set[str]]) -> boo
         return False
     if topic not in allowed_topics[number]:
         return False
+    accepted_auto_methods = {
+        "unique_official_kes_code_position",
+        "official_fipi_page_position",
+        "official_literature_specification_task_form",
+        "official_math_basic_specification_task_form",
+        "official_math_profile_specification_task_form",
+        "official_math_specification_task_form",
+        "official_biology_specification_task_form",
+        "official_informatics_specification_task_form",
+        "official_russian_specification_task_form",
+        "official_physics_specification_task_form",
+        "official_chemistry_specification_task_form",
+        "official_history_specification_task_form",
+        "official_geography_specification_task_form",
+        "official_social_studies_specification_task_form",
+        "official_language_writing_task_form",
+    }
     auto = (
         entry.get("validation_status") == "auto_accepted_by_rule"
-        and entry.get("classification_method") == "unique_official_kes_code_position"
+        and entry.get("classification_method") in accepted_auto_methods
     )
     human = (
         entry.get("review_status") == "human_verified"
@@ -54,7 +71,10 @@ def build_quota_report(
             continue
         official_positions = subject_structures[subject].get("exam_numbers", [])
         allowed_topics = {
-            group["exam_number"]: set(str(topic).strip() for topic in group.get("topics", []) if str(topic).strip())
+            group["exam_number"]: {
+                *(str(topic).strip() for topic in group.get("topics", []) if str(topic).strip()),
+                *([str(group.get("title") or "").strip()] if str(group.get("title") or "").strip() else []),
+            }
             for group in official_positions
             if isinstance(group, dict)
             and isinstance(group.get("exam_number"), int)
@@ -114,20 +134,59 @@ def build_quota_report(
     }
 
 
+def completion_errors(report: dict, structure: dict) -> list[str]:
+    """Return every subject/official position that has fewer than its target."""
+    errors: list[str] = []
+    target = int(report.get("limit_per_position", 100))
+    expected_subjects = structure.get("subjects", {})
+    actual_subjects = report.get("subjects", {})
+    for subject, subject_data in sorted(expected_subjects.items()):
+        if subject not in actual_subjects:
+            errors.append(f"{subject}: no classification inventory")
+            continue
+        actual_positions = actual_subjects[subject].get("positions", {})
+        for position in subject_data.get("exam_numbers", []):
+            number = position.get("exam_number")
+            if not isinstance(number, int) or isinstance(number, bool):
+                continue
+            counts = actual_positions.get(str(number))
+            if counts is None:
+                errors.append(f"{subject} task {number}: missing from quota report")
+            elif int(counts.get("selected", 0)) < target:
+                errors.append(
+                    f"{subject} task {number}: {counts.get('selected', 0)}/{target} "
+                    f"(shortfall {counts.get('shortfall', target)})"
+                )
+    return errors
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Select up to N verified tasks per official EGE position.")
+    parser = argparse.ArgumentParser(description="Select exactly N verified tasks per official EGE position when available.")
     parser.add_argument("--classifications", type=Path, required=True)
     parser.add_argument("--structure", type=Path, default=Path("data/bank/exam_structure_2027.json"))
     parser.add_argument("--limit-per-position", type=int, default=100)
     parser.add_argument("--output", type=Path, default=Path("fipi-position-quota.json"))
+    parser.add_argument(
+        "--require-complete",
+        action="store_true",
+        help="Exit with status 2 unless every official position in every subject has the full quota.",
+    )
     args = parser.parse_args()
     if args.limit_per_position < 1:
         parser.error("--limit-per-position must be positive")
+    structure = read_json(args.structure)
     report = build_quota_report(
         read_json(args.classifications),
-        read_json(args.structure),
+        structure,
         args.limit_per_position,
     )
+    errors = completion_errors(report, structure)
+    report["completion"] = {
+        "target_per_position": args.limit_per_position,
+        "complete": not errors,
+        "shortfall_count": len(errors),
+        "shortfalls": errors,
+    }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     totals = {
@@ -141,7 +200,12 @@ def main() -> int:
         ),
         "sqlite_modified": False,
     }
+    totals["complete"] = not errors
+    totals["shortfall_positions"] = len(errors)
     print(json.dumps(totals, ensure_ascii=False, indent=2))
+    if args.require_complete and errors:
+        print("INCOMPLETE: every listed position must contain the full verified quota.")
+        return 2
     return 0
 
 

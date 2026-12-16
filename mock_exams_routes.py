@@ -8,6 +8,7 @@ mock_exams_routes.py
 import json
 import random
 import sqlite3
+from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any
 
@@ -23,6 +24,7 @@ from checking_routes import (
 )
 
 router = APIRouter(prefix="/api/mock-exams", tags=["Пробные экзамены"])
+EXAM_STRUCTURE_PATH = Path(__file__).resolve().parent / "data" / "bank" / "exam_structure_2027.json"
 
 
 def now_iso() -> str:
@@ -195,6 +197,40 @@ def serialize_attempt(conn, attempt):
     }
 
 
+def get_official_exam_positions(subject_code: str) -> list[dict]:
+    """Load reviewed official EGE positions in their exam order."""
+    try:
+        catalog = json.loads(EXAM_STRUCTURE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    subject = catalog.get("subjects", {}).get(subject_code, {})
+    result = []
+    for item in subject.get("exam_numbers", []):
+        try:
+            number = int(item["exam_number"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        result.append({
+            "exam_number": number,
+            "answer_type": str(item.get("answer_type", "short")),
+            "title": str(item.get("title") or f"Задание №{number}"),
+        })
+    return sorted(result, key=lambda item: item["exam_number"])
+
+
+def task_matches_exam_position(task, expected_answer_type: str) -> bool:
+    """Match the bank's task format to the official answer format."""
+    task_type = task["task_type"] or "text"
+    allowed_types = {
+        "short": {"text", "multiple_choice", "ordering"},
+        "extended": {"long_text"},
+        "matching": {"matching"},
+        "single_choice": {"single_choice"},
+    }
+    expected = allowed_types.get(expected_answer_type)
+    return expected is not None and task_type in expected
+
+
 @router.get("/{subject_code}")
 def get_mock_exam_catalog(subject_code: str, current_user=Depends(get_current_user)):
     require_student(current_user)
@@ -207,14 +243,11 @@ def get_mock_exam_catalog(subject_code: str, current_user=Depends(get_current_us
         if subject is None:
             raise HTTPException(status_code=404, detail="Предмет не найден.")
         labels = conn.execute("""
-            SELECT variant_label, COUNT(DISTINCT exam_number) AS numbers_count,
-                   COUNT(*) AS tasks_count, MIN(id) AS first_task
+            SELECT DISTINCT variant_label
             FROM tasks
             WHERE subject_code = ? AND is_active = 1
               AND exam_number IS NOT NULL AND variant_label IS NOT NULL
               AND TRIM(variant_label) != ''
-            GROUP BY variant_label
-            HAVING COUNT(DISTINCT exam_number) >= 2
             ORDER BY variant_label
         """, (code,)).fetchall()
         numbers = conn.execute("""
@@ -230,23 +263,72 @@ def get_mock_exam_catalog(subject_code: str, current_user=Depends(get_current_us
             WHERE user_id = ? AND subject_code = ?
             ORDER BY id DESC
         """, (current_user["id"], code)).fetchall()
+        preset_numbers = {}
+        for label_row in labels:
+            label = label_row["variant_label"]
+            rows = conn.execute("""
+                SELECT exam_number, task_type, COUNT(*) AS tasks_count
+                FROM tasks
+                WHERE subject_code = ? AND is_active = 1 AND variant_label = ?
+                  AND exam_number IS NOT NULL
+                GROUP BY exam_number, task_type ORDER BY exam_number
+            """, (code, label)).fetchall()
+            preset_numbers[label] = [dict(row) for row in rows]
+        bank_type_rows = conn.execute("""
+            SELECT exam_number, task_type, COUNT(*) AS tasks_count
+            FROM tasks
+            WHERE subject_code = ? AND is_active = 1 AND exam_number IS NOT NULL
+            GROUP BY exam_number, task_type
+        """, (code,)).fetchall()
+
+    official = get_official_exam_positions(code)
+    official_numbers = [item["exam_number"] for item in official]
+    required_numbers = official_numbers or [int(row["exam_number"]) for row in numbers]
+    expected_types = {item["exam_number"]: item["answer_type"] for item in official}
+    valid_bank_numbers = {
+        int(row["exam_number"])
+        for row in bank_type_rows
+        if int(row["exam_number"]) in expected_types
+        and task_matches_exam_position(row, expected_types[int(row["exam_number"])])
+    }
+    available_map = {int(row["exam_number"]): int(row["tasks_count"]) for row in numbers}
+    missing_numbers = [number for number in required_numbers if number not in valid_bank_numbers]
+
+    presets = []
+    for label, rows in preset_numbers.items():
+        grouped = {
+            int(row["exam_number"]): int(row["tasks_count"])
+            for row in rows
+            if int(row["exam_number"]) in expected_types
+            and task_matches_exam_position(row, expected_types[int(row["exam_number"])])
+        }
+        missing = [number for number in required_numbers if number not in grouped]
+        presets.append({
+            "variant_label": label,
+            "numbers_count": len(grouped),
+            "tasks_count": sum(grouped.values()),
+            "missing_numbers": missing,
+            "is_complete": bool(official_numbers) and not missing,
+        })
+
     return {
         "subject_code": code,
         "subject_name": subject["name"],
+        "official_numbers": required_numbers,
         "available_numbers": [
             {"exam_number": row["exam_number"], "tasks_count": row["tasks_count"]}
             for row in numbers
         ],
-        "presets": [
-            {
-                "variant_label": row["variant_label"],
-                "numbers_count": row["numbers_count"],
-                "tasks_count": row["tasks_count"],
-            }
-            for row in labels
-        ],
+        "missing_numbers": missing_numbers,
+        "bank_is_complete": bool(official_numbers) and not missing_numbers,
+        "presets": presets,
         "history": [dict(row) for row in history],
-        "notice": "Состав определяется содержимым банка. Пока официальная спецификация предмета не привязана к банку, сборный вариант не считается гарантированно полным экзаменом."
+        "notice": (
+            "Полный вариант доступен только при наличии всех официальных номеров ЕГЭ "
+            "и подходящих форматов ответа. Неполные наборы не выдаются за полноценный экзамен."
+            if official else
+            "Для предмета пока нет подтверждённой структуры ЕГЭ-2027. Полный экзамен не создаётся."
+        ),
     }
 
 
@@ -260,6 +342,16 @@ def generate_mock_exam(
     code = subject_code.strip().lower()
     if data.mode == "preset" and not data.variant_label:
         raise HTTPException(status_code=422, detail="Для готового варианта укажи его название.")
+
+    official = get_official_exam_positions(code)
+    if not official:
+        raise HTTPException(
+            status_code=409,
+            detail="Для предмета нет подтверждённой официальной структуры экзамена.",
+        )
+    required_numbers = [item["exam_number"] for item in official]
+    expected_types = {item["exam_number"]: item["answer_type"] for item in official}
+
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
         subject = conn.execute(
@@ -268,24 +360,80 @@ def generate_mock_exam(
         ).fetchone()
         if subject is None:
             raise HTTPException(status_code=404, detail="Предмет не найден.")
+
         if data.mode == "preset":
             rows = conn.execute("""
-                SELECT id, exam_number
+                SELECT id, exam_number, task_type
                 FROM tasks
                 WHERE subject_code = ? AND is_active = 1
                   AND exam_number IS NOT NULL AND variant_label = ?
                 ORDER BY exam_number, id
             """, (code, data.variant_label)).fetchall()
-            # У одного номера в пределах метки берём одно задание, без смешения вариантов.
-            chosen = {}
+            grouped = {}
             for row in rows:
-                chosen.setdefault(row["exam_number"], row["id"])
-            task_ids = [chosen[n] for n in sorted(chosen)]
+                number = int(row["exam_number"])
+                if number in expected_types and task_matches_exam_position(row, expected_types[number]):
+                    grouped.setdefault(number, []).append(row["id"])
+            missing = [number for number in required_numbers if number not in grouped]
+            if missing:
+                raise HTTPException(
+                    status_code=409,
+                    detail={
+                        "message": "Готовый вариант неполный или содержит неверный тип ответа.",
+                        "missing_numbers": missing,
+                    },
+                )
+            task_ids = [grouped[number][0] for number in required_numbers]
             label = data.variant_label
             mode = "preset"
         else:
+            # The shuffled fallback is unlocked only after every complete,
+            # prebuilt variant for this subject has been submitted by this user.
+            labels = conn.execute("""
+                SELECT DISTINCT variant_label
+                FROM tasks
+                WHERE subject_code = ? AND is_active = 1
+                  AND variant_label IS NOT NULL AND TRIM(variant_label) != ''
+            """, (code,)).fetchall()
+            ready_labels = []
+            for label_row in labels:
+                preset_rows = conn.execute("""
+                    SELECT exam_number, task_type
+                    FROM tasks
+                    WHERE subject_code = ? AND is_active = 1 AND variant_label = ?
+                      AND exam_number IS NOT NULL
+                """, (code, label_row["variant_label"])).fetchall()
+                covered = {
+                    int(row["exam_number"])
+                    for row in preset_rows
+                    if int(row["exam_number"]) in expected_types
+                    and task_matches_exam_position(row, expected_types[int(row["exam_number"])])
+                }
+                if all(number in covered for number in required_numbers):
+                    ready_labels.append(label_row["variant_label"])
+
+            if ready_labels:
+                completed = {
+                    row["variant_label"]
+                    for row in conn.execute("""
+                        SELECT DISTINCT variant_label
+                        FROM mock_exam_attempts
+                        WHERE user_id = ? AND subject_code = ?
+                          AND mode = 'preset' AND status = 'submitted'
+                    """, (current_user["id"], code)).fetchall()
+                }
+                remaining = [label for label in ready_labels if label not in completed]
+                if remaining:
+                    raise HTTPException(
+                        status_code=409,
+                        detail={
+                            "message": "Сначала пройди все готовые пробные варианты.",
+                            "remaining_presets": remaining,
+                        },
+                    )
+
             rows = conn.execute("""
-                SELECT id, exam_number
+                SELECT id, exam_number, task_type
                 FROM tasks
                 WHERE subject_code = ? AND is_active = 1
                   AND exam_number IS NOT NULL
@@ -293,17 +441,22 @@ def generate_mock_exam(
             """, (code,)).fetchall()
             groups = {}
             for row in rows:
-                groups.setdefault(row["exam_number"], []).append(row["id"])
-            if len(groups) < 2:
+                number = int(row["exam_number"])
+                if number in expected_types and task_matches_exam_position(row, expected_types[number]):
+                    groups.setdefault(number, []).append(row["id"])
+            missing = [number for number in required_numbers if number not in groups]
+            if missing:
                 raise HTTPException(
                     status_code=409,
-                    detail="Для сборного варианта нужно не менее двух разных номеров заданий в банке."
+                    detail={
+                        "message": "Банк пока не содержит задание каждого официального номера и нужного формата ответа.",
+                        "missing_numbers": missing,
+                    },
                 )
-            task_ids = [random.choice(groups[number]) for number in sorted(groups)]
+            task_ids = [random.choice(groups[number]) for number in required_numbers]
             label = None
             mode = "bank_mix"
-        if len(task_ids) < 2:
-            raise HTTPException(status_code=409, detail="В банке пока недостаточно заданий для варианта.")
+
         created = now_iso()
         cur = conn.execute("""
             INSERT INTO mock_exam_attempts
@@ -372,6 +525,47 @@ def save_mock_exam_answer(
 @router.post("/attempts/{attempt_id}/submit")
 def submit_mock_exam(attempt_id: int, current_user=Depends(get_current_user)):
     require_student(current_user)
+
+    # Read a stable snapshot first. FIPI network requests must never run while
+    # a SQLite write transaction is holding the database lock.
+    with get_connection() as conn:
+        attempt = get_attempt_or_404(conn, attempt_id, current_user["id"])
+        if attempt["status"] != "in_progress":
+            raise HTTPException(status_code=409, detail="Этот вариант уже отправлен.")
+        rows = conn.execute("""
+            SELECT mt.task_id, mt.answer_json, t.*
+            FROM mock_exam_attempt_tasks mt
+            JOIN tasks t ON t.id = mt.task_id
+            WHERE mt.attempt_id = ?
+            ORDER BY mt.position
+        """, (attempt_id,)).fetchall()
+        if not rows:
+            raise HTTPException(status_code=409, detail="Пробный вариант не содержит заданий.")
+        missing = [row["task_id"] for row in rows if row["answer_json"] is None]
+        if missing:
+            raise HTTPException(
+                status_code=409,
+                detail={"message": "Ответь на все задания перед завершением.", "missing_count": len(missing)}
+            )
+        snapshots = [dict(row) for row in rows]
+
+    prepared = []
+    for task in snapshots:
+        submitted = json.loads(task["answer_json"])
+        prepared.append({
+            "task_id": task["task_id"],
+            "answer_json": task["answer_json"],
+            "subject_code": task["subject_code"],
+            "topic": task["topic"],
+            "answer": task["answer"],
+            "hint": task["hint"],
+            "explanation": task["explanation"],
+            "task_type": task["task_type"],
+            "checking_config_json": task["checking_config_json"],
+            "result": evaluate_answer(task, submitted),
+        })
+
+    # Revalidate and persist in a short atomic write transaction.
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
         attempt = get_attempt_or_404(conn, attempt_id, current_user["id"])
@@ -384,21 +578,31 @@ def submit_mock_exam(attempt_id: int, current_user=Depends(get_current_user)):
             WHERE mt.attempt_id = ?
             ORDER BY mt.position
         """, (attempt_id,)).fetchall()
-        if not rows:
-            raise HTTPException(status_code=409, detail="Вариант не содержит заданий.")
-        missing = [row["task_id"] for row in rows if row["answer_json"] is None]
-        if missing:
-            raise HTTPException(
-                status_code=409,
-                detail={"message": "Ответь на все задания перед завершением.", "missing_count": len(missing)}
-            )
+        prepared_by_id = {item["task_id"]: item for item in prepared}
+        if not rows or {row["task_id"] for row in rows} != set(prepared_by_id):
+            raise HTTPException(status_code=409, detail="Состав варианта изменился во время проверки.")
         total_score = 0.0
         max_score = 0.0
         pending = 0
         now = now_iso()
         for row in rows:
-            submitted = json.loads(row["answer_json"])
-            result = evaluate_answer(row, submitted)
+            item = prepared_by_id[row["task_id"]]
+            unchanged = (
+                item["answer_json"] == row["answer_json"]
+                and item["subject_code"] == row["subject_code"]
+                and item["topic"] == row["topic"]
+                and item["answer"] == row["answer"]
+                and item["hint"] == row["hint"]
+                and item["explanation"] == row["explanation"]
+                and item["task_type"] == row["task_type"]
+                and item["checking_config_json"] == row["checking_config_json"]
+            )
+            if not unchanged:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Ответ или настройки задания изменились во время проверки. Отправьте вариант повторно.",
+                )
+            result = item["result"]
             if result["score"] is not None:
                 total_score += float(result["score"])
             if result["max_score"] is not None:
@@ -406,7 +610,6 @@ def submit_mock_exam(attempt_id: int, current_user=Depends(get_current_user)):
             if result["status"] == "pending_review":
                 pending += 1
             task_attempt_number = get_next_attempt_number(conn, current_user["id"], row["task_id"])
-            stored_answer = row["answer_json"]
             conn.execute("""
                 INSERT INTO task_attempts (
                     user_id, task_id, submitted_answer, is_correct, attempt_number,
@@ -414,7 +617,7 @@ def submit_mock_exam(attempt_id: int, current_user=Depends(get_current_user)):
                 )
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
             """, (
-                current_user["id"], row["task_id"], stored_answer,
+                current_user["id"], row["task_id"], row["answer_json"],
                 result["is_correct"], task_attempt_number, now,
                 result["status"], result["score"], result["max_score"]
             ))
@@ -428,7 +631,7 @@ def submit_mock_exam(attempt_id: int, current_user=Depends(get_current_user)):
             UPDATE mock_exam_attempts
             SET status = 'submitted', submitted_at = ?, score = ?,
                 max_score = ?, pending_review_count = ?
-            WHERE id = ?
+            WHERE id = ? AND status = 'in_progress'
         """, (now, round(total_score, 2), round(max_score, 2), pending, attempt_id))
         updated = get_attempt_or_404(conn, attempt_id, current_user["id"])
         payload = serialize_attempt(conn, updated)

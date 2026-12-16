@@ -62,10 +62,14 @@ def get_user_or_404(conn, user_id: int):
 
 
 def serialize_user(user):
+    email = user["email"]
+    if email and email.casefold().endswith("@accounts.invalid"):
+        email = None
+
     return {
         "id": user["id"],
         "username": user["username"],
-        "email": user["email"],
+        "email": email,
         "created_at": user["created_at"],
         "role": user["role"],
         "is_active": bool(user["is_active"])

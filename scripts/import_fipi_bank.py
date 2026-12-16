@@ -98,6 +98,132 @@ def _condition_text(cell: Tag) -> tuple[str, list[dict[str, str]]]:
     return text.strip(), media
 
 
+
+def _parse_fipi_interaction(block: Tag) -> tuple[dict, list[dict] | dict]:
+    """Extract the actual answer controls and their FIPI serialization order."""
+    form = block.find("form")
+    if not isinstance(form, Tag):
+        return {"kind": "unknown", "answer_encoding": "unknown", "controls": [], "form_present": False}, []
+
+    controls: list[dict] = []
+    options: list[dict] = []
+    matching_left: list[dict] = []
+    matching_right: dict[str, dict] = {}
+    answer_table = form.find("table", class_="answer-table")
+    answer_labels = []
+    if isinstance(answer_table, Tag):
+        first_row = answer_table.find("tr")
+        if isinstance(first_row, Tag):
+            answer_labels = [
+                cell.get_text(" ", strip=True)
+                for cell in first_row.find_all(["td", "th"], recursive=False)
+            ]
+
+    visible_types: set[str] = set()
+    select_index = 0
+    for node in form.find_all(["input", "select", "textarea"]):
+        name = str(node.get("name", "")).strip()
+        if not name or name == "guid":
+            continue
+        tag_name = node.name.lower()
+        input_type = str(node.get("type", "select" if tag_name == "select" else tag_name)).lower()
+        if input_type == "hidden":
+            continue
+
+        control = {"name": name, "type": input_type}
+        if tag_name == "select":
+            label = answer_labels[select_index] if select_index < len(answer_labels) else name
+            select_index += 1
+            select_options = []
+            for option in node.find_all("option"):
+                value = str(option.get("value", option.get_text(" ", strip=True))).strip()
+                if not value:
+                    continue
+                option_label = option.get_text(" ", strip=True) or value
+                if value == "0" and option_label.strip().casefold() in {"—", "-", "выберите", "выберите вариант"}:
+                    continue
+                select_options.append({"value": value, "label": option_label})
+                matching_right.setdefault(value, {"id": value, "label": option_label})
+            if not select_options:
+                return {"kind": "unknown", "answer_encoding": "unknown", "controls": [], "form_present": True}, []
+            control["options"] = select_options
+            control["label"] = label
+            controls.append(control)
+            matching_left.append({"id": name, "label": label})
+            visible_types.add("select")
+            continue
+
+        if input_type in {"checkbox", "radio"}:
+            value = str(node.get("value", "1")).strip()
+            row = node.find_parent("tr")
+            label_node = node.find_parent("label")
+            if isinstance(label_node, Tag):
+                label = label_node.get_text(" ", strip=True)
+            elif isinstance(row, Tag):
+                cells = row.find_all(["td", "th"], recursive=False)
+                if len(cells) >= 3:
+                    label = " ".join(
+                        part for part in (
+                            cells[-2].get_text(" ", strip=True),
+                            cells[-1].get_text(" ", strip=True),
+                        ) if part
+                    )
+                else:
+                    label = cells[-1].get_text(" ", strip=True) if cells else value
+            else:
+                label = value
+            option_id = f"{name}:{value}"
+            control.update({"id": option_id, "value": value, "label": label})
+            controls.append(control)
+            options.append({
+                "id": option_id,
+                "value": value,
+                "label": label or value,
+                "input_name": name,
+                "input_value": value,
+                "input_type": input_type,
+            })
+            visible_types.add(input_type)
+            continue
+
+        if input_type in {"text", "textarea"}:
+            control["maxlength"] = node.get("maxlength")
+            controls.append(control)
+            visible_types.add("text")
+            continue
+
+        return {"kind": "unknown", "answer_encoding": "unknown", "controls": [], "form_present": True}, []
+
+    if "select" in visible_types:
+        return {
+            "kind": "matching",
+            "answer_encoding": "concatenated_select_values",
+            "form_present": True,
+            "controls": controls,
+        }, {"left": matching_left, "right": list(matching_right.values())}
+    if "checkbox" in visible_types:
+        return {
+            "kind": "multiple_choice",
+            "answer_encoding": "binary_mask",
+            "form_present": True,
+            "controls": controls,
+        }, options
+    if "radio" in visible_types:
+        return {
+            "kind": "single_choice",
+            "answer_encoding": "binary_mask",
+            "form_present": True,
+            "controls": controls,
+        }, options
+    if "text" in visible_types:
+        return {
+            "kind": "text",
+            "answer_encoding": "raw_text",
+            "form_present": True,
+            "controls": controls,
+        }, []
+    return {"kind": "unknown", "answer_encoding": "unknown", "controls": [], "form_present": True}, []
+
 def _parse_page(html: str) -> list[dict]:
     soup = BeautifulSoup(html, "html.parser")
     tasks: list[dict] = []
@@ -117,45 +243,68 @@ def _parse_page(html: str) -> list[dict]:
 
         answer_type = ""
         exam_number = None
+        exam_number_source = None
         kes: list[str] = []
+        info_rows: list[dict[str, str]] = []
 
-        # FIPI page revisions may expose the KIM position in data attributes.
+        # Preserve official page attributes for diagnostics. Only exact numeric
+        # position attributes are eligible for automatic classification.
+        block_attributes = {
+            str(key): " ".join(value) if isinstance(value, list) else str(value)
+            for key, value in block.attrs.items()
+            if str(key).lower().startswith(("data-", "aria-"))
+        }
         for attr_name in ("data-exam-number", "data-task-number", "data-kim-number", "data-position"):
             raw_number = block.get(attr_name)
             match = re.fullmatch(r"\s*(\d{1,2})\s*", str(raw_number or ""))
             if match:
                 exam_number = int(match.group(1))
+                exam_number_source = f"fipi_page_attribute:{attr_name}"
                 break
 
         info = soup.find(id=f"i{qid}")
+        info_present = isinstance(info, Tag)
         if isinstance(info, Tag):
             for row in info.select("table tr"):
-                cells = row.find_all("td")
+                cells = row.find_all(["td", "th"])
                 if len(cells) < 2:
                     continue
                 label = cells[0].get_text(" ", strip=True).lower().rstrip(":")
                 value = cells[1].get_text(" ", strip=True)
+                if not label and not value:
+                    continue
+                info_rows.append({"label": label, "value": value})
                 if "тип ответа" in label:
                     answer_type = value
                 elif any(marker in label for marker in (
                     "номер задания", "позиция в ким", "номер в ким",
-                    "номер задания в ким", "позиция задания"
+                    "номер задания в ким", "позиция задания", "позиция ким",
+                    "номер позиции", "позиция в экзаменационной работе"
                 )):
-                    match = re.fullmatch(r"\s*(\d{1,2})\s*", value)
-                    if match:
+                    # Do not extract a number from arbitrary prose: only a
+                    # dedicated official position field with a numeric value.
+                    match = re.fullmatch(r"\s*(?:№\s*)?(\d{1,2})\s*", value)
+                    if match and exam_number is None:
                         exam_number = int(match.group(1))
+                        exam_number_source = f"fipi_info_table:{label}"
                 elif "кэс" in label:
                     kes.append(value)
 
-
+        fipi_interaction, options = _parse_fipi_interaction(block)
         tasks.append({
             "qid": qid,
             "guid": guid,
             "question": condition,
             "media": media,
             "answer_type": answer_type,
+            "fipi_interaction": fipi_interaction,
+            "options": options,
             "exam_number": exam_number,
+            "exam_number_source": exam_number_source,
             "kes": kes,
+            "fipi_info_present": info_present,
+            "fipi_info_rows": info_rows,
+            "fipi_block_attributes": block_attributes,
         })
     return tasks
 
@@ -294,6 +443,13 @@ def _is_extended_response(task: dict) -> bool:
         or "сочинение" in question
         or "напишите сочинение" in question
     )
+
+def _is_short_answer(task: dict) -> bool:
+    """Only explicitly declared short-answer tasks may use solve.php."""
+    answer_type = str(task.get("answer_type", "")).casefold().replace("ё", "е")
+    return "краткий ответ" in answer_type or "короткий ответ" in answer_type or answer_type == "short answer"
+
+
 
 
 def _load_rubrics(path: Path | None = None) -> dict[str, dict[str, dict]]:
@@ -444,32 +600,98 @@ def _checking_for_task(
         config["grading"] = grading
         return "long_text", config, ""
 
-    key = answer_keys.get(str(task["qid"]))
-    if key and key["answers"]:
-        answers = key["answers"]
-        config = {
-            "grading": {"mode": "exact", "max_score": 1},
-            "correct_answers": answers,
-            "source": "fipi_open_bank",
-            "fipi_guid": task["guid"],
-            "fipi_qid": task["qid"],
-            "answer_key_source": key["source_url"],
-            "answer_key_verified": True,
-            "answer_key_verified_by": key["verified_by"],
-        }
-        return "text", config, answers[0]
+    interaction = task.get("fipi_interaction") or {}
+    interaction_kind = interaction.get("kind")
+    answer_encoding = interaction.get("answer_encoding")
+    recognized_encodings = {
+        "text": "raw_text",
+        "single_choice": "binary_mask",
+        "multiple_choice": "binary_mask",
+        "matching": "concatenated_select_values",
+    }
+
+    # The actual HTML controls are stronger evidence than a vague label.
+    # Only known, serializable FIPI control formats may be auto-checked.
+    if interaction_kind in recognized_encodings and answer_encoding == recognized_encodings[interaction_kind]:
+        if interaction_kind == "text" and not _is_short_answer(task):
+            interaction_kind = None
+        else:
+            key = answer_keys.get(str(task["qid"])) if interaction_kind == "text" else None
+            if key and key["answers"]:
+                answers = key["answers"]
+                config = {
+                    "grading": {"mode": "exact", "max_score": 1},
+                    "correct_answers": answers,
+                    "source": "fipi_open_bank",
+                    "fipi_guid": task["guid"],
+                    "fipi_qid": task["qid"],
+                    "answer_key_source": key["source_url"],
+                    "answer_key_verified": True,
+                    "answer_key_verified_by": key["verified_by"],
+                }
+                return "text", config, answers[0]
+
+            config = {
+                "grading": {"mode": "fipi_remote", "max_score": 1},
+                "source": "fipi_open_bank",
+                "fipi_guid": task["guid"],
+                "fipi_qid": task["qid"],
+                "fipi_project": project,
+                "fipi_answer_encoding": answer_encoding,
+                "fipi_controls": interaction.get("controls", []),
+                "note": (
+                    "Ответ передаётся в официальный solve.php ФИПИ в формате "
+                    "исходной формы задания."
+                ),
+            }
+            return interaction_kind, config, ""
+
+    # A short-answer label with no parseable form can still be a plain text
+    # field. Unknown selection/matching formats are never guessed.
+    if _is_short_answer(task) and not interaction.get("form_present", False):
+        key = answer_keys.get(str(task["qid"]))
+        if key and key["answers"]:
+            answers = key["answers"]
+            config = {
+                "grading": {"mode": "exact", "max_score": 1},
+                "correct_answers": answers,
+                "source": "fipi_open_bank",
+                "fipi_guid": task["guid"],
+                "fipi_qid": task["qid"],
+                "answer_key_source": key["source_url"],
+                "answer_key_verified": True,
+                "answer_key_verified_by": key["verified_by"],
+            }
+            return "text", config, answers[0]
+
+        return (
+            "text",
+            {
+                "grading": {"mode": "fipi_remote", "max_score": 1},
+                "source": "fipi_open_bank",
+                "fipi_guid": task["guid"],
+                "fipi_qid": task["qid"],
+                "fipi_project": project,
+                "fipi_answer_encoding": "raw_text",
+                "fipi_controls": [],
+                "note": (
+                    "Краткий ответ проверяется через официальный механизм ФИПИ. "
+                    "Если ФИПИ временно недоступен, попытка попадёт в ожидание проверки."
+                ),
+            },
+            "",
+        )
 
     return (
         "text",
         {
-            "grading": {"mode": "fipi_remote", "max_score": 1},
+            "grading": {"mode": "manual", "max_score": 1},
             "source": "fipi_open_bank",
-            "fipi_guid": task["guid"],
-            "fipi_qid": task["qid"],
-            "fipi_project": project,
+            "fipi_guid": task.get("guid", ""),
+            "fipi_qid": task.get("qid", ""),
             "note": (
-                "Краткий ответ проверяется через официальный механизм ФИПИ. "
-                "Если ФИПИ временно недоступен, попытка попадёт в ожидание проверки."
+                "Формат ответа ФИПИ не распознан как автоматически проверяемый. "
+                "Автоматическая проверка отключена до подтверждения формата."
             ),
         },
         "",
@@ -495,9 +717,11 @@ def _load_classifications(
         for group in structure_subject.get("exam_numbers", []):
             number = group.get("exam_number")
             topics = group.get("topics", [])
+            title = str(group.get("title", "")).strip()
             if isinstance(number, int) and isinstance(topics, list):
                 allowed_topics[number] = {
-                    str(topic).strip() for topic in topics if str(topic).strip()
+                    *(str(topic).strip() for topic in topics if str(topic).strip()),
+                    *([title] if title else []),
                 }
     subjects = payload.get("subjects", {})
     entries = subjects.get(subject_code, {}) if isinstance(subjects, dict) else {}
@@ -528,7 +752,23 @@ def _load_classifications(
         verified_by = str(entry.get("verified_by", "")).strip()
         provenance_is_valid = (
             validation_status == "auto_accepted_by_rule"
-            and method == "unique_official_kes_code_position"
+            and method in {
+                "unique_official_kes_code_position",
+                "official_fipi_page_position",
+                "official_literature_specification_task_form",
+                "official_math_basic_specification_task_form",
+                "official_math_profile_specification_task_form",
+                "official_math_specification_task_form",
+                "official_biology_specification_task_form",
+                "official_informatics_specification_task_form",
+                "official_russian_specification_task_form",
+                "official_physics_specification_task_form",
+                "official_chemistry_specification_task_form",
+                "official_history_specification_task_form",
+                "official_geography_specification_task_form",
+                "official_social_studies_specification_task_form",
+                "official_language_writing_task_form",
+            }
         ) or (
             review_status == "human_verified"
             and bool(verified_by)
@@ -546,6 +786,256 @@ def _load_classifications(
     return result
 
 
+def _auto_classify_official_page_positions(
+    tasks: list[dict],
+    subject_code: str,
+    structure_path: Path | None = None,
+) -> dict[str, dict]:
+    """Accept explicit KIM positions exposed by official FIPI pages."""
+    structure_file = structure_path or (ROOT / "data" / "bank" / "exam_structure_2027.json")
+    if not structure_file.exists():
+        return {}
+    payload = json.loads(structure_file.read_text(encoding="utf-8"))
+    subject = payload.get("subjects", {}).get(subject_code, {})
+    groups = {
+        group.get("exam_number"): group
+        for group in subject.get("exam_numbers", [])
+        if isinstance(group, dict) and isinstance(group.get("exam_number"), int)
+    }
+    result: dict[str, dict] = {}
+    for task in tasks:
+        qid = str(task.get("qid") or "").strip()
+        number = task.get("exam_number")
+        source = str(task.get("exam_number_source") or "")
+        group = groups.get(number)
+        if (
+            not qid or not isinstance(number, int) or isinstance(number, bool)
+            or not source.startswith(("fipi_page_attribute:", "fipi_info_table:"))
+            or not isinstance(group, dict)
+        ):
+            continue
+        topics = group.get("topics")
+        if not isinstance(topics, list) or not topics:
+            continue
+        # The position title is the stable label for a confirmed KIM number.
+        # Do not assign an arbitrary first KES subtopic to every task in that position.
+        topic = str(group.get("title") or "").strip()
+        if not topic:
+            topic = str(topics[0]).strip()
+        if not topic:
+            continue
+        result[qid] = {
+            "exam_number": number,
+            "topic": topic,
+            "source_url": "https://ege.fipi.ru/bank/",
+            "classification_method": "official_fipi_page_position",
+            "validation_status": "auto_accepted_by_rule",
+        }
+    return result
+
+
+def _auto_classify_unique_kes_positions(
+    tasks: list[dict],
+    subject_code: str,
+    structure_path: Path | None = None,
+) -> dict[str, dict]:
+    """Accept only explicitly sourced KES codes that resolve to one KIM position."""
+    structure_file = structure_path or (ROOT / "data" / "bank" / "exam_structure_2027.json")
+    if not structure_file.exists():
+        return {}
+    payload = json.loads(structure_file.read_text(encoding="utf-8"))
+    subject = payload.get("subjects", {}).get(subject_code, {})
+    code_to_numbers: dict[str, set[int]] = {}
+    groups_by_number: dict[int, dict] = {}
+    code_pattern = re.compile(r"(?<!\d)(\d{1,2}(?:\.\d{1,2}){1,2})(?!\d)")
+    trusted_hosts = {"fipi.ru", "www.fipi.ru", "doc.fipi.ru", "ege.fipi.ru"}
+
+    for group in subject.get("exam_numbers", []):
+        if not isinstance(group, dict) or not isinstance(group.get("exam_number"), int):
+            continue
+        number = group["exam_number"]
+        groups_by_number[number] = group
+        # A code is evidence only when explicitly stored as KES and accompanied
+        # by an official FIPI provenance URL. Topic prose is never parsed as KES.
+        source = urlparse(str(group.get("kes_codes_source_url") or ""))
+        source_is_trusted = source.scheme == "https" and source.hostname in trusted_hosts
+        explicit_codes = group.get("kes_codes", [])
+        if source_is_trusted and isinstance(explicit_codes, list):
+            for value in explicit_codes:
+                for code in set(code_pattern.findall(str(value))):
+                    code_to_numbers.setdefault(code, set()).add(number)
+
+    result: dict[str, dict] = {}
+    for task in tasks:
+        qid = str(task.get("qid") or "").strip()
+        raw_kes = task.get("kes", [])
+        if not qid or not isinstance(raw_kes, list) or not raw_kes:
+            continue
+        task_codes: set[str] = set()
+        for value in raw_kes:
+            task_codes.update(code_pattern.findall(str(value)))
+        if not task_codes:
+            continue
+
+        resolved_numbers: set[int] = set()
+        unambiguous = True
+        answer_type = str(task.get("answer_type") or "").casefold().replace("ё", "е")
+        for code in task_codes:
+            targets = set(code_to_numbers.get(code, set()))
+            if subject_code == "math-profile":
+                if "краткий ответ" in answer_type or "короткий ответ" in answer_type:
+                    targets = {number for number in targets if groups_by_number[number].get("part") == 1}
+                elif "развернут" in answer_type:
+                    targets = {number for number in targets if groups_by_number[number].get("part") == 2}
+            if len(targets) != 1:
+                unambiguous = False
+                break
+            resolved_numbers.update(targets)
+        if not unambiguous or len(resolved_numbers) != 1:
+            continue
+
+        number = next(iter(resolved_numbers))
+        group = groups_by_number[number]
+        expected_type = str(group.get("answer_type") or "").casefold().replace("ё", "е")
+        if expected_type == "short" and not (
+            "краткий ответ" in answer_type or "короткий ответ" in answer_type or answer_type == "short answer"
+        ):
+            continue
+        if expected_type == "extended" and not (
+            "развернут" in answer_type or "сочинение" in answer_type or "эссе" in answer_type
+        ):
+            continue
+        topic = str(group.get("title") or "").strip()
+        if not topic:
+            topics = group.get("topics", [])
+            if len(topics) != 1:
+                continue
+            topic = str(topics[0]).strip()
+        if not topic:
+            continue
+        result[qid] = {
+            "exam_number": number,
+            "topic": topic,
+            "source_url": str(group["kes_codes_source_url"]),
+            "classification_method": "unique_official_kes_code_position",
+            "validation_status": "auto_accepted_by_rule",
+        }
+    return result
+
+
+def _auto_classify_specification_kes_positions(
+    tasks: list[dict],
+    subject_code: str,
+    evidence_path: Path | None,
+    structure_path: Path | None = None,
+) -> dict[str, dict]:
+    """Map math KES to positions only from a complete official specification table."""
+    if subject_code not in {"math-basic", "math-profile"} or evidence_path is None:
+        return {}
+    if not evidence_path.is_file():
+        return {}
+    report = json.loads(evidence_path.read_text(encoding="utf-8"))
+    if (
+        report.get("exam_year") != 2027
+        or report.get("purpose") != "evidence_only_no_open_bank_qid_classification"
+    ):
+        return {}
+    expected_count = 21 if subject_code == "math-basic" else 19
+    documents = [
+        item for item in report.get("documents", [])
+        if item.get("subject") == subject_code
+        and any(marker in str(item.get("file") or "").casefold() for marker in ("спец", "spec"))
+        and urlparse(str(item.get("archive_url") or "")).scheme == "https"
+        and urlparse(str(item.get("archive_url") or "")).hostname == "doc.fipi.ru"
+        and re.fullmatch(r"[a-f0-9]{64}", str(item.get("archive_sha256") or "")) is not None
+        and re.fullmatch(r"[a-f0-9]{64}", str(item.get("pdf_sha256") or "")) is not None
+        and len(item.get("official_exam_plan", [])) == expected_count
+        and item.get("exam_plan_validation", {}).get("expected_positions") == expected_count
+        and item.get("exam_plan_validation", {}).get("numbers_complete") is True
+        and not item.get("exam_plan_validation", {}).get("duplicate_numbers")
+        and not item.get("exam_plan_validation", {}).get("missing_numbers")
+        and sorted(row.get("exam_number") for row in item.get("official_exam_plan", []))
+            == list(range(1, expected_count + 1))
+    ]
+    if len(documents) != 1:
+        return {}
+
+    structure_file = structure_path or (ROOT / "data" / "bank" / "exam_structure_2027.json")
+    if not structure_file.is_file():
+        return {}
+    structure = json.loads(structure_file.read_text(encoding="utf-8"))
+    groups = {
+        group.get("exam_number"): group
+        for group in structure.get("subjects", {}).get(subject_code, {}).get("exam_numbers", [])
+        if isinstance(group, dict) and isinstance(group.get("exam_number"), int)
+    }
+    code_to_numbers: dict[str, set[int]] = {}
+    for row in documents[0]["official_exam_plan"]:
+        number = row.get("exam_number")
+        codes = row.get("content_codes", [])
+        if not isinstance(number, int) or not isinstance(codes, list):
+            continue
+        for code in codes:
+            code_to_numbers.setdefault(str(code), set()).add(number)
+
+    result: dict[str, dict] = {}
+    for task in tasks:
+        qid = str(task.get("qid") or "").strip()
+        raw_kes = task.get("kes", [])
+        if not qid or not isinstance(raw_kes, list) or not raw_kes:
+            continue
+        task_codes: set[str] = set()
+        for value in raw_kes:
+            task_codes.update(re.findall(r"(?<!\d)(\d{1,2}(?:\.\d{1,2}){1,2})(?!\d)", str(value)))
+        if not task_codes:
+            continue
+
+        answer_type = str(task.get("answer_type") or "").casefold().replace("ё", "е")
+        resolved: set[int] = set()
+        for code in task_codes:
+            targets = set(code_to_numbers.get(code, set()))
+            if subject_code == "math-profile":
+                if "краткий ответ" in answer_type or "короткий ответ" in answer_type:
+                    targets = {number for number in targets if groups.get(number, {}).get("part") == 1}
+                elif "развернут" in answer_type:
+                    targets = {number for number in targets if groups.get(number, {}).get("part") == 2}
+            if len(targets) != 1:
+                resolved = set()
+                break
+            resolved.update(targets)
+        if len(resolved) != 1:
+            continue
+
+        number = next(iter(resolved))
+        group = groups.get(number)
+        if not group:
+            continue
+        expected_type = str(group.get("answer_type") or "").casefold()
+        if expected_type == "short" and not (
+            "краткий ответ" in answer_type or "короткий ответ" in answer_type or answer_type == "short answer"
+        ):
+            continue
+        if expected_type == "extended" and not (
+            "развернут" in answer_type or "сочинение" in answer_type or "эссе" in answer_type
+        ):
+            continue
+        topic = str(group.get("title") or "").strip()
+        if not topic:
+            continue
+        source_url = str(documents[0].get("archive_url") or "")
+        parsed_source = urlparse(source_url)
+        if parsed_source.scheme != "https" or parsed_source.hostname != "doc.fipi.ru":
+            continue
+        result[qid] = {
+            "exam_number": number,
+            "topic": topic,
+            "source_url": source_url,
+            "classification_method": "official_math_specification_task_form",
+            "validation_status": "auto_accepted_by_rule",
+        }
+    return result
+
+
 def split_oral_tasks(tasks: list[dict], oral_qids: set[str]) -> tuple[list[dict], list[dict]]:
     written: list[dict] = []
     oral: list[dict] = []
@@ -557,12 +1047,95 @@ def split_oral_tasks(tasks: list[dict], oral_qids: set[str]) -> tuple[list[dict]
     return written, oral
 
 
+
+def _classification_review_reason(
+    task: dict,
+    subject_code: str,
+    structure_path: Path | None = None,
+) -> str:
+    """Explain why a task cannot be safely assigned to an official KIM position."""
+    raw_kes = task.get("kes", [])
+    if not isinstance(raw_kes, list) or not raw_kes:
+        return "missing_kes_metadata"
+    pattern = re.compile(r"(?<!\d)(\d{1,2}(?:\.\d{1,2}){1,2})(?!\d)")
+    task_codes: set[str] = set()
+    for value in raw_kes:
+        task_codes.update(pattern.findall(str(value)))
+    if not task_codes:
+        return "no_recognized_kes_codes"
+
+    structure_file = structure_path or (ROOT / "data" / "bank" / "exam_structure_2027.json")
+    if not structure_file.is_file():
+        return "official_structure_unavailable"
+    payload = json.loads(structure_file.read_text(encoding="utf-8"))
+    groups = payload.get("subjects", {}).get(subject_code, {}).get("exam_numbers", [])
+    code_to_numbers: dict[str, set[int]] = {}
+    has_official_codes = False
+    for group in groups:
+        if not isinstance(group, dict) or not isinstance(group.get("exam_number"), int):
+            continue
+        source = urlparse(str(group.get("kes_codes_source_url") or ""))
+        if source.scheme != "https" or source.hostname not in {"fipi.ru", "www.fipi.ru", "doc.fipi.ru", "ege.fipi.ru"}:
+            continue
+        codes = group.get("kes_codes", [])
+        if not isinstance(codes, list) or not codes:
+            continue
+        has_official_codes = True
+        for value in codes:
+            for code in pattern.findall(str(value)):
+                code_to_numbers.setdefault(code, set()).add(group["exam_number"])
+
+    if not has_official_codes:
+        return "official_kes_mapping_unavailable"
+    targets_by_code = {code: code_to_numbers.get(code, set()) for code in task_codes}
+    if all(not targets for targets in targets_by_code.values()):
+        return "kes_not_in_official_mapping"
+    if any(len(targets) > 1 for targets in targets_by_code.values()):
+        return "kes_maps_to_multiple_positions"
+
+    answer_type = str(task.get("answer_type") or "").casefold().replace("ё", "е")
+    resolved: set[int] = set()
+    for code, targets in targets_by_code.items():
+        if not targets:
+            return "kes_not_in_official_mapping"
+        filtered = set(targets)
+        if subject_code == "math-profile":
+            if "краткий ответ" in answer_type or "короткий ответ" in answer_type:
+                filtered = {
+                    number for number in filtered
+                    if any(g.get("exam_number") == number and g.get("part") == 1 for g in groups)
+                }
+            elif "развернут" in answer_type:
+                filtered = {
+                    number for number in filtered
+                    if any(g.get("exam_number") == number and g.get("part") == 2 for g in groups)
+                }
+        if not filtered:
+            return "answer_type_mismatch"
+        resolved.update(filtered)
+    if len(resolved) > 1:
+        return "kes_codes_point_to_different_positions"
+
+    number = next(iter(resolved))
+    group = next((g for g in groups if g.get("exam_number") == number), {})
+    expected_type = str(group.get("answer_type") or "").casefold()
+    if expected_type == "short" and not (
+        "краткий ответ" in answer_type or "короткий ответ" in answer_type or answer_type == "short answer"
+    ):
+        return "answer_type_mismatch"
+    if expected_type == "extended" and not (
+        "развернут" in answer_type or "сочинение" in answer_type or "эссе" in answer_type
+    ):
+        return "answer_type_mismatch"
+    return "no_verified_unique_mapping"
+
 def _write_review_queue(
     output_dir: Path,
     subject_code: str,
     tasks: list[dict],
     oral_tasks: list[dict] | None = None,
     oral_classifications: dict[str, dict] | None = None,
+    classifications: dict[str, dict] | None = None,
 ) -> Path:
     """Write a local-only review file; this never imports tasks into SQLite."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -571,8 +1144,19 @@ def _write_review_queue(
     )
     items = []
     classification_template: dict[str, dict] = {}
+    classifications = classifications or {}
+    unresolved_count = 0
     for task in tasks:
         qid = str(task["qid"])
+        classification = classifications.get(qid, {})
+        exam_number = classification.get("exam_number")
+        topic = classification.get("topic")
+        if not exam_number or not topic:
+            unresolved_count += 1
+        review_reason = (
+            None if exam_number and topic
+            else _classification_review_reason(task, subject_code)
+        )
         items.append({
             "qid": qid,
             "guid": str(task["guid"]),
@@ -580,24 +1164,38 @@ def _write_review_queue(
             "answer_type": task.get("answer_type", ""),
             "question": task.get("question", ""),
             "kes": task.get("kes", []),
+            "fipi_info_present": task.get("fipi_info_present", False),
+            "fipi_info_rows": task.get("fipi_info_rows", []),
+            "fipi_block_attributes": task.get("fipi_block_attributes", {}),
+            "classification_status": "requires_review" if not exam_number or not topic else "classified",
+            "classification_reason": review_reason,
+            "suggested_next_step": (
+                "Check the task against the official specification and KIM position."
+                if review_reason else None
+            ),
         })
-        # The subjects mapping matches the importer's classification-file schema.
-        # Extra preview fields are ignored by _load_classifications.
+        # Already classified entries are retained for audit but do not require manual review.
         classification_template[qid] = {
-            "exam_number": None,
-            "topic": None,
-            "source_url": source_url,
+            "exam_number": exam_number,
+            "topic": topic,
+            "source_url": classification.get("source_url", source_url),
+            "classification_method": classification.get("classification_method", ""),
+            "validation_status": classification.get("validation_status", ""),
             "parser_detected_exam_number": task.get("exam_number"),
             "question": task.get("question", ""),
             "kes": task.get("kes", []),
+            "fipi_info_present": task.get("fipi_info_present", False),
+            "fipi_info_rows": task.get("fipi_info_rows", []),
+            "fipi_block_attributes": task.get("fipi_block_attributes", {}),
         }
     payload = {
         "schema_version": 1,
         "subject_code": subject_code,
-        "classification_status": "requires_human_review",
+        "classification_status": "requires_human_review" if unresolved_count else "fully_classified",
+        "unresolved_count": unresolved_count,
         "warning": (
-            "parser_detected_exam_number is diagnostic only. "
-            "Fill exam_number and topic only after checking the official specification."
+            "Only entries with classification_status=requires_review need attention. "
+            "parser_detected_exam_number is diagnostic only and is not accepted as proof."
         ),
         "subjects": {subject_code: classification_template},
         "items": items,
@@ -693,7 +1291,7 @@ def _save_tasks(
                 "medium",
                 source,
                 task_type,
-                json.dumps([], ensure_ascii=False),
+                json.dumps(task.get("options", []), ensure_ascii=False),
                 json.dumps(task["media"], ensure_ascii=False),
                 json.dumps(checking, ensure_ascii=False),
                 exam_number,
@@ -766,6 +1364,11 @@ def main() -> None:
         help="Проверенная классификация qid → номер ЕГЭ и тема; непроверенные записи игнорируются.",
     )
     parser.add_argument(
+        "--position-evidence",
+        default=None,
+        help="Локальный position_evidence_report.json из официальных спецификаций ФИПИ; используется для строгой классификации математических КЭС.",
+    )
+    parser.add_argument(
         "--oral-classifications",
         default=str(ROOT / "data" / "bank" / "fipi_oral_classifications.json"),
         help="Отдельные подтверждённые классификации устной части иностранных языков.",
@@ -774,6 +1377,11 @@ def main() -> None:
         "--export-review-dir",
         default=None,
         help="Сохранить локальные очереди ручной классификации по предметам (без изменения SQLite).",
+    )
+    parser.add_argument(
+        "--position-quota",
+        default=None,
+        help="JSON с заранее подтверждённым списком qid для каждой позиции ЕГЭ.",
     )
     parser.add_argument(
         "--db",
@@ -820,6 +1428,7 @@ def main() -> None:
     answer_key_path = Path(args.answer_keys).resolve() if args.answer_keys else None
     answer_keys = _load_answer_keys(answer_key_path)
     classification_path = Path(args.classification).resolve() if args.classification else None
+    position_evidence_path = Path(args.position_evidence).resolve() if args.position_evidence else None
     quota_path = Path(args.position_quota).resolve() if args.position_quota else None
     quota_payload = json.loads(quota_path.read_text(encoding="utf-8")) if quota_path and quota_path.exists() else None
     if quota_path and quota_payload is None:
@@ -862,6 +1471,19 @@ def main() -> None:
             oral_qids = set(oral_map) if isinstance(oral_map, dict) else set()
             written_tasks, oral_tasks = split_oral_tasks(tasks, oral_qids)
             print(f"Письменных заданий: {len(written_tasks)}; устная часть вынесена отдельно: {len(oral_tasks)}.")
+            classifications = _load_classifications(classification_path, code)
+            page_classifications = _auto_classify_official_page_positions(written_tasks, code)
+            kes_classifications = _auto_classify_unique_kes_positions(written_tasks, code)
+            specification_classifications = _auto_classify_specification_kes_positions(
+                written_tasks, code, position_evidence_path
+            )
+            automatic_classifications = {
+                **kes_classifications,
+                **specification_classifications,
+                **page_classifications,
+            }
+            for qid, classification in automatic_classifications.items():
+                classifications.setdefault(qid, classification)
             if args.export_review_dir:
                 review_path = _write_review_queue(
                     Path(args.export_review_dir).resolve(),
@@ -869,13 +1491,19 @@ def main() -> None:
                     written_tasks,
                     oral_tasks,
                     oral_map,
+                    classifications,
                 )
-                print(f"Очередь письменной классификации сохранена: {review_path}")
+                print(f"Очередь классификации сохранена: {review_path}")
                 if oral_tasks:
                     oral_path = review_path.with_name(f"{code}_oral_review_queue.json")
                     print(f"Очередь устной части сохранена отдельно: {oral_path}")
-
-            classifications = _load_classifications(classification_path, code)
+            print(
+                f"Автоматически классифицировано по явному номеру ФИПИ: "
+                f"{len(page_classifications)}; по однозначному коду КЭС: "
+                f"{len(kes_classifications)}; по полной спецификации математики: "
+                f"{len(specification_classifications)}; всего уникальных автоматических связок: "
+                f"{len(automatic_classifications)}."
+            )
             import_tasks = written_tasks
             if quota_payload is not None:
                 import_tasks = _filter_tasks_by_position_quota(written_tasks, quota_payload, code)

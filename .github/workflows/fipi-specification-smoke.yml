@@ -1,0 +1,131 @@
+name: FIPI specification download smoke test
+
+on:
+  push:
+    branches: [stage-1-question-bank]
+    paths:
+      - "scripts/download_fipi_specs_2027.py"
+      - "scripts/extract_fipi_spec_text.py"
+      - "scripts/analyze_fipi_spec_positions.py"
+      - "scripts/prepare_fipi_specs_2027.ps1"
+      - "scripts/prepare_fipi_bank_2027.ps1"
+      - ".github/workflows/fipi-specification-smoke.yml"
+  pull_request:
+    branches: [development]
+    paths:
+      - "scripts/download_fipi_specs_2027.py"
+      - "scripts/extract_fipi_spec_text.py"
+      - "scripts/analyze_fipi_spec_positions.py"
+      - "scripts/prepare_fipi_specs_2027.ps1"
+      - "scripts/prepare_fipi_bank_2027.ps1"
+      - ".github/workflows/fipi-specification-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  official-specifications:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install specification tools
+        run: python -m pip install httpx truststore pypdf
+      - name: Download official FIPI specification archives
+        id: download
+        continue-on-error: true
+        run: python scripts/download_fipi_specs_2027.py --subjects all --output "$RUNNER_TEMP/vishy-ball-fipi-2027"
+      - name: Extract specification text
+        id: extract
+        if: always() && steps.download.outcome != 'cancelled'
+        run: python scripts/extract_fipi_spec_text.py --input "$RUNNER_TEMP/vishy-ball-fipi-2027"
+      - name: Analyze official position references
+        id: analyze
+        if: steps.extract.outcome == 'success'
+        run: python scripts/analyze_fipi_spec_positions.py --input "$RUNNER_TEMP/vishy-ball-fipi-2027"
+      - name: Summarize extracted specification metadata
+        if: steps.analyze.outcome == 'success'
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "vishy-ball-fipi-2027"
+          report = json.loads((root / "position_evidence_report.json").read_text(encoding="utf-8"))
+          lines = ["## FIPI specification extraction", "", "| Subject | Document | Pages with text | Position references | Official plan |", "|---|---|---:|---|---|"]
+          for document in report["documents"]:
+              positions = []
+              for item in document.get("positions", []):
+                  pages = sorted({str(evidence["page"]) for evidence in item.get("evidence", [])})
+                  positions.append(f'{item["exam_number"]} (p. {", ".join(pages)})')
+              plan = document.get("exam_plan_validation")
+              literature_plan = document.get("literature_groups_validation")
+              if plan:
+                  plan_summary = f'{plan["positions_found"]}/{plan["expected_positions"]} complete={plan["numbers_complete"]}'
+              elif literature_plan:
+                  plan_summary = f'{literature_plan["positions_found"]}/{literature_plan["expected_positions"]} complete={literature_plan["numbers_complete"]}'
+              else:
+                  plan_summary = "-"
+              lines.append(f'| {document["subject"]} | {document["file"]} | {document.get("pages_with_text", 0)} | {", ".join(positions) or "none"} | {plan_summary} |')
+          text = "\n".join(lines)
+          print(text)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+              handle.write(text + "\n")
+          PY
+      - name: Upload temporary specification diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fipi-spec-text-diagnostic
+          path: |
+            ${{ runner.temp }}/vishy-ball-fipi-2027/specification_text_report.json
+            ${{ runner.temp }}/vishy-ball-fipi-2027/manifest.json
+            ${{ runner.temp }}/vishy-ball-fipi-2027/position_evidence_report.json
+          retention-days: 1
+          if-no-files-found: warn
+      - name: Report source availability
+        if: always()
+        env:
+          DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
+          EXTRACT_OUTCOME: ${{ steps.extract.outcome }}
+          ANALYZE_OUTCOME: ${{ steps.analyze.outcome }}
+        run: |
+          if [ "$EXTRACT_OUTCOME" = "success" ] && [ "$ANALYZE_OUTCOME" = "success" ] && [ "$DOWNLOAD_OUTCOME" = "success" ]; then
+            echo "All requested FIPI archives downloaded, text extracted, and official position evidence indexed."
+          elif [ "$EXTRACT_OUTCOME" = "success" ] && [ "$ANALYZE_OUTCOME" = "success" ]; then
+            echo "Some FIPI archives failed to download; successfully retrieved specifications were extracted and analyzed. Inspect the manifest for individual statuses."
+          elif [ "$DOWNLOAD_OUTCOME" = "success" ]; then
+            echo "FIPI archives downloaded, but PDF text extraction or analysis needs attention."
+          else
+            echo "FIPI download was incomplete. Inspect the generated manifest for per-subject errors."
+          fi
+
+
+  windows-powershell-syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse PowerShell 5.1 preparation scripts
+        shell: powershell
+        run: |
+          $files = @(
+            "scripts/prepare_fipi_specs_2027.ps1",
+            "scripts/prepare_fipi_bank_2027.ps1"
+          )
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD $file),
+              [ref]$tokens,
+              [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_.ToString() }
+              exit 1
+            }
+            Write-Host "PowerShell syntax OK: $file"
+          }
