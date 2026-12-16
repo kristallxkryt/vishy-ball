@@ -199,6 +199,38 @@ def validate_math_exam_plan(file_name: str, rows: list[dict]) -> dict:
 
 
 
+def validate_exam_structure_catalog(structure: dict) -> dict:
+    """Validate catalog numbering shape without claiming official semantic correctness."""
+    subjects = structure.get("subjects", {})
+    results = {}
+    for subject, payload in sorted(subjects.items()):
+        groups = payload.get("exam_numbers", []) if isinstance(payload, dict) else []
+        numbers = [
+            group.get("exam_number")
+            for group in groups
+            if isinstance(group, dict)
+            and isinstance(group.get("exam_number"), int)
+            and not isinstance(group.get("exam_number"), bool)
+        ]
+        duplicates = sorted({number for number in numbers if numbers.count(number) > 1})
+        expected = list(range(1, max(numbers, default=0) + 1))
+        results[subject] = {
+            "positions_count": len(groups),
+            "valid_number_entries": len(numbers),
+            "missing_numbers": sorted(set(expected) - set(numbers)),
+            "duplicate_numbers": duplicates,
+            "out_of_range_numbers": sorted(number for number in numbers if number < 1 or number > 60),
+            "numbering_contiguous_from_one": bool(numbers) and sorted(numbers) == expected and not duplicates,
+            "semantic_source_verified": False,
+        }
+    return {
+        "exam_year": structure.get("exam_year"),
+        "subjects_total": len(subjects),
+        "subjects": results,
+        "warning": "This validates numbering shape only; it does not verify titles or topic mappings against the official PDF.",
+    }
+
+
 def summarize_subject_evidence(documents: list[dict], structure: dict) -> dict:
     """Summarize document coverage without treating mentions as task-bank matches."""
     expected_subjects = set(structure.get("subjects", {}))
@@ -349,6 +381,7 @@ def build_report(text_report: dict, structure: dict) -> dict:
         "automatic_qid_mapping": False,
         "documents": documents,
         "coverage": summarize_subject_evidence(documents, structure),
+        "catalog_validation": validate_exam_structure_catalog(structure),
         "warning": "Position mentions are evidence only. They are not sufficient to assign a task-bank qid without a verified link.",
     }
 
