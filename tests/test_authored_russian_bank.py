@@ -97,7 +97,7 @@ def test_russian_position_8_maps_five_grammar_errors_to_nine_sentences():
     tasks = [t for t in load_bank()["tasks"] if t["exam_number"] == 8]
     for task in tasks:
         assert task["task_type"] == "text"
-        assert len(re.findall(r"(?m)^\\d\\) ", task["question"])) == 9
+        assert len(re.findall(r"(?m)^\d\) ", task["question"])) == 9
         assert len(task["answer"]) == 5
         assert len(set(task["answer"])) == 5
         assert all(char in "123456789" for char in task["answer"])
