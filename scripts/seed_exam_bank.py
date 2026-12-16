@@ -11,6 +11,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_PATHS = [
     PROJECT_ROOT / "data" / "bank" / "ege_2027_russian_seed.json",
+    PROJECT_ROOT / "data" / "bank" / "ege_2027_russian_positions_16_seed.json",
     PROJECT_ROOT / "data" / "bank" / "ege_2027_math_probability_seed.json",
     PROJECT_ROOT / "data" / "bank" / "ege_2027_math_profile_seed.json",
     PROJECT_ROOT / "data" / "bank" / "ege_2027_math_profile_extended_seed.json",
