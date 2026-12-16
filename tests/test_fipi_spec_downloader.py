@@ -308,3 +308,32 @@ def test_subject_evidence_summary_requires_verified_provenance():
     )
 
     assert summary["subjects"]["math-basic"]["status"] == "source_provenance_incomplete"
+
+
+def test_subject_evidence_summary_reports_exam_number_mention_coverage():
+    from scripts.analyze_fipi_spec_positions import summarize_subject_evidence
+
+    summary = summarize_subject_evidence(
+        [{
+            "subject": "sample",
+            "file": "Спецификация.pdf",
+            "status": "ok",
+            "pages_with_text": 2,
+            "positions": [
+                {"exam_number": 1},
+                {"exam_number": 3},
+                {"exam_number": 99},
+            ],
+        }],
+        {"subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1}, {"exam_number": 2}, {"exam_number": 3},
+        ]}}},
+    )
+
+    subject = summary["subjects"]["sample"]
+    assert subject["expected_exam_numbers"] == [1, 2, 3]
+    assert subject["exam_numbers_with_explicit_mentions"] == [1, 3, 99]
+    assert subject["exam_numbers_without_explicit_mentions"] == [2]
+    assert subject["mentions_outside_official_catalog"] == [99]
+    assert subject["explicit_mention_coverage"] == 2 / 3
+    assert subject["automatic_qid_mapping"] is False
