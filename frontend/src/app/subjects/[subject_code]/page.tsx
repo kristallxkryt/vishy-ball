@@ -483,9 +483,9 @@ export default function SubjectPage() {
                           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                             {task.source?.startsWith("https://") ? <a href={task.source} target="_blank" rel="noreferrer" className="text-xs font-semibold text-muted underline decoration-white/20 underline-offset-4 hover:text-white">Источник задания</a> : <span />}
 
-                            <Link href={`/practice/${task.id}?subject=${encodeURIComponent(subjectCode)}&topic=${encodeURIComponent(selectedTopic || "")}`} className="inline-flex items-center gap-2 rounded-xl bg-lime px-4 py-2.5 text-xs font-black text-ink transition hover:bg-white">
+                            <a href={`/practice/${task.id}?subject=${encodeURIComponent(subjectCode)}&topic=${encodeURIComponent(selectedTopic || "")}`} className="inline-flex items-center gap-2 rounded-xl bg-lime px-4 py-2.5 text-xs font-black text-ink transition hover:bg-white">
                               Решить <ArrowRight size={15} />
-                            </Link>
+                            </a>
                           </div>
                         </article>
                       ))}
