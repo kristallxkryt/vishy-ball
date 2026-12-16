@@ -61,7 +61,7 @@ def test_profile_parameter_and_finance_solutions_are_consistent():
             assert m
             assert task["answer"] == f"a > {int(m.group(1))}"
         elif task["exam_number"] == 16:
-            m = re.search(r"положил в банк (\d+) рублей\\. Банк начисляет (\d+)%", task["question"])
+            m = re.search(r"положил в банк (\d+) рублей\. Банк начисляет (\d+)%", task["question"])
             assert m
             principal, rate = map(int, m.groups())
             expected = Decimal(principal) * (Decimal(1) + Decimal(rate)/100) ** 2
