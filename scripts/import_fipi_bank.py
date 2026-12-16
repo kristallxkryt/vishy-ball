@@ -925,9 +925,15 @@ def _auto_classify_specification_kes_positions(
     if not evidence_path.is_file():
         return {}
     report = json.loads(evidence_path.read_text(encoding="utf-8"))
+    if (
+        report.get("exam_year") != 2027
+        or report.get("purpose") != "evidence_only_no_open_bank_qid_classification"
+    ):
+        return {}
     documents = [
         item for item in report.get("documents", [])
         if item.get("subject") == subject_code
+        and any(marker in str(item.get("file") or "").casefold() for marker in ("спец", "spec"))
         and item.get("official_exam_plan")
         and item.get("exam_plan_validation", {}).get("numbers_complete") is True
         and not item.get("exam_plan_validation", {}).get("duplicate_numbers")
