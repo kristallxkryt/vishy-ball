@@ -828,7 +828,7 @@ def _auto_classify_unique_kes_positions(
     subject_code: str,
     structure_path: Path | None = None,
 ) -> dict[str, dict]:
-    """Accept KES mappings only when they resolve to one exact official position/topic."""
+    """Accept only explicitly sourced KES codes that resolve to one KIM position."""
     structure_file = structure_path or (ROOT / "data" / "bank" / "exam_structure_2027.json")
     if not structure_file.exists():
         return {}
@@ -836,18 +836,20 @@ def _auto_classify_unique_kes_positions(
     subject = payload.get("subjects", {}).get(subject_code, {})
     code_to_numbers: dict[str, set[int]] = {}
     groups_by_number: dict[int, dict] = {}
-    code_pattern = re.compile(r"(?<!\d)(\d{1,2}(?:\.\d{1,2}){1,2})(?!\d)")
+    code_pattern = re.compile(r"(?<!\\d)(\\d{1,2}(?:\\.\\d{1,2}){1,2})(?!\\d)")
+    trusted_hosts = {"fipi.ru", "www.fipi.ru", "doc.fipi.ru", "ege.fipi.ru"}
+
     for group in subject.get("exam_numbers", []):
         if not isinstance(group, dict) or not isinstance(group.get("exam_number"), int):
             continue
         number = group["exam_number"]
         groups_by_number[number] = group
-        for topic in group.get("topics", []):
-            topic_text = str(topic).strip()
-            for code in set(code_pattern.findall(topic_text)):
-                code_to_numbers.setdefault(code, set()).add(number)
+        # A code is evidence only when explicitly stored as KES and accompanied
+        # by an official FIPI provenance URL. Topic prose is never parsed as KES.
+        source = urlparse(str(group.get("kes_codes_source_url") or ""))
+        source_is_trusted = source.scheme == "https" and source.hostname in trusted_hosts
         explicit_codes = group.get("kes_codes", [])
-        if isinstance(explicit_codes, list):
+        if source_is_trusted and isinstance(explicit_codes, list):
             for value in explicit_codes:
                 for code in set(code_pattern.findall(str(value))):
                     code_to_numbers.setdefault(code, set()).add(number)
@@ -863,24 +865,35 @@ def _auto_classify_unique_kes_positions(
             task_codes.update(code_pattern.findall(str(value)))
         if not task_codes:
             continue
+
         resolved_numbers: set[int] = set()
         unambiguous = True
         answer_type = str(task.get("answer_type") or "").casefold().replace("ё", "е")
         for code in task_codes:
             targets = set(code_to_numbers.get(code, set()))
             if subject_code == "math-profile":
-                if "краткий ответ" in answer_type:
-                    targets = {number for number in targets if 1 <= number <= 12}
+                if "краткий ответ" in answer_type or "короткий ответ" in answer_type:
+                    targets = {number for number in targets if groups_by_number[number].get("part") == 1}
                 elif "развернут" in answer_type:
-                    targets = {number for number in targets if 13 <= number <= 19}
+                    targets = {number for number in targets if groups_by_number[number].get("part") == 2}
             if len(targets) != 1:
                 unambiguous = False
                 break
             resolved_numbers.update(targets)
         if not unambiguous or len(resolved_numbers) != 1:
             continue
+
         number = next(iter(resolved_numbers))
         group = groups_by_number[number]
+        expected_type = str(group.get("answer_type") or "").casefold().replace("ё", "е")
+        if expected_type == "short" and not (
+            "краткий ответ" in answer_type or "короткий ответ" in answer_type or answer_type == "short answer"
+        ):
+            continue
+        if expected_type == "extended" and not (
+            "развернут" in answer_type or "сочинение" in answer_type or "эссе" in answer_type
+        ):
+            continue
         topic = str(group.get("title") or "").strip()
         if not topic:
             topics = group.get("topics", [])
@@ -892,7 +905,7 @@ def _auto_classify_unique_kes_positions(
         result[qid] = {
             "exam_number": number,
             "topic": topic,
-            "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+            "source_url": str(group["kes_codes_source_url"]),
             "classification_method": "unique_official_kes_code_position",
             "validation_status": "auto_accepted_by_rule",
         }
