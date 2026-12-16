@@ -757,6 +757,7 @@ def _load_classifications(
                 "official_fipi_page_position",
                 "official_literature_specification_task_form",
                 "official_math_basic_specification_task_form",
+                "official_math_specification_task_form",
             }
         ) or (
             review_status == "human_verified"
@@ -907,6 +908,102 @@ def _auto_classify_unique_kes_positions(
             "topic": topic,
             "source_url": str(group["kes_codes_source_url"]),
             "classification_method": "unique_official_kes_code_position",
+            "validation_status": "auto_accepted_by_rule",
+        }
+    return result
+
+
+def _auto_classify_specification_kes_positions(
+    tasks: list[dict],
+    subject_code: str,
+    evidence_path: Path | None,
+    structure_path: Path | None = None,
+) -> dict[str, dict]:
+    """Map math KES to positions only from a complete official specification table."""
+    if subject_code not in {"math-basic", "math-profile"} or evidence_path is None:
+        return {}
+    if not evidence_path.is_file():
+        return {}
+    report = json.loads(evidence_path.read_text(encoding="utf-8"))
+    documents = [
+        item for item in report.get("documents", [])
+        if item.get("subject") == subject_code
+        and item.get("official_exam_plan")
+        and item.get("exam_plan_validation", {}).get("numbers_complete") is True
+        and not item.get("exam_plan_validation", {}).get("duplicate_numbers")
+        and not item.get("exam_plan_validation", {}).get("missing_numbers")
+    ]
+    if len(documents) != 1:
+        return {}
+
+    structure_file = structure_path or (ROOT / "data" / "bank" / "exam_structure_2027.json")
+    if not structure_file.is_file():
+        return {}
+    structure = json.loads(structure_file.read_text(encoding="utf-8"))
+    groups = {
+        group.get("exam_number"): group
+        for group in structure.get("subjects", {}).get(subject_code, {}).get("exam_numbers", [])
+        if isinstance(group, dict) and isinstance(group.get("exam_number"), int)
+    }
+    code_to_numbers: dict[str, set[int]] = {}
+    for row in documents[0]["official_exam_plan"]:
+        number = row.get("exam_number")
+        codes = row.get("content_codes", [])
+        if not isinstance(number, int) or not isinstance(codes, list):
+            continue
+        for code in codes:
+            code_to_numbers.setdefault(str(code), set()).add(number)
+
+    result: dict[str, dict] = {}
+    for task in tasks:
+        qid = str(task.get("qid") or "").strip()
+        raw_kes = task.get("kes", [])
+        if not qid or not isinstance(raw_kes, list) or not raw_kes:
+            continue
+        task_codes: set[str] = set()
+        for value in raw_kes:
+            task_codes.update(re.findall(r"(?<!\d)(\d{1,2}(?:\.\d{1,2}){1,2})(?!\d)", str(value)))
+        if not task_codes:
+            continue
+
+        answer_type = str(task.get("answer_type") or "").casefold().replace("ё", "е")
+        resolved: set[int] = set()
+        for code in task_codes:
+            targets = set(code_to_numbers.get(code, set()))
+            if subject_code == "math-profile":
+                if "краткий ответ" in answer_type or "короткий ответ" in answer_type:
+                    targets = {number for number in targets if groups.get(number, {}).get("part") == 1}
+                elif "развернут" in answer_type:
+                    targets = {number for number in targets if groups.get(number, {}).get("part") == 2}
+            if len(targets) != 1:
+                resolved = set()
+                break
+            resolved.update(targets)
+        if len(resolved) != 1:
+            continue
+
+        number = next(iter(resolved))
+        group = groups.get(number)
+        if not group:
+            continue
+        expected_type = str(group.get("answer_type") or "").casefold()
+        if expected_type == "short" and not (
+            "краткий ответ" in answer_type or "короткий ответ" in answer_type or answer_type == "short answer"
+        ):
+            continue
+        if expected_type == "extended" and not (
+            "развернут" in answer_type or "сочинение" in answer_type or "эссе" in answer_type
+        ):
+            continue
+        topic = str(group.get("title") or "").strip()
+        if not topic:
+            continue
+        source_url = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
+        result[qid] = {
+            "exam_number": number,
+            "topic": topic,
+            "source_url": source_url,
+            "classification_method": "official_math_specification_task_form",
             "validation_status": "auto_accepted_by_rule",
         }
     return result
@@ -1149,6 +1246,11 @@ def main() -> None:
         help="Проверенная классификация qid → номер ЕГЭ и тема; непроверенные записи игнорируются.",
     )
     parser.add_argument(
+        "--position-evidence",
+        default=None,
+        help="Локальный position_evidence_report.json из официальных спецификаций ФИПИ; используется для строгой классификации математических КЭС.",
+    )
+    parser.add_argument(
         "--oral-classifications",
         default=str(ROOT / "data" / "bank" / "fipi_oral_classifications.json"),
         help="Отдельные подтверждённые классификации устной части иностранных языков.",
@@ -1208,6 +1310,7 @@ def main() -> None:
     answer_key_path = Path(args.answer_keys).resolve() if args.answer_keys else None
     answer_keys = _load_answer_keys(answer_key_path)
     classification_path = Path(args.classification).resolve() if args.classification else None
+    position_evidence_path = Path(args.position_evidence).resolve() if args.position_evidence else None
     quota_path = Path(args.position_quota).resolve() if args.position_quota else None
     quota_payload = json.loads(quota_path.read_text(encoding="utf-8")) if quota_path and quota_path.exists() else None
     if quota_path and quota_payload is None:
@@ -1253,7 +1356,14 @@ def main() -> None:
             classifications = _load_classifications(classification_path, code)
             page_classifications = _auto_classify_official_page_positions(written_tasks, code)
             kes_classifications = _auto_classify_unique_kes_positions(written_tasks, code)
-            automatic_classifications = {**kes_classifications, **page_classifications}
+            specification_classifications = _auto_classify_specification_kes_positions(
+                written_tasks, code, position_evidence_path
+            )
+            automatic_classifications = {
+                **kes_classifications,
+                **specification_classifications,
+                **page_classifications,
+            }
             for qid, classification in automatic_classifications.items():
                 classifications.setdefault(qid, classification)
             if args.export_review_dir:
