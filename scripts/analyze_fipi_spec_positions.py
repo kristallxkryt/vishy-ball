@@ -198,6 +198,79 @@ def validate_math_exam_plan(file_name: str, rows: list[dict]) -> dict:
     }
 
 
+
+def summarize_subject_evidence(documents: list[dict], structure: dict) -> dict:
+    """Summarize document coverage without treating mentions as task-bank matches."""
+    expected_subjects = set(structure.get("subjects", {}))
+    by_subject: dict[str, list[dict]] = defaultdict(list)
+    for document in documents:
+        by_subject[str(document.get("subject") or "")].append(document)
+
+    summaries = {}
+    for subject in sorted(expected_subjects | set(by_subject)):
+        subject_docs = by_subject.get(subject, [])
+        specs = [
+            item for item in subject_docs
+            if _is_specification_file(str(item.get("file") or ""))
+        ]
+        text_specs = [
+            item for item in specs
+            if item.get("status") == "ok" and int(item.get("pages_with_text") or 0) > 0
+        ]
+        valid_sources = [
+            item for item in specs
+            if urlparse(str(item.get("archive_url") or "")).scheme == "https"
+            and urlparse(str(item.get("archive_url") or "")).hostname == "doc.fipi.ru"
+            and re.fullmatch(r"[a-f0-9]{64}", str(item.get("archive_sha256") or "")) is not None
+            and re.fullmatch(r"[a-f0-9]{64}", str(item.get("pdf_sha256") or "")) is not None
+        ]
+        if not subject_docs:
+            status = "no_documents"
+        elif not specs:
+            status = "specification_not_found"
+        elif not text_specs:
+            status = "specification_text_unavailable"
+        elif len(specs) != 1:
+            status = "multiple_specification_candidates"
+        elif len(valid_sources) != 1:
+            status = "source_provenance_incomplete"
+        elif subject in {"math-basic", "math-profile"}:
+            validation = specs[0].get("exam_plan_validation") or {}
+            status = (
+                "complete_position_evidence"
+                if validation.get("numbers_complete") is True
+                and not validation.get("duplicate_numbers")
+                and not validation.get("missing_numbers")
+                else "position_plan_incomplete"
+            )
+        elif subject == "literature":
+            validation = specs[0].get("literature_groups_validation") or {}
+            status = (
+                "complete_group_evidence"
+                if validation.get("numbers_complete") is True
+                and not validation.get("duplicate_numbers")
+                and not validation.get("missing_numbers")
+                else "group_evidence_incomplete"
+            )
+        else:
+            status = "text_extracted_needs_subject_parser"
+        summaries[subject] = {
+            "documents_total": len(subject_docs),
+            "specification_candidates": len(specs),
+            "specifications_with_text": len(text_specs),
+            "specifications_with_verified_provenance": len(valid_sources),
+            "status": status,
+            "automatic_qid_mapping": False,
+        }
+
+    return {
+        "subjects_total": len(expected_subjects),
+        "subjects_with_documents": sum(bool(by_subject.get(subject)) for subject in expected_subjects),
+        "subjects_missing_documents": sorted(subject for subject in expected_subjects if not by_subject.get(subject)),
+        "subjects": summaries,
+    }
+
+
 def build_report(text_report: dict, structure: dict) -> dict:
     documents = []
     for document in text_report.get("documents", []):
@@ -254,6 +327,7 @@ def build_report(text_report: dict, structure: dict) -> dict:
         "purpose": "evidence_only_no_open_bank_qid_classification",
         "automatic_qid_mapping": False,
         "documents": documents,
+        "coverage": summarize_subject_evidence(documents, structure),
         "warning": "Position mentions are evidence only. They are not sufficient to assign a task-bank qid without a verified link.",
     }
 
