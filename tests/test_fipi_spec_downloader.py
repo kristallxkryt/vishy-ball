@@ -371,3 +371,30 @@ def test_exam_structure_catalog_validation_never_claims_semantic_verification():
 
     assert "does not verify titles or topic mappings" in result["warning"]
     assert result["subjects"]["physics"]["semantic_source_verified"] is False
+
+
+def test_subject_evidence_coverage_ignores_non_specification_documents():
+    from scripts.analyze_fipi_spec_positions import summarize_subject_evidence
+
+    summary = summarize_subject_evidence(
+        [
+            {
+                "subject": "sample",
+                "file": "Демонстрационный вариант.pdf",
+                "positions": [{"exam_number": 1}, {"exam_number": 2}],
+            },
+            {
+                "subject": "sample",
+                "file": "Спецификация.pdf",
+                "positions": [{"exam_number": 1}, {"exam_number": True}],
+            },
+        ],
+        {"subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1}, {"exam_number": 2},
+        ]}}},
+    )
+
+    subject = summary["subjects"]["sample"]
+    assert subject["exam_numbers_with_explicit_mentions"] == [1]
+    assert subject["exam_numbers_without_explicit_mentions"] == [2]
+    assert subject["explicit_mention_coverage"] == 0.5
