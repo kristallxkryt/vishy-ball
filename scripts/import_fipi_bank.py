@@ -836,7 +836,7 @@ def _auto_classify_unique_kes_positions(
     subject = payload.get("subjects", {}).get(subject_code, {})
     code_to_numbers: dict[str, set[int]] = {}
     groups_by_number: dict[int, dict] = {}
-    code_pattern = re.compile(r"(?<!\\d)(\\d{1,2}(?:\\.\\d{1,2}){1,2})(?!\\d)")
+    code_pattern = re.compile(r"(?<!\d)(\d{1,2}(?:\.\d{1,2}){1,2})(?!\d)")
     trusted_hosts = {"fipi.ru", "www.fipi.ru", "doc.fipi.ru", "ege.fipi.ru"}
 
     for group in subject.get("exam_numbers", []):
