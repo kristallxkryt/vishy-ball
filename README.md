@@ -118,8 +118,8 @@ npm run build
 Backend:
 
 ```bash
-pip install pytest
-pytest -q
+pip install -r requirements-dev.txt
+python -m pytest -q
 ```
 
 Frontend:
