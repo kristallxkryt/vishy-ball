@@ -42,9 +42,10 @@ def find_position_evidence(text: str) -> list[dict]:
 def parse_math_exam_plan(pages: list[dict]) -> list[dict]:
     """Parse official math specification tables into position-level metadata."""
     start_pattern = re.compile(r"^\s*(\d{1,2})\s+([А-Яа-яЁёA-Za-z].+)$")
+    code = r"\d+(?:\.\d+){0,2}"
+    code_list = rf"{code}(?:\s*,\s*{code})*"
     metadata_pattern = re.compile(
-        r"(?m)((?:\d+\s*,\s*)*\d+)\s+"
-        r"((?:\d+\s*,\s*)*\d+(?:\s*[–-]\s*\d+)?)\s+"
+        rf"(?m)({code_list})\s+({code_list}(?:\s*[–-]\s*{code})?)\s+"
         r"([БПВ])\s+(\d+)\s+(–|\d+)(?:\s+(–|\d+))?\s*$"
     )
     rows = []
@@ -62,13 +63,27 @@ def parse_math_exam_plan(pages: list[dict]) -> list[dict]:
             if not matches:
                 continue
             match = matches[-1]
-            requirement_codes = [int(value.strip()) for value in match.group(1).split(",")]
-            raw_content_codes = match.group(2).replace(" ", "")
-            if re.fullmatch(r"\d+[–-]\d+", raw_content_codes):
-                first, last = map(int, re.split(r"[–-]", raw_content_codes))
-                content_codes = list(range(first, last + 1))
+            requirement_codes = [value.strip() for value in match.group(1).split(",")]
+            raw_content_codes = re.sub(r"\s+", "", match.group(2))
+            range_match = re.fullmatch(r"(.+?)[–-](.+)", raw_content_codes)
+            if range_match:
+                first, last = range_match.groups()
+                first_parts = first.split(".")
+                last_parts = last.split(".")
+                if len(first_parts) == len(last_parts) and first_parts[:-1] == last_parts[:-1]:
+                    start_value, end_value = int(first_parts[-1]), int(last_parts[-1])
+                    if 0 <= end_value - start_value <= 50:
+                        prefix = ".".join(first_parts[:-1])
+                        content_codes = [
+                            f"{prefix}.{value}" if prefix else str(value)
+                            for value in range(start_value, end_value + 1)
+                        ]
+                    else:
+                        content_codes = [raw_content_codes]
+                else:
+                    content_codes = [raw_content_codes]
             else:
-                content_codes = [int(value.strip()) for value in raw_content_codes.split(",")]
+                content_codes = [value.strip() for value in raw_content_codes.split(",")]
             rows.append({
                 "exam_number": number,
                 "requirement_codes": requirement_codes,
