@@ -619,3 +619,63 @@ def test_russian_spec_parser_handles_wrapped_metadata_for_tasks_2_7_and_22():
     assert rows[22]["requirement_codes"] == ["3.12", "3.13"]
     assert rows[22]["difficulty"] == "П"
     assert rows[22]["max_score"] == 2
+
+
+
+def test_physics_spec_parser_extracts_all_26_positions_and_answer_formats():
+    from scripts.analyze_fipi_spec_positions import parse_physics_exam_plan, validate_physics_exam_plan
+
+    pages = []
+    for number in range(1, 27):
+        requirement = "1, 2" if number in {1, 2, 3, 4, 7, 8, 11, 12, 13, 16} else "3"
+        content = "1.1–1.4" if number == 26 else "1.1.5, 1.1.6"
+        difficulty = "В" if number in {24, 25, 26} else "П" if number in {5, 9, 14, 21, 22, 23} else "Б"
+        score = 4 if number == 26 else 3 if number in {21, 24, 25} else 2 if number in {5, 6, 9, 10, 14, 15, 17, 18, 22, 23} else 1
+        pages.append({
+            "page": 7 if number <= 10 else 8,
+            "text": f"{number} Физическая позиция {number}\n{requirement} {content} {difficulty} {score}",
+        })
+
+    rows = parse_physics_exam_plan(pages)
+    by_number = {row["exam_number"]: row for row in rows}
+    validation = validate_physics_exam_plan(rows)
+
+    assert len(rows) == 26
+    assert validation["numbers_complete"] is True
+    assert validation["missing_numbers"] == []
+    assert validation["duplicate_numbers"] == []
+    assert validation["short_answer_positions"] == 20
+    assert validation["extended_answer_positions"] == 6
+    assert by_number[5]["answer_type"] == "multiple_choice"
+    assert by_number[9]["answer_type"] == "multiple_choice"
+    assert by_number[16]["exam_number"] != by_number[17]["exam_number"]
+    assert by_number[21]["answer_type"] == "extended"
+    assert by_number[26]["max_score"] == 4
+    assert by_number[26]["content_codes"] == ["1.1", "1.2", "1.3", "1.4"]
+
+
+def test_physics_spec_parser_handles_wrapped_titles_and_part_boundaries():
+    from scripts.analyze_fipi_spec_positions import parse_physics_exam_plan
+
+    pages = [{
+        "page": 7,
+        "text": (
+            "Обобщённый план варианта КИМ ЕГЭ 2027 года по ФИЗИКЕ\n"
+            "Часть 1\n"
+            "1 Применять при описании физичес-\n"
+            "ких процессов и явлений величины и законы\n"
+            "1, 2 1.1.5, 1.1.6 Б 1\n"
+            "Часть 2\n"
+            "21 Решать качественные задачи, ис-\n"
+            "пользующие типовые учебные ситуации\n"
+            "6 3 П 3\n"
+        ),
+    }]
+    rows = {row["exam_number"]: row for row in parse_physics_exam_plan(pages)}
+
+    assert rows[1]["title"].startswith("Применять при описании физических")
+    assert rows[1]["part"] == 1
+    assert rows[1]["answer_type"] == "short"
+    assert rows[21]["title"].startswith("Решать качественные задачи")
+    assert rows[21]["part"] == 2
+    assert rows[21]["answer_type"] == "extended"
