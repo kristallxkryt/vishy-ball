@@ -57,6 +57,10 @@ def main() -> int:
             try:
                 extracted = extract_pdf(pdf_path)
                 extracted["subject"] = subject
+                extracted["archive_url"] = archive.get("url")
+                extracted["archive_sha256"] = archive.get("sha256")
+                extracted["archive_member"] = item.get("archive_member")
+                extracted["pdf_sha256"] = item.get("sha256")
                 extracted["status"] = "ok" if extracted["pages_with_text"] else "scanned_or_empty"
                 results.append(extracted)
             except Exception as exc:
