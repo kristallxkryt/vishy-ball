@@ -850,7 +850,7 @@ def test_biology_spec_parser_extracts_all_28_positions_and_official_metadata():
         score = 4 if number == 26 else 3 if number in {22, 23, 24, 25, 27, 28} else 2 if number in {2, 6, 7, 8, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20} else 1
         pages.append({
             "page": 9 if number <= 18 else 10,
-            "text": f"{number} Проверяемый элемент содержания позиции {number}\\n1.1, 1.2 3 Б {score}",
+            "text": f"{number} Проверяемый элемент содержания позиции {number}\\n1.1, 1.2 3 {difficulty} {score}",
         })
 
     rows = parse_biology_exam_plan(pages)
