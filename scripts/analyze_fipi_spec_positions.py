@@ -123,19 +123,31 @@ def parse_literature_task_groups(pages: list[dict]) -> list[dict]:
             "response": "extended_essay",
         },
     )
+    normalized_pages = [
+        {
+            "page": page.get("page"),
+            "text": re.sub(r"\\s+", " ", str(page.get("text") or "").casefold().replace("ё", "е")),
+        }
+        for page in pages
+    ]
+    full_text = " ".join(item["text"] for item in normalized_pages)
     for rule in rules:
-        for page in pages:
-            page_text = re.sub(r"\s+", " ", str(page.get("text") or "").casefold().replace("ё", "е"))
-            required = tuple(term.casefold().replace("ё", "е") for term in rule["required"])
-            if all(term in page_text for term in required):
-                groups.append({
-                    "positions": rule["positions"],
-                    "genre": rule["genre"],
-                    "response": rule["response"],
-                    "source_page": page.get("page"),
-                    "direct_qid_mapping": False,
-                })
-                break
+        required = tuple(term.casefold().replace("ё", "е") for term in rule["required"])
+        if all(term in full_text for term in required):
+            source_pages = sorted({
+                item["page"]
+                for term in required
+                for item in normalized_pages
+                if term in item["text"] and item["page"] is not None
+            })
+            groups.append({
+                "positions": rule["positions"],
+                "genre": rule["genre"],
+                "response": rule["response"],
+                "source_page": source_pages[0] if len(source_pages) == 1 else None,
+                "source_pages": source_pages,
+                "direct_qid_mapping": False,
+            })
     return groups
 
 
@@ -204,7 +216,7 @@ def build_report(text_report: dict, structure: dict) -> dict:
             })
         file_name = str(document.get("file") or "")
         exam_plan = parse_math_exam_plan(document.get("pages", [])) if subject in {"math-basic", "math-profile"} and _is_specification_file(file_name) else []
-        literature_groups = parse_literature_task_groups(document.get("pages", [])) if subject == "literature" and "спец" in file_name.casefold() else []
+        literature_groups = parse_literature_task_groups(document.get("pages", [])) if subject == "literature" and _is_specification_file(file_name) else []
         documents.append({
             "subject": subject,
             "file": file_name,
