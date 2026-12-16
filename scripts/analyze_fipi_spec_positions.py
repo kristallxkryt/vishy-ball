@@ -291,11 +291,17 @@ def summarize_subject_evidence(documents: list[dict], structure: dict) -> dict:
             for group in structure.get("subjects", {}).get(subject, {}).get("exam_numbers", [])
             if isinstance(group, dict) and str(group.get("exam_number", "")).isdigit()
         })
+        # Only mentions found in specification PDFs count toward specification coverage.
+        # Other FIPI documents may repeat exam numbers without being the specification.
         evidenced_numbers = sorted({
             int(position["exam_number"])
-            for document in subject_docs
+            for document in specs
             for position in document.get("positions", [])
-            if isinstance(position, dict) and isinstance(position.get("exam_number"), int)
+            if (
+                isinstance(position, dict)
+                and isinstance(position.get("exam_number"), int)
+                and not isinstance(position.get("exam_number"), bool)
+            )
         })
         expected_set = set(expected_numbers)
         evidenced_set = set(evidenced_numbers)
