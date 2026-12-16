@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, Code2,
-  Filter, GraduationCap, Search, Target, ClipboardCheck, FilePlus2,
+  ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Code2,
+  GraduationCap, Target, ClipboardCheck, FilePlus2,
 } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
@@ -45,34 +45,9 @@ type TopicsResponse = {
 type MockHistoryItem = { id: number; mode: "preset" | "bank_mix"; variant_label: string | null; status: "in_progress" | "submitted"; created_at: string; submitted_at: string | null; score: number | null; max_score: number | null; pending_review_count: number };
 type MockCatalog = { subject_code: string; subject_name: string; official_numbers: number[]; available_numbers: Array<{ exam_number: number; tasks_count: number }>; missing_numbers: number[]; bank_is_complete: boolean; presets: Array<{ variant_label: string; numbers_count: number; tasks_count: number; missing_numbers: number[]; is_complete: boolean }>; history: MockHistoryItem[]; notice: string };
 
-type Task = {
-  id: number;
-  subject_code: string;
-  topic: string;
-  question: string;
-  difficulty: string | null;
-  task_type: string;
-  exam_number: number | null;
-  variant_label: string | null;
-  source: string | null;
-  options: unknown[];
-  media: Array<{ url?: string; alt?: string; type?: string }>;
-};
 
-const taskTypeLabels: Record<string, string> = {
-  text: "Краткий ответ",
-  single_choice: "Один вариант",
-  multiple_choice: "Несколько вариантов",
-  matching: "Соответствие",
-  ordering: "Последовательность",
-  long_text: "Развёрнутый ответ",
-};
 
-const difficultyLabels: Record<string, string> = {
-  easy: "Базовый",
-  medium: "Средний",
-  hard: "Сложный",
-};
+
 
 export default function SubjectPage() {
   const params = useParams<{ subject_code: string }>();
@@ -80,16 +55,7 @@ export default function SubjectPage() {
   const subjectCode = decodeURIComponent(params.subject_code);
 
   const [catalog, setCatalog] = useState<TopicsResponse | null>(null);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
-  const [selectedExamNumber, setSelectedExamNumber] = useState<number | null>(null);
-  const [selectedUnclassified, setSelectedUnclassified] = useState(false);
-  const [difficulty, setDifficulty] = useState("");
-  const [search, setSearch] = useState("");
   const [loadingTopics, setLoadingTopics] = useState(true);
-  const [loadingTasks, setLoadingTasks] = useState(false);
-  const [loadingMoreTasks, setLoadingMoreTasks] = useState(false);
-  const [hasMoreTasks, setHasMoreTasks] = useState(false);
   const [error, setError] = useState("");
   const [mockCatalog, setMockCatalog] = useState<MockCatalog | null>(null);
   const [mockLoading, setMockLoading] = useState(true);
@@ -143,23 +109,6 @@ export default function SubjectPage() {
       .finally(() => setMockLoading(false));
   }, [subjectCode]);
 
-  useEffect(() => {
-    if (!catalog) return;
-    const requestedTopic = new URLSearchParams(window.location.search).get("topic");
-    if (requestedTopic && catalog.topics.some((item) => item.topic === requestedTopic)) {
-      setSelectedTopic(requestedTopic);
-      const numberedGroup = catalog.exam_numbers.find((group) =>
-        group.topics.some((item) => item.topic === requestedTopic),
-      );
-      if (numberedGroup) {
-        setSelectedExamNumber(numberedGroup.exam_number);
-        setSelectedUnclassified(false);
-      } else {
-        setSelectedExamNumber(null);
-        setSelectedUnclassified(true);
-      }
-    }
-  }, [catalog]);
 
   async function startMockExam(mode: "preset" | "bank_mix", variantLabel?: string) {
     const token = localStorage.getItem("vb_access_token");
@@ -180,80 +129,8 @@ export default function SubjectPage() {
     }
   }
 
-  useEffect(() => {
-    if (!selectedTopic) {
-      setTasks([]);
-      setHasMoreTasks(false);
-      return;
-    }
 
-    const query = new URLSearchParams({
-      subject_code: subjectCode,
-      topic: selectedTopic,
-      limit: "50",
-      offset: "0",
-    });
-    if (difficulty) query.set("difficulty", difficulty);
-    if (selectedUnclassified) query.set("include_unclassified", "true");
-    else if (selectedExamNumber !== null) query.set("exam_number", String(selectedExamNumber));
 
-    setLoadingTasks(true);
-    setError("");
-    apiRequest<Task[]>(`/api/tasks/?${query.toString()}`)
-      .then((items) => {
-        setTasks(items);
-        setHasMoreTasks(items.length === 50);
-      })
-      .catch((cause) => {
-        setError(cause instanceof Error ? cause.message : "Не удалось загрузить задания.");
-      })
-      .finally(() => setLoadingTasks(false));
-  }, [subjectCode, selectedTopic, selectedExamNumber, selectedUnclassified, difficulty]);
-
-  async function loadMoreTasks() {
-    if (!selectedTopic || loadingMoreTasks || !hasMoreTasks) return;
-    const query = new URLSearchParams({
-      subject_code: subjectCode,
-      topic: selectedTopic,
-      limit: "50",
-      offset: String(tasks.length),
-    });
-    if (difficulty) query.set("difficulty", difficulty);
-    if (selectedUnclassified) query.set("include_unclassified", "true");
-    else if (selectedExamNumber !== null) query.set("exam_number", String(selectedExamNumber));
-    setLoadingMoreTasks(true);
-    setError("");
-    try {
-      const items = await apiRequest<Task[]>(`/api/tasks/?${query.toString()}`);
-      setTasks((current) => [...current, ...items]);
-      setHasMoreTasks(items.length === 50);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Не удалось загрузить следующие задания.");
-    } finally {
-      setLoadingMoreTasks(false);
-    }
-  }
-
-  const visibleTasks = useMemo(() => {
-    const normalized = search.trim().toLocaleLowerCase("ru");
-    if (!normalized) return tasks;
-    return tasks.filter((task) =>
-      task.question.toLocaleLowerCase("ru").includes(normalized),
-    );
-  }, [tasks, search]);
-
-  const groupedTasks = useMemo(() => {
-    const groups = new Map<string, Task[]>();
-    visibleTasks.forEach((task) => {
-      const key = task.exam_number ? String(task.exam_number) : "Без номера";
-      groups.set(key, [...(groups.get(key) || []), task]);
-    });
-    return Array.from(groups.entries()).sort((a, b) => {
-      if (a[0] === "Без номера") return 1;
-      if (b[0] === "Без номера") return -1;
-      return Number(a[0]) - Number(b[0]);
-    });
-  }, [visibleTasks]);
 
 
   return (
@@ -279,7 +156,7 @@ export default function SubjectPage() {
             {catalog?.subject_name || "Загрузка предмета…"}
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-            Задания сгруппированы по номерам ЕГЭ. Внутри каждого номера находятся отдельные варианты для тренировки.
+            Выбери номер задания — откроется отдельная страница с теорией и практикой.
           </p>
           {subjectCode === "informatics" && <Link href="/compiler" className="mt-5 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-panel px-4 py-3 text-sm font-bold text-white transition hover:border-lime/40"><Code2 size={17} className="text-lime"/> Открыть тренажёр Python <ArrowRight size={15}/></Link>}
           <a href="https://fipi.ru/ege/otkrytyy-bank-zadaniy-ege" target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-muted underline decoration-white/20 underline-offset-4 transition hover:text-white">
@@ -323,189 +200,39 @@ export default function SubjectPage() {
             </section>
 
             <section>
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="eyebrow">СТРУКТУРА ПРЕДМЕТА</p>
-                  <h2 className="mt-2 text-2xl font-black">Выбери номер ЕГЭ и тему</h2>
-                </div>
-                {selectedTopic && (
-                  <button
-                    onClick={() => { setSelectedTopic(null); setSelectedExamNumber(null); setSelectedUnclassified(false); setSearch(""); setDifficulty(""); }}
-                    className="text-sm font-semibold text-lime hover:text-[#e1e5eb]"
-                  >
-                    Все темы
-                  </button>
-                )}
+              <div className="mb-5">
+                <p className="eyebrow">СТРУКТУРА ПРЕДМЕТА</p>
+                <h2 className="mt-2 text-2xl font-black">Каталог заданий ЕГЭ</h2>
+                <p className="mt-2 text-sm text-muted">Нажми на номер — откроется отдельная страница с теорией и практикой.</p>
               </div>
-
-              <div className="space-y-7">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
                 {catalog?.exam_numbers.map((group) => (
-                  <section key={group.exam_number}>
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h3 className="text-lg font-extrabold">Задание №{group.exam_number}</h3>
-                        {group.title && <p className="mt-1 text-sm text-muted">{group.title}</p>}
-                      </div>
-                      <span className="text-xs text-muted">{group.task_count} заданий · {group.topics.length} тем</span>
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      {group.topics.map((topic, index) => {
-                        const active = selectedTopic === topic.topic && selectedExamNumber === group.exam_number;
-                        return (
-                          <button
-                            key={`${group.exam_number}-${topic.topic}`}
-                            onClick={() => {
-                              setSelectedTopic(topic.topic);
-                              setSelectedExamNumber(group.exam_number);
-                              setSelectedUnclassified(false);
-                              setSearch("");
-                            }}
-                            className={`group rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:border-lime/30 ${active ? "border-lime/50 bg-lime/[0.08]" : "border-white/[0.07] bg-panel hover:bg-[#202936]"}`}
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime/10 text-xs font-black text-lime">
-                                {String(index + 1).padStart(2, "0")}
-                              </span>
-                              <ChevronRight size={18} className={active ? "text-lime" : "text-muted transition group-hover:translate-x-1 group-hover:text-lime"} />
-                            </div>
-                            <h4 className="mt-5 font-extrabold">{topic.topic}</h4>
-                            <p className="mt-3 text-xs font-semibold text-lime">{topic.task_count} заданий</p>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
+                  <Link
+                    key={group.exam_number}
+                    href={`/subjects/${encodeURIComponent(subjectCode)}/${group.exam_number}`}
+                    className="rounded-xl border border-white/[0.08] bg-panel px-3 py-4 text-left transition hover:-translate-y-0.5 hover:border-lime/40 hover:bg-[#202936]"
+                  >
+                    <span className="block text-2xl font-black">№{group.exam_number}</span>
+                    <span className="mt-1 block text-[11px] leading-4 text-muted">{group.title || "Задание ЕГЭ"}</span>
+                    <span className="mt-3 block text-[11px] font-bold text-lime">{group.task_count} заданий · {group.topics.length} тем</span>
+                  </Link>
                 ))}
-                {!!catalog?.unclassified_topics.length && (
-                  <section>
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-lg font-extrabold">Дополнительная практика</h3>
-                      <span className="text-xs text-muted">Задания без подтверждённого номера ЕГЭ</span>
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      {catalog.unclassified_topics.map((topic, index) => {
-                        const active = selectedTopic === topic.topic && selectedUnclassified;
-                        return (
-                          <button
-                            key={`unclassified-${topic.topic}`}
-                            onClick={() => {
-                              setSelectedTopic(topic.topic);
-                              setSelectedExamNumber(null);
-                              setSelectedUnclassified(true);
-                              setSearch("");
-                            }}
-                            className={`group rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:border-lime/30 ${active ? "border-lime/50 bg-lime/[0.08]" : "border-white/[0.07] bg-panel hover:bg-[#202936]"}`}
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.08] text-xs font-black text-muted">
-                                {String(index + 1).padStart(2, "0")}
-                              </span>
-                              <ChevronRight size={18} className="text-muted transition group-hover:translate-x-1 group-hover:text-lime" />
-                            </div>
-                            <h4 className="mt-5 font-extrabold">{topic.topic}</h4>
-                            <p className="mt-3 text-xs font-semibold text-muted">{topic.task_count} заданий</p>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
               </div>
-              {catalog?.topics.length === 0 && (
-                <div className="rounded-2xl border border-white/[0.07] bg-panel p-8 text-center">
-                  <BookOpen className="mx-auto text-muted" size={28} />
-                  <p className="mt-4 font-bold">Темы пока не добавлены</p>
-                  <p className="mt-2 text-sm text-muted">Когда в каталоге появятся задания, здесь отобразятся доступные разделы.</p>
+              {!!catalog?.unclassified_topics.length && (
+                <div className="mt-6 rounded-2xl border border-white/[0.08] bg-panel p-5">
+                  <h3 className="font-extrabold">Дополнительная практика</h3>
+                  <p className="mt-1 text-sm text-muted">Задания, для которых пока не подтверждён официальный номер ЕГЭ.</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {catalog.unclassified_topics.map((topic) => (
+                      <span key={topic.topic} className="rounded-lg bg-white/[0.06] px-3 py-2 text-xs text-muted">{topic.topic} · {topic.task_count}</span>
+                    ))}
+                  </div>
                 </div>
               )}
             </section>
           </>
         )}
 
-        {selectedTopic && (
-          <section className="mt-12 border-t border-white/[0.07] pt-9">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="eyebrow">ПРАКТИКА ПО ТЕМЕ</p>
-                <h2 className="mt-2 text-2xl font-black">{selectedTopic}</h2>
-                <p className="mt-2 text-sm text-muted">Выбери задание и переходи к решению.</p>
-              </div>
-              <span className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-muted">
-                {visibleTasks.length} заданий
-              </span>
-            </div>
-
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <label className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={17} />
-                <input
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Найти в условии…"
-                  className="w-full rounded-xl border border-white/10 bg-panel py-3 pl-10 pr-4 text-sm outline-none transition placeholder:text-muted focus:border-lime/50"
-                />
-              </label>
-              <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-panel px-3">
-                <Filter size={16} className="text-muted" />
-                <select
-                  value={difficulty}
-                  onChange={(event) => setDifficulty(event.target.value)}
-                  className="bg-transparent py-3 text-sm outline-none"
-                  aria-label="Сложность заданий"
-                >
-                  <option value="" className="bg-[#151b24]">Любая сложность</option>
-                  <option value="easy" className="bg-[#151b24]">Базовый</option>
-                  <option value="medium" className="bg-[#151b24]">Средний</option>
-                  <option value="hard" className="bg-[#151b24]">Сложный</option>
-                </select>
-              </label>
-            </div>
-
-            {loadingTasks ? (
-              <div className="mt-5 grid gap-3">{[1, 2, 3].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl bg-panel" />)}</div>
-            ) : (
-              <div className="mt-5 grid gap-3">
-                {groupedTasks.map(([examNumber, group]) => (
-                  <section key={examNumber} className="space-y-3">
-                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-                      <h3 className="text-lg font-extrabold">{examNumber === "Без номера" ? "Дополнительная практика" : `Задание №${examNumber}`}</h3>
-                      <span className="text-xs text-muted">{group.length} вариантов</span>
-                    </div>
-                    <div className="grid gap-3">
-                      {group.map((task, index) => (
-                        <article key={task.id} className="rounded-2xl border border-white/[0.07] bg-panel p-5 transition hover:border-white/25 sm:p-6">
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                            <span className="rounded-full bg-white/[0.08] px-2.5 py-1 text-white/80">{task.variant_label || `Вариант ${index + 1}`}</span>
-                            <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-muted">{taskTypeLabels[task.task_type] || "Формат ответа"}</span>
-                            <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-muted">{difficultyLabels[task.difficulty || ""] || "Без уровня"}</span>
-                          </div>
-                          <p className="mt-4 line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-white/90">{task.question}</p>
-                          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                            {task.source?.startsWith("https://") ? <a href={task.source} target="_blank" rel="noreferrer" className="text-xs font-semibold text-muted underline decoration-white/20 underline-offset-4 hover:text-white">Источник задания</a> : <span />}
-
-                            <Link href={`/practice/${task.id}?subject=${encodeURIComponent(subjectCode)}&topic=${encodeURIComponent(selectedTopic || "")}`} className="inline-flex items-center gap-2 rounded-xl bg-lime px-4 py-2.5 text-xs font-black text-ink transition hover:bg-white">
-                              Решить <ArrowRight size={15} />
-                            </Link>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </section>
-                ))}
-                {hasMoreTasks && (
-                  <button type="button" onClick={loadMoreTasks} disabled={loadingMoreTasks} className="w-full rounded-xl border border-white/10 bg-panel px-4 py-3 text-sm font-bold text-muted transition hover:border-lime/30 hover:text-white disabled:opacity-50">
-                    {loadingMoreTasks ? "Загружаем…" : "Загрузить ещё задания"}
-                  </button>
-                )}
-                {!visibleTasks.length && (
-                  <div className="rounded-2xl border border-white/[0.07] bg-panel p-7 text-center text-sm text-muted">
-                    {tasks.length ? "По этому запросу ничего не найдено." : "В этой теме пока нет активных заданий."}
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
-        )}
         <section className="mt-14 border-t border-white/[0.07] pt-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>

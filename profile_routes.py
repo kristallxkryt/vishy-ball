@@ -5,7 +5,9 @@ profile_routes.py
 Проект: «Высший балл»
 """
 
+import json
 import sqlite3
+from datetime import datetime, timezone
 
 from contextlib import contextmanager
 from pathlib import Path
@@ -551,3 +553,132 @@ def get_history(
 # =====================================
 
 init_profile_tables()
+
+
+# =====================================
+# ВЫБРАННЫЕ ПРЕДМЕТЫ ПОЛЬЗОВАТЕЛЯ
+# =====================================
+
+class SubjectPreferencesRequest(BaseModel):
+    subject_codes: list[str] = Field(min_length=1, max_length=16)
+
+
+def init_subject_preferences_table():
+    with get_connection() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS user_subject_preferences (
+                user_id INTEGER PRIMARY KEY,
+                subject_codes_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES auth_users(id) ON DELETE CASCADE
+            )
+        """)
+
+
+init_subject_preferences_table()
+
+
+@router.get("/subjects")
+def get_subject_preferences(current_user=Depends(get_current_user)):
+    with get_connection() as conn:
+        catalog = conn.execute("""
+            SELECT subject_code, name
+            FROM subjects
+            WHERE is_active = 1
+            ORDER BY sort_order, name
+        """).fetchall()
+        saved = conn.execute("""
+            SELECT subject_codes_json, updated_at
+            FROM user_subject_preferences
+            WHERE user_id = ?
+        """, (current_user["id"],)).fetchone()
+
+    available = [{"subject_code": row["subject_code"], "name": row["name"]} for row in catalog]
+    selected = []
+    updated_at = None
+    if saved:
+        try:
+            stored = json.loads(saved["subject_codes_json"])
+            allowed = {item["subject_code"] for item in available}
+            selected = [code for code in stored if code in allowed]
+        except (ValueError, TypeError):
+            selected = []
+        updated_at = saved["updated_at"]
+
+    return {
+        "has_selection": saved is not None and bool(selected),
+        "selected_subjects": selected,
+        "available_subjects": available,
+        "updated_at": updated_at,
+    }
+
+
+@router.put("/subjects")
+def save_subject_preferences(
+    data: SubjectPreferencesRequest,
+    current_user=Depends(get_current_user),
+):
+    selected = list(dict.fromkeys(code.strip().lower() for code in data.subject_codes))
+    if not selected:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=422, detail="Выбери хотя бы один предмет.")
+
+    with get_connection() as conn:
+        placeholders = ",".join("?" for _ in selected)
+        rows = conn.execute(
+            f"SELECT subject_code FROM subjects WHERE is_active = 1 AND subject_code IN ({placeholders})",
+            selected,
+        ).fetchall()
+        allowed = {row["subject_code"] for row in rows}
+        if allowed != set(selected):
+            from fastapi import HTTPException
+            raise HTTPException(status_code=422, detail="В списке есть неизвестный или недоступный предмет.")
+
+        conn.execute("""
+            INSERT INTO user_subject_preferences (user_id, subject_codes_json, updated_at)
+            VALUES (?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET
+                subject_codes_json = excluded.subject_codes_json,
+                updated_at = excluded.updated_at
+        """, (
+            current_user["id"],
+            json.dumps(selected, ensure_ascii=False),
+            datetime.now(timezone.utc).isoformat(),
+        ))
+
+    return {"message": "Список предметов сохранён.", "selected_subjects": selected}
+
+
+@router.get("/mock-exams")
+def get_mock_exam_history(
+    limit: int = Query(default=30, ge=1, le=100),
+    current_user=Depends(get_current_user),
+):
+    with get_connection() as conn:
+        rows = conn.execute("""
+            SELECT
+                m.id, m.subject_code, s.name AS subject_name, m.mode,
+                m.variant_label, m.status, m.created_at, m.submitted_at,
+                m.score, m.max_score, m.pending_review_count
+            FROM mock_exam_attempts m
+            LEFT JOIN subjects s ON s.subject_code = m.subject_code
+            WHERE m.user_id = ?
+            ORDER BY m.created_at DESC, m.id DESC
+            LIMIT ?
+        """, (current_user["id"], limit)).fetchall()
+
+    return {
+        "items": [{
+            "id": row["id"],
+            "subject_code": row["subject_code"],
+            "subject_name": row["subject_name"] or row["subject_code"],
+            "mode": row["mode"],
+            "variant_label": row["variant_label"],
+            "status": row["status"],
+            "created_at": row["created_at"],
+            "submitted_at": row["submitted_at"],
+            "score": row["score"],
+            "max_score": row["max_score"],
+            "pending_review_count": row["pending_review_count"],
+        } for row in rows]
+    }

@@ -164,7 +164,7 @@ def serialize_attempt(conn, attempt):
                     config = {}
                 reference_answer = None
                 task_type = row["task_type"] or "text"
-                if task_type == "text":
+                if task_type in ("text", "long_text"):
                     reference_answer = config.get(
                         "correct_answer",
                         row["reference_answer_raw"],
@@ -230,6 +230,49 @@ def task_matches_exam_position(task, expected_answer_type: str) -> bool:
     expected = allowed_types.get(expected_answer_type)
     return expected is not None and task_type in expected
 
+# This release intentionally exposes one complete preset per supported subject.
+FEATURED_PRESET_LABEL = "Авторский вариант 001"
+
+
+def canonical_variant_label(subject_code: str, label: str) -> str:
+    """Unify the split short/extended labels used by profile mathematics."""
+    prefix = "Авторский развёрнутый вариант "
+    if subject_code == "math-profile" and label.startswith(prefix):
+        return "Авторский вариант " + label[len(prefix):]
+    return label
+
+
+def variant_label_aliases(subject_code: str, label: str) -> list[str]:
+    """Return all stored labels that form one logical preset."""
+    canonical = canonical_variant_label(subject_code, label)
+    aliases = [canonical]
+    standard_prefix = "Авторский вариант "
+    if subject_code == "math-profile" and canonical.startswith(standard_prefix):
+        suffix = canonical[len(standard_prefix):]
+        aliases.append("Авторский развёрнутый вариант " + suffix)
+    return aliases
+
+
+def featured_variant_labels(subject_code: str, stored_labels) -> list[str]:
+    """Return the single preset selected for this release, without deleting bank data."""
+    canonical = {
+        canonical_variant_label(subject_code, str(label))
+        for label in stored_labels
+        if label
+    }
+    return [FEATURED_PRESET_LABEL] if FEATURED_PRESET_LABEL in canonical else []
+
+
+def fetch_variant_tasks(conn, subject_code: str, label: str):
+    aliases = variant_label_aliases(subject_code, label)
+    placeholders = ",".join("?" for _ in aliases)
+    return conn.execute(
+        "SELECT id, exam_number, task_type FROM tasks "
+        "WHERE subject_code = ? AND is_active = 1 AND exam_number IS NOT NULL "
+        f"AND variant_label IN ({placeholders}) ORDER BY exam_number, id",
+        (subject_code, *aliases),
+    ).fetchall()
+
 
 @router.get("/{subject_code}")
 def get_mock_exam_catalog(subject_code: str, current_user=Depends(get_current_user)):
@@ -242,7 +285,7 @@ def get_mock_exam_catalog(subject_code: str, current_user=Depends(get_current_us
         ).fetchone()
         if subject is None:
             raise HTTPException(status_code=404, detail="Предмет не найден.")
-        labels = conn.execute("""
+        stored_labels = conn.execute("""
             SELECT DISTINCT variant_label
             FROM tasks
             WHERE subject_code = ? AND is_active = 1
@@ -250,6 +293,9 @@ def get_mock_exam_catalog(subject_code: str, current_user=Depends(get_current_us
               AND TRIM(variant_label) != ''
             ORDER BY variant_label
         """, (code,)).fetchall()
+        labels = featured_variant_labels(
+            code, [row["variant_label"] for row in stored_labels]
+        )
         numbers = conn.execute("""
             SELECT exam_number, COUNT(*) AS tasks_count
             FROM tasks
@@ -264,15 +310,15 @@ def get_mock_exam_catalog(subject_code: str, current_user=Depends(get_current_us
             ORDER BY id DESC
         """, (current_user["id"], code)).fetchall()
         preset_numbers = {}
-        for label_row in labels:
-            label = label_row["variant_label"]
-            rows = conn.execute("""
-                SELECT exam_number, task_type, COUNT(*) AS tasks_count
-                FROM tasks
-                WHERE subject_code = ? AND is_active = 1 AND variant_label = ?
-                  AND exam_number IS NOT NULL
-                GROUP BY exam_number, task_type ORDER BY exam_number
-            """, (code, label)).fetchall()
+        for label in labels:
+            aliases = variant_label_aliases(code, label)
+            placeholders = ",".join("?" for _ in aliases)
+            rows = conn.execute(
+                "SELECT exam_number, task_type, COUNT(*) AS tasks_count FROM tasks "
+                "WHERE subject_code = ? AND is_active = 1 AND exam_number IS NOT NULL "
+                f"AND variant_label IN ({placeholders}) GROUP BY exam_number, task_type ORDER BY exam_number",
+                (code, *aliases),
+            ).fetchall()
             preset_numbers[label] = [dict(row) for row in rows]
         bank_type_rows = conn.execute("""
             SELECT exam_number, task_type, COUNT(*) AS tasks_count
@@ -342,6 +388,11 @@ def generate_mock_exam(
     code = subject_code.strip().lower()
     if data.mode == "preset" and not data.variant_label:
         raise HTTPException(status_code=422, detail="Для готового варианта укажи его название.")
+    if data.mode == "preset" and canonical_variant_label(code, data.variant_label or "") != FEATURED_PRESET_LABEL:
+        raise HTTPException(
+            status_code=409,
+            detail="В этой версии доступен один готовый вариант: Авторский вариант 001.",
+        )
 
     official = get_official_exam_positions(code)
     if not official:
@@ -362,13 +413,8 @@ def generate_mock_exam(
             raise HTTPException(status_code=404, detail="Предмет не найден.")
 
         if data.mode == "preset":
-            rows = conn.execute("""
-                SELECT id, exam_number, task_type
-                FROM tasks
-                WHERE subject_code = ? AND is_active = 1
-                  AND exam_number IS NOT NULL AND variant_label = ?
-                ORDER BY exam_number, id
-            """, (code, data.variant_label)).fetchall()
+            label = FEATURED_PRESET_LABEL
+            rows = fetch_variant_tasks(conn, code, label)
             grouped = {}
             for row in rows:
                 number = int(row["exam_number"])
@@ -384,25 +430,22 @@ def generate_mock_exam(
                     },
                 )
             task_ids = [grouped[number][0] for number in required_numbers]
-            label = data.variant_label
             mode = "preset"
         else:
             # The shuffled fallback is unlocked only after every complete,
             # prebuilt variant for this subject has been submitted by this user.
-            labels = conn.execute("""
+            stored_labels = conn.execute("""
                 SELECT DISTINCT variant_label
                 FROM tasks
                 WHERE subject_code = ? AND is_active = 1
                   AND variant_label IS NOT NULL AND TRIM(variant_label) != ''
             """, (code,)).fetchall()
             ready_labels = []
-            for label_row in labels:
-                preset_rows = conn.execute("""
-                    SELECT exam_number, task_type
-                    FROM tasks
-                    WHERE subject_code = ? AND is_active = 1 AND variant_label = ?
-                      AND exam_number IS NOT NULL
-                """, (code, label_row["variant_label"])).fetchall()
+            candidates = featured_variant_labels(
+                code, [row["variant_label"] for row in stored_labels]
+            )
+            for candidate_label in candidates:
+                preset_rows = fetch_variant_tasks(conn, code, candidate_label)
                 covered = {
                     int(row["exam_number"])
                     for row in preset_rows
@@ -410,11 +453,11 @@ def generate_mock_exam(
                     and task_matches_exam_position(row, expected_types[int(row["exam_number"])])
                 }
                 if all(number in covered for number in required_numbers):
-                    ready_labels.append(label_row["variant_label"])
+                    ready_labels.append(candidate_label)
 
             if ready_labels:
                 completed = {
-                    row["variant_label"]
+                    canonical_variant_label(code, row["variant_label"])
                     for row in conn.execute("""
                         SELECT DISTINCT variant_label
                         FROM mock_exam_attempts
@@ -613,13 +656,15 @@ def submit_mock_exam(attempt_id: int, current_user=Depends(get_current_user)):
             conn.execute("""
                 INSERT INTO task_attempts (
                     user_id, task_id, submitted_answer, is_correct, attempt_number,
-                    created_at, status, score, max_score, assignment_attempt_id
+                    created_at, status, score, max_score,
+                    assignment_attempt_id, mock_exam_attempt_id
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
             """, (
                 current_user["id"], row["task_id"], row["answer_json"],
                 result["is_correct"], task_attempt_number, now,
-                result["status"], result["score"], result["max_score"]
+                result["status"], result["score"], result["max_score"],
+                attempt_id
             ))
             if result["status"] == "checked":
                 update_progress(conn, current_user["id"], row, result["score"], result["max_score"], now)

@@ -124,7 +124,8 @@ def init_checking_db():
                     reviewed_by TEXT,
                     assignment_attempt_id INTEGER
                         REFERENCES assignment_attempts(id)
-                        ON DELETE CASCADE
+                        ON DELETE CASCADE,
+                    mock_exam_attempt_id INTEGER
                 )
             """)
 
@@ -1943,6 +1944,54 @@ def grade_attempt(
         finalize_assignment_attempt(
             conn,
             attempt["assignment_attempt_id"]
+        )
+
+    if attempt["mock_exam_attempt_id"] is not None:
+        mock_attempt_id = attempt["mock_exam_attempt_id"]
+        mock_result = {
+            "status": "reviewed",
+            "is_correct": bool(is_correct),
+            "score": score,
+            "max_score": max_score,
+            "review_comment": data.comment,
+            "reviewed_by": reviewer,
+            "reviewed_at": now,
+        }
+        conn.execute(
+            """
+            UPDATE mock_exam_attempt_tasks
+            SET result_json = ?
+            WHERE attempt_id = ? AND task_id = ?
+            """,
+            (
+                json.dumps(mock_result, ensure_ascii=False),
+                mock_attempt_id,
+                attempt["task_id"],
+            ),
+        )
+        totals = conn.execute(
+            """
+            SELECT
+                COALESCE(SUM(score), 0) AS score,
+                COALESCE(SUM(max_score), 0) AS max_score,
+                SUM(CASE WHEN status = 'pending_review' THEN 1 ELSE 0 END) AS pending
+            FROM task_attempts
+            WHERE mock_exam_attempt_id = ?
+            """,
+            (mock_attempt_id,),
+        ).fetchone()
+        conn.execute(
+            """
+            UPDATE mock_exam_attempts
+            SET score = ?, max_score = ?, pending_review_count = ?
+            WHERE id = ?
+            """,
+            (
+                round(float(totals["score"] or 0), 2),
+                round(float(totals["max_score"] or 0), 2),
+                int(totals["pending"] or 0),
+                mock_attempt_id,
+            ),
         )
 
     return {

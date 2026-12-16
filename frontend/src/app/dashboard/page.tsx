@@ -12,6 +12,13 @@ import { apiRequest, ApiUser } from "@/lib/api";
 
 type Subject = { subject_code: string; name: string; task_count: number };
 type SubjectsResponse = { total_subjects: number; subjects: Subject[] };
+type SubjectPreferences = { has_selection: boolean; selected_subjects: string[] };
+type MockExamHistoryItem = {
+  id: number; subject_code: string; subject_name: string; mode: string;
+  variant_label: string | null; status: "in_progress" | "submitted";
+  created_at: string; score: number | null; max_score: number | null;
+  pending_review_count: number;
+};
 type Recommendation = {
   subject_code: string;
   topic: string;
@@ -36,7 +43,7 @@ type Stats = {
   total_score: number;
   max_score: number;
   score_percent: number;
-  subjects: Array<{ subject_code: string; total_answered: number; accuracy_percent: number }>;
+  subjects: Array<{ subject_code: string; total_answered: number; correct_answers: number; accuracy_percent: number; total_score: number; max_score: number }>;
 };
 
 const subjectIcons: Record<string, typeof BookOpen> = {
@@ -53,6 +60,7 @@ export default function DashboardPage() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [mockExamHistory, setMockExamHistory] = useState<MockExamHistoryItem[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -70,14 +78,39 @@ export default function DashboardPage() {
       apiRequest<ApiUser>("/api/auth/me", {}, token),
       apiRequest<RecommendationsResponse>("/api/profile/recommendations", {}, token)
         .catch(() => ({ recommendations: [] as Recommendation[] })),
-    ]).then(([catalog, progress, me, recommendationData]) => {
+      apiRequest<SubjectPreferences>("/api/profile/subjects", {}, token),
+      apiRequest<{ items: MockExamHistoryItem[] }>("/api/profile/mock-exams", {}, token),
+    ]).then(([catalog, progress, me, recommendationData, preferences, mockHistory]) => {
       if (me.role === "admin") {
         router.replace("/admin");
         return;
       }
-      setSubjects(catalog.subjects);
-      setStats(progress);
-      setRecommendations(recommendationData.recommendations);
+      if (me.role === "student" && !preferences.has_selection) {
+        router.replace("/my-subjects?welcome=1");
+        return;
+      }
+      const visibleCodes = me.role === "student"
+        ? preferences.selected_subjects
+        : catalog.subjects.map((subject) => subject.subject_code);
+      const visibleStats = progress.subjects.filter((item) => visibleCodes.includes(item.subject_code));
+      const totalAnswered = visibleStats.reduce((sum, item) => sum + item.total_answered, 0);
+      const correctAnswers = visibleStats.reduce((sum, item) => sum + item.correct_answers, 0);
+      const totalScore = visibleStats.reduce((sum, item) => sum + item.total_score, 0);
+      const maxScore = visibleStats.reduce((sum, item) => sum + item.max_score, 0);
+      setSubjects(catalog.subjects.filter((subject) => visibleCodes.includes(subject.subject_code)));
+      setStats({
+        ...progress,
+        total_answered: totalAnswered,
+        correct_answers: correctAnswers,
+        wrong_answers: totalAnswered - correctAnswers,
+        accuracy_percent: totalAnswered ? Math.round(correctAnswers / totalAnswered * 1000) / 10 : 0,
+        total_score: totalScore,
+        max_score: maxScore,
+        score_percent: maxScore ? Math.round(totalScore / maxScore * 1000) / 10 : 0,
+        subjects: visibleStats,
+      });
+      setRecommendations(recommendationData.recommendations.filter((item) => visibleCodes.includes(item.subject_code)));
+      setMockExamHistory(mockHistory.items.filter((item) => visibleCodes.includes(item.subject_code)));
       setUser(me);
       localStorage.setItem("vb_user", JSON.stringify(me));
     }).catch((cause) => {
@@ -125,6 +158,7 @@ export default function DashboardPage() {
                 <Link href="/account" onClick={() => setProfileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.06]">
                   <Settings size={16} className="text-lime" /> Настройки аккаунта
                 </Link>
+                {user?.role === "student" && <Link href="/my-subjects" onClick={() => setProfileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.06]"><BookOpen size={16} className="text-lime" /> Мои предметы</Link>}
                 <button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-muted transition hover:bg-white/[0.06] hover:text-white">
                   <LogOut size={16} /> Выйти
                 </button>
@@ -142,6 +176,27 @@ export default function DashboardPage() {
               { label: "Точность", value: stats ? `${stats.accuracy_percent}%` : "—", icon: Target, hint: "Доля верных ответов" },
               { label: "Набрано баллов", value: stats ? `${stats.total_score} / ${stats.max_score}` : "—", icon: TrendingUp, hint: "По проверенным работам" },
             ].map(({ label, value, icon: Icon, hint }) => <article key={label} className="rounded-2xl border border-white/[0.07] bg-panel p-5"><div className="flex items-center justify-between"><span className="text-xs font-semibold text-muted">{label}</span><Icon size={18} className="text-lime" /></div><p className="mt-5 text-3xl font-black tracking-tight">{loading ? "…" : value}</p><p className="mt-2 text-[11px] text-muted">{hint}</p></article>)}
+          </section>
+
+
+          <section id="mock-exams" className="mt-12">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div><p className="eyebrow">РЕЗУЛЬТАТЫ ЭКЗАМЕНОВ</p><h2 className="mt-3 text-2xl font-black tracking-tight">Мои пробные экзамены</h2><p className="mt-2 text-sm text-muted">История попыток по выбранным предметам.</p></div>
+              <span className="text-xs text-muted">{mockExamHistory.length} попыток</span>
+            </div>
+            {loading ? <div className="mt-5 h-24 animate-pulse rounded-2xl bg-panel" /> : mockExamHistory.length ? (
+              <div className="mt-5 space-y-2">
+                {mockExamHistory.slice(0, 8).map((item) => (
+                  <Link key={item.id} href={`/mock-exams/${item.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-panel p-4 transition hover:border-white/20">
+                    <div className="flex min-w-0 items-center gap-3">
+                      {item.status === "submitted" ? <CheckCircle2 size={19} className="shrink-0 text-lime" /> : <BookOpen size={19} className="shrink-0 text-muted" />}
+                      <div className="min-w-0"><p className="truncate text-sm font-bold">{item.subject_name} · {item.variant_label || (item.mode === "bank_mix" ? "Сборный вариант" : "Пробный вариант")}</p><p className="mt-1 text-[11px] text-muted">{new Date(item.created_at).toLocaleString("ru-RU")} · {item.status === "submitted" ? "Завершён" : "Не завершён"}</p></div>
+                    </div>
+                    <div className="text-right"><p className="text-sm font-bold tabular-nums">{item.status === "submitted" && item.score !== null ? `${item.score} / ${item.max_score ?? "—"} баллов` : "Продолжить"}</p>{item.pending_review_count > 0 && <p className="mt-1 text-[11px] text-amber-300">Ожидает проверки: {item.pending_review_count}</p>}</div>
+                  </Link>
+                ))}
+              </div>
+            ) : <p className="mt-5 rounded-2xl border border-white/[0.07] bg-panel p-5 text-sm text-muted">Пока нет пробных экзаменов по выбранным предметам. Начни с каталога предметов.</p>}
           </section>
 
           <section id="recommendations" className="mt-12">
@@ -168,7 +223,13 @@ export default function DashboardPage() {
           </section>
 
           <section id="subjects" className="mt-12">
-            <div className="flex items-end justify-between"><div><p className="eyebrow">КАТАЛОГ ЕГЭ</p><h2 className="mt-3 text-2xl font-black tracking-tight">Выбери предмет</h2></div><span className="text-xs text-muted">{subjects.length} предметов</span></div>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div><p className="eyebrow">КАТАЛОГ ЕГЭ</p><h2 className="mt-3 text-2xl font-black tracking-tight">Выбранные предметы</h2><p className="mt-2 text-sm text-muted">Здесь отображаются предметы из твоего плана подготовки.</p></div>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-muted">{subjects.length} предметов</span>
+                {user?.role === "student" && <Link href="/my-subjects" className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-panel px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime/40 hover:text-lime"><BookOpen size={15} /> Изменить предметы</Link>}
+              </div>
+            </div>
             {loading ? <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{[1,2,3,4,5,6].map((item) => <div key={item} className="h-36 animate-pulse rounded-2xl border border-white/[0.06] bg-panel" />)}</div> : (
               <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {subjects.map((subject, index) => {
