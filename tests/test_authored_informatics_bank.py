@@ -73,10 +73,9 @@ def test_informatics_encoding_executor_and_information_volume_answers():
     for task in bank["tasks"]:
         number = task["exam_number"]
         if number == 1:
-            values = [int(x) for x in re.findall(r"\|\s*(\d+)\s*\|", task["question"])]
-            # The first number in the markdown table is a row label; the next three are edge lengths.
-            lengths = values[1:4]
-            assert sum(lengths) == int(task["answer"])
+            m = re.search(r"Длина, км \| (\d+) \| (\d+) \| (\d+) \|", task["question"])
+            assert m
+            assert sum(map(int, m.groups())) == int(task["answer"])
         elif number == 4:
             bits = re.search(r"сообщение ([01]+)", task["question"]).group(1)
             code = {"00": "A", "01": "B", "10": "C", "11": "D"}
