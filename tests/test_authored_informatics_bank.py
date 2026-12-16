@@ -78,9 +78,13 @@ def test_informatics_encoding_executor_and_information_volume_answers():
             assert m
             assert sum(map(int, m.groups())) == int(task["answer"])
         elif number == 4:
-            bits = re.search(r"сообщение ([01]+)", task["question"]).group(1)
-            code = {"00": "A", "01": "B", "10": "C", "11": "D"}
-            decoded = "".join(code[bits[i:i+2]] for i in range(0, len(bits), 2))
+            bits = re.search(r"Декодируйте сообщение ([01]+)", task["question"]).group(1)
+            code = {"0": "A", "10": "B", "110": "C", "111": "D"}
+            decoded = ""
+            while bits:
+                token = next(prefix for prefix in ("0", "10", "110", "111") if bits.startswith(prefix))
+                decoded += code[token]
+                bits = bits[len(token):]
             assert decoded == task["answer"]
         elif number == 5:
             m = re.search(r"числом (\d+).*?умножить текущее число на (\d+); прибавить (\d+)", task["question"])
@@ -157,8 +161,11 @@ def test_informatics_positions_11_to_27_calculations():
             start, target = map(int, m.groups())
             assert answer == ("Первый" if (target-start)%3 else "Второй")
         elif number == 21:
-            depth = int(re.search(r"составляет (\d+) ходов", question).group(1))
-            assert int(answer) == 2**depth
+            labels = re.search(r"Исходы восьми конечных позиций слева направо: (.+?)\. Слово", question).group(1).split(", ")
+            bits = [1 if label == "выигрыш" else 0 for label in labels]
+            first_level = [max(bits[i], bits[i+1]) for i in range(0, 8, 2)]
+            opponent_level = [min(first_level[i], first_level[i+1]) for i in (0, 2)]
+            assert max(opponent_level) == int(answer)
         elif number == 22:
             m = re.search(r"состоит из (\d+) независимых операций\. Каждый из (\d+) одинаковых процессоров выполняет (\d+) операций", question)
             assert m
