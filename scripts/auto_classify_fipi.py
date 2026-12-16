@@ -574,9 +574,9 @@ def classify_russian_task_form(
         number, evidence = 9, "The short-response task explicitly tests spelling of roots."
     elif short and re.search(r"правописани.{0,20}пристав|ъ и ь|ы и и после пристав|приставк.{0,15}з и с", question):
         number, evidence = 10, "The short-response task explicitly tests prefixes, hard/soft signs, or Ы/И after prefixes."
-    elif short and re.search(r"правописани.{0,20}суффикс", question) and not re.search(r"окончани", question):
+    elif short and re.search(r"(?:правописани|написани).{0,20}суффикс", question) and not re.search(r"окончани", question):
         number, evidence = 11, "The short-response task explicitly tests suffix spelling without an ending component."
-    elif short and re.search(r"правописани.{0,20}(суффикс.{0,20}окончани|окончани)|суффикс.{0,20}и.{0,20}окончани", question):
+    elif short and re.search(r"(?:правописани|написани).{0,20}(суффикс.{0,20}окончани|окончани)|суффикс.{0,20}и.{0,20}окончани", question):
         number, evidence = 12, "The short-response task explicitly tests both suffixes and endings."
     elif short and re.search(r"не и ни|правописани.{0,20}не и ни|частиц.{0,15}не|частиц.{0,15}ни", question):
         number, evidence = 13, "The short-response task explicitly tests spelling of НЕ and НИ."
