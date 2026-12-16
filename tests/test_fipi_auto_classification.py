@@ -799,17 +799,17 @@ def test_importer_accepts_new_official_subject_specific_specification_rules(tmp_
     cases = [
         (
             "biology", 4, "Генетические задачи и вероятности",
-            "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/bi_11_2027.zip",
+            "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
             "official_biology_specification_task_form",
         ),
         (
             "informatics", 10, "Маска подсети и адресация компьютерных сетей",
-            "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/in_11_2027.zip",
+            "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
             "official_informatics_specification_task_form",
         ),
         (
             "russian", 27, "Сочинение на основе прочитанного текста",
-            "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ru_11_2027.zip",
+            "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
             "official_russian_specification_task_form",
         ),
     ]
