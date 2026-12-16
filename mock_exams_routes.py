@@ -434,20 +434,18 @@ def generate_mock_exam(
         else:
             # The shuffled fallback is unlocked only after every complete,
             # prebuilt variant for this subject has been submitted by this user.
-            labels = conn.execute("""
+            stored_labels = conn.execute("""
                 SELECT DISTINCT variant_label
                 FROM tasks
                 WHERE subject_code = ? AND is_active = 1
                   AND variant_label IS NOT NULL AND TRIM(variant_label) != ''
             """, (code,)).fetchall()
             ready_labels = []
-            for label_row in labels:
-                preset_rows = conn.execute("""
-                    SELECT exam_number, task_type
-                    FROM tasks
-                    WHERE subject_code = ? AND is_active = 1 AND variant_label = ?
-                      AND exam_number IS NOT NULL
-                """, (code, label_row["variant_label"])).fetchall()
+            candidates = featured_variant_labels(
+                code, [row["variant_label"] for row in stored_labels]
+            )
+            for candidate_label in candidates:
+                preset_rows = fetch_variant_tasks(conn, code, candidate_label)
                 covered = {
                     int(row["exam_number"])
                     for row in preset_rows
@@ -455,11 +453,11 @@ def generate_mock_exam(
                     and task_matches_exam_position(row, expected_types[int(row["exam_number"])])
                 }
                 if all(number in covered for number in required_numbers):
-                    ready_labels.append(label_row["variant_label"])
+                    ready_labels.append(candidate_label)
 
             if ready_labels:
                 completed = {
-                    row["variant_label"]
+                    canonical_variant_label(code, row["variant_label"])
                     for row in conn.execute("""
                         SELECT DISTINCT variant_label
                         FROM mock_exam_attempts
