@@ -205,6 +205,38 @@ def test_math_spec_parser_preserves_hierarchical_kes_codes():
     assert rows[2]["content_codes"] == ["7.2", "7.3", "7.4"]
 
 
-def test_extract_pdf_report_preserves_archive_and_pdf_provenance(tmp_path):
-    import json
-    from scripts.extract_fipi_spec_text import main
+
+def test_extract_pdf_report_preserves_archive_and_pdf_provenance(tmp_path, monkeypatch):
+    from scripts import extract_fipi_spec_text
+
+    subject_dir = tmp_path / "math-basic"
+    subject_dir.mkdir()
+    pdf_path = subject_dir / "МА-11_спецификация.pdf"
+    pdf_path.write_bytes(b"%PDF-1.7 placeholder")
+    monkeypatch.setattr(
+        extract_fipi_spec_text,
+        "extract_pdf",
+        lambda path: {"file": path.name, "pages_total": 1, "pages_with_text": 1, "pages": [{"page": 1, "text": "test"}]},
+    )
+    manifest = {
+        "exam_year": 2027,
+        "archives": {
+            "math-basic": {
+                "status": "ok",
+                "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip",
+                "sha256": "a" * 64,
+                "pdfs": [{
+                    "file": pdf_path.name,
+                    "archive_member": "specification.pdf",
+                    "sha256": "b" * 64,
+                }],
+            }
+        },
+    }
+
+    report = extract_fipi_spec_text.build_text_report(tmp_path, manifest)
+    document = report["documents"][0]
+    assert document["archive_url"] == manifest["archives"]["math-basic"]["url"]
+    assert document["archive_sha256"] == "a" * 64
+    assert document["archive_member"] == "specification.pdf"
+    assert document["pdf_sha256"] == "b" * 64
