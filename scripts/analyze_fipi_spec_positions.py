@@ -196,16 +196,16 @@ def validate_physics_exam_plan(rows: list[dict]) -> dict:
 
 def parse_chemistry_exam_plan(pages: list[dict]) -> list[dict]:
     """Parse the 2027 chemistry appendix into 34 numbered task positions."""
-    code = r"\\d+(?:\\.\\d+){0,3}"
-    code_item = rf"{code}(?:\\s*[–-]\\s*{code})?"
-    code_list = rf"{code_item}(?:\\s*,\\s*{code_item})*"
+    code = r"\d+(?:\.\d+){0,3}"
+    code_item = rf"{code}(?:\s*[–-]\s*{code})?"
+    code_list = rf"{code_item}(?:\s*,\s*{code_item})*"
     metadata_pattern = re.compile(
-        rf"(?P<content>{code_list})\\s+(?P<requirements>{code_list})\\s+"
-        r"(?P<difficulty>[БПВ])\\s+(?P<score>\\d+)\\s+"
-        r"(?P<time>\\d+\\s*[–-]\\s*\\d+)\\s*$",
+        rf"(?P<content>{code_list})\s+(?P<requirements>{code_list})\s+"
+        r"(?P<difficulty>[БПВ])\s+(?P<score>\d+)\s+"
+        r"(?P<time>\d+\s*[–-]\s*\d+)\s*$",
         re.IGNORECASE | re.MULTILINE,
     )
-    row_start = re.compile(r"^\\s*(\\d{1,2})\\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
+    row_start = re.compile(r"^\s*(\d{1,2})\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
     flattened = []
     for page in pages:
         page_text = str(page.get("text") or "").replace("\\\\n", "\\n").replace("\\\\r", "\\n")
