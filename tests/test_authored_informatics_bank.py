@@ -117,66 +117,66 @@ def test_informatics_positions_11_to_27_calculations():
         question = task["question"]
         answer = task["answer"]
         if number == 11:
-            m = re.search(r"содержит (\d+) символов\\. Каждый символ кодируется (\d+) битами", question)
+            m = re.search(r"содержит (\d+) символов\. Каждый символ кодируется (\d+) битами", question)
             assert m
             n, bits = map(int, m.groups())
             assert n*bits//8 == int(answer)
         elif number == 12:
-            m = re.search(r"начинает с числа (\d+)\\. Команда «прибавь (\d+)» выполняется (\d+) раз", question)
+            m = re.search(r"начинает с числа (\d+)\. Команда «прибавь (\d+)» выполняется (\d+) раз", question)
             assert m
             start, step, count = map(int, m.groups())
             assert start+step*count == int(answer)
         elif number == 13:
-            m = re.search(r"от 1 до (\d+)\\. Если i делится на (\d+)", question)
+            m = re.search(r"от 1 до (\d+)\. Если i делится на (\d+)", question)
             assert m
             n, divisor = map(int, m.groups())
             k = n//divisor
             assert divisor*k*(k+1)//2 == int(answer)
         elif number == 16:
-            m = re.search(r"F\\(0\\)=(\\d+) и F\\(n\\)=F\\(n−1\\)\\+(\\d+).*?F\\((\\d+)\\)", question)
+            m = re.search(r"F\(0\)=(\d+) и F\(n\)=F\(n−1\)\+(\d+).*?F\((\d+)\)", question)
             assert m
             initial, step, n = map(int, m.groups())
             assert initial+n*step == int(answer)
         elif number == 17:
-            m = re.search(r"aᵢ=(\\d+)i\\+(\\d+) при i от 1 до (\\d+)\\. Программа подсчитывает количество членов последовательности, которые делятся на (\\d+)", question)
+            m = re.search(r"aᵢ=(\d+)i\+(\d+) при i от 1 до (\d+)\. Программа подсчитывает количество членов последовательности, которые делятся на (\d+)", question)
             assert m
             p, q, n, divisor = map(int, m.groups())
             expected = sum(1 for i in range(1, n+1) if (p*i+q)%divisor == 0)
             assert expected == int(answer)
         elif number == 18:
-            m = re.search(r"записаны числа ([0-9, ]+)\\. В ячейке", question)
+            m = re.search(r"записаны числа ([0-9, ]+)\. В ячейке", question)
             assert m
             values = [int(x.strip()) for x in m.group(1).split(",")]
             assert sum(values)/len(values) == float(answer)
         elif number == 19:
-            n = int(re.search(r"лежит (\\d+) фишек", question).group(1))
+            n = int(re.search(r"лежит (\d+) фишек", question).group(1))
             assert answer == ("Первый" if n%3 else "Второй")
         elif number == 20:
-            m = re.search(r"куче (\\d+) камней.*?не меньше (\\d+)", question)
+            m = re.search(r"куче (\d+) камней.*?не меньше (\d+)", question)
             assert m
             start, target = map(int, m.groups())
             assert answer == ("Первый" if (target-start)%3 else "Второй")
         elif number == 21:
-            depth = int(re.search(r"составляет (\\d+) ходов", question).group(1))
+            depth = int(re.search(r"составляет (\d+) ходов", question).group(1))
             assert int(answer) == 2**depth
         elif number == 22:
-            m = re.search(r"состоит из (\\d+) независимых операций\\. Каждый из (\\d+) одинаковых процессоров выполняет (\\d+) операций", question)
+            m = re.search(r"состоит из (\d+) независимых операций\. Каждый из (\d+) одинаковых процессоров выполняет (\d+) операций", question)
             assert m
             jobs, processors, per_second = map(int, m.groups())
             assert int(answer) == (jobs+processors*per_second-1)//(processors*per_second)
         elif number == 23:
-            m = re.search(r"существует (\\d+) различных маршрутов, из B в C — (\\d+), из C в D — (\\d+)", question)
+            m = re.search(r"существует (\d+) различных маршрутов, из B в C — (\d+), из C в D — (\d+)", question)
             assert m
             assert int(answer) == int(m.group(1))*int(m.group(2))*int(m.group(3))
         elif number == 24:
-            text = re.search(r"Дана строка ([A-Z]+)\\. Программа", question).group(1)
+            text = re.search(r"Дана строка ([A-Z]+)\. Программа", question).group(1)
             assert text.count("A") == int(answer)
         elif number == 25:
-            n = int(re.search(r"число (\\d+) и вычисляет сумму", question).group(1))
+            n = int(re.search(r"число (\d+) и вычисляет сумму", question).group(1))
             assert sum(map(int, str(n))) == int(answer)
         elif number == 26:
             values = [int(x.strip()) for x in re.search(r"массив целых чисел: ([0-9, ]+)", question).group(1).split(",")]
             assert sorted(values)[len(values)//2] == int(answer)
         elif number == 27:
-            values = [int(x.strip()) for x in re.search(r"значения ([0-9, ]+)\\. Найдите", question).group(1).split(",")]
+            values = [int(x.strip()) for x in re.search(r"значения ([0-9, ]+)\. Найдите", question).group(1).split(",")]
             assert sum(values)/len(values) == float(answer)
