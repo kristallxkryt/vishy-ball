@@ -82,8 +82,14 @@ def parse_math_exam_plan(pages: list[dict]) -> list[dict]:
     return sorted(rows, key=lambda item: item["exam_number"])
 
 
+def _is_specification_file(file_name: str) -> bool:
+    """Recognize Russian and English specification filenames."""
+    name = Path(file_name).name.casefold()
+    return any(marker in name for marker in ("спец", "specification", "spec"))
+
+
 def parse_literature_task_groups(pages: list[dict]) -> list[dict]:
-    """Extract the official 2027 literature task groups from specification prose."""
+    """Extract official literature task groups, even when PDF text spans pages."""
     groups = []
     rules = (
         {
@@ -197,7 +203,7 @@ def build_report(text_report: dict, structure: dict) -> dict:
                 "status": "evidence_found_needs_qid_match" if group else "number_not_in_catalog",
             })
         file_name = str(document.get("file") or "")
-        exam_plan = parse_math_exam_plan(document.get("pages", [])) if subject in {"math-basic", "math-profile"} and "спец" in file_name.casefold() else []
+        exam_plan = parse_math_exam_plan(document.get("pages", [])) if subject in {"math-basic", "math-profile"} and _is_specification_file(file_name) else []
         literature_groups = parse_literature_task_groups(document.get("pages", [])) if subject == "literature" and "спец" in file_name.casefold() else []
         documents.append({
             "subject": subject,
