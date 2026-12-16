@@ -351,6 +351,41 @@ def classify_informatics_task_form(
         "official_informatics_specification_task_form", evidence,
     )
 
+LANGUAGE_WRITING_SPECIFICATION_URL = OFFICIAL_INDEX
+LANGUAGE_WRITING_SUBJECTS = {"english", "german", "french", "spanish", "chinese"}
+
+
+def classify_language_writing_task_form(
+    item: dict,
+    subject: str,
+    allowed: dict[int, list[str]],
+    titles: dict[int, str] | None = None,
+) -> dict | None:
+    """Classify only explicitly identified writing formats; do not infer audio/reading item numbers."""
+    question = normalize(item.get("question") or "")
+    answer_type = normalize(item.get("answer_type") or "")
+    if not question or not (
+        "развернутый ответ" in answer_type or "extended" in answer_type
+    ):
+        return None
+    email_number = 28 if subject == "chinese" else 37
+    essay_number = 29 if subject == "chinese" else 38
+    number = None
+    evidence = ""
+    if re.search(r"электронн.{0,15}письм|e mail|email|напишите письмо|write.{0,12}email|write.{0,12}e mail", question):
+        number = email_number
+        evidence = "The extended-response item explicitly requires an email or electronic message."
+    elif re.search(r"развернут.{0,15}высказыван|write.{0,12}essay|write.{0,12}text|express.{0,15}opinion|your opinion|comment on the statement", question):
+        number = essay_number
+        evidence = "The extended-response item explicitly requires a developed written statement or opinion text."
+    if number is None:
+        return None
+    return _official_form_entry(
+        number, allowed, titles, LANGUAGE_WRITING_SPECIFICATION_URL,
+        "official_language_writing_task_form", evidence,
+    )
+
+
 PHYSICS_SPECIFICATION_URL = OFFICIAL_INDEX
 
 
@@ -565,6 +600,10 @@ def classify_item(
         russian_entry = classify_russian_task_form(item, allowed, titles)
         if russian_entry is not None:
             return russian_entry, "auto_classified_russian_specification"
+    if subject in LANGUAGE_WRITING_SUBJECTS:
+        language_entry = classify_language_writing_task_form(item, subject, allowed, titles)
+        if language_entry is not None:
+            return language_entry, "auto_classified_language_writing_specification"
     subject_classifiers = {
         "physics": (classify_physics_task_form, "auto_classified_physics_specification"),
         "chemistry": (classify_chemistry_task_form, "auto_classified_chemistry_specification"),
