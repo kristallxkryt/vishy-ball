@@ -59,7 +59,10 @@ def test_profile_parameter_and_finance_solutions_are_consistent():
         if task["exam_number"] == 18:
             m = re.search(r"− (\d+) = 0", task["question"])
             assert m
-            assert task["answer"] == f"a > {int(m.group(1))}"
+            constant = int(m.group(1))
+            threshold = int(constant ** 0.5)
+            assert threshold * threshold == constant
+            assert task["answer"] == f"a > {threshold}"
         elif task["exam_number"] == 16:
             m = re.search(r"положил в банк (\d+) рублей\. Банк начисляет (\d+)%", task["question"])
             assert m
