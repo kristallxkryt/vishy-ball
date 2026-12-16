@@ -679,3 +679,70 @@ def test_physics_spec_parser_handles_wrapped_titles_and_part_boundaries():
     assert rows[21]["title"].startswith("Решать качественные задачи")
     assert rows[21]["part"] == 2
     assert rows[21]["answer_type"] == "extended"
+
+
+
+def test_chemistry_spec_parser_extracts_all_34_positions_and_answer_formats():
+    from scripts.analyze_fipi_spec_positions import (
+        parse_chemistry_exam_plan,
+        validate_chemistry_exam_plan,
+    )
+
+    pages = []
+    for number in range(1, 35):
+        content = "3.10–3.15" if number == 15 else "1.1, 1.2"
+        requirements = "8.2, 9" if number in {12, 15, 16} else "4.1"
+        difficulty = "В" if number >= 29 else "П" if number in {6, 7, 8, 9, 12, 14, 15, 16, 22, 24} else "Б"
+        score = 5 if number == 32 else 4 if number in {31, 34} else 3 if number == 33 else 2 if number in {6, 7, 8, 14, 15, 22, 24, 29, 30} else 1
+        pages.append({
+            "page": 7 + (number - 1) // 10,
+            "text": f"{number} Проверяемый элемент содержания позиции {number}\\n{content} {requirements} {difficulty} {score} 2–3",
+        })
+
+    rows = parse_chemistry_exam_plan(pages)
+    by_number = {row["exam_number"]: row for row in rows}
+    validation = validate_chemistry_exam_plan(rows)
+
+    assert len(rows) == 34
+    assert validation["numbers_complete"] is True
+    assert validation["missing_numbers"] == []
+    assert validation["duplicate_numbers"] == []
+    assert validation["short_answer_positions"] == 28
+    assert validation["extended_answer_positions"] == 6
+    assert by_number[15]["content_codes"] == ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+    assert by_number[15]["requirement_codes"] == ["8.2", "9"]
+    assert by_number[28]["answer_type"] == "short"
+    assert by_number[29]["answer_type"] == "extended"
+    assert by_number[34]["part"] == 2
+
+
+def test_chemistry_spec_parser_handles_wrapped_metadata_and_page_boundaries():
+    from scripts.analyze_fipi_spec_positions import parse_chemistry_exam_plan
+
+    pages = [
+        {
+            "page": 8,
+            "text": (
+                "6 Химические свойства важнейших металлов и неметаллов\\n"
+                "2.2, 2.3,\\n1.9\\n2.1, 12\\nП 2 5–7\\n"
+                "7 Химические свойства важнейших металлов\\n"
+                "2.2, 2.3 3.1,\\n3.2, 12 П 2 5–7"
+            ),
+        },
+        {
+            "page": 9,
+            "text": (
+                "33 Расчёты массы вещества или объёма газов\\n"
+                "5.1, 5.8 10.5,\\n14 В 3 12–15"
+            ),
+        },
+    ]
+
+    rows = {row["exam_number"]: row for row in parse_chemistry_exam_plan(pages)}
+
+    assert rows[6]["content_codes"] == ["2.2", "2.3", "1.9"]
+    assert rows[6]["requirement_codes"] == ["2.1", "12"]
+    assert rows[7]["requirement_codes"] == ["3.1", "3.2", "12"]
+    assert rows[33]["difficulty"] == "В"
+    assert rows[33]["max_score"] == 3
+    assert rows[33]["time_minutes"] == "12–15"
