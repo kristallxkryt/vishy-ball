@@ -1051,3 +1051,53 @@ def test_russian_task_16_and_17_kes_remain_distinct():
     assert result["RUS-16-UNIQUE"]["exam_number"] == 16
     assert result["RUS-17"]["exam_number"] == 17
     assert "RUS-AMBIGUOUS" not in result
+
+
+def test_review_reason_distinguishes_missing_and_ambiguous_kes(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _classification_review_reason
+
+    path = tmp_path / "structure.json"
+    path.write_text(json.dumps({
+        "subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1, "kes_codes": ["1.2"], "kes_codes_source_url": "https://fipi.ru/spec"},
+            {"exam_number": 2, "kes_codes": ["1.2"], "kes_codes_source_url": "https://doc.fipi.ru/spec"},
+            {"exam_number": 3, "kes_codes": ["2.1"], "kes_codes_source_url": "https://fipi.ru/spec"},
+        ]}}
+    }), encoding="utf-8")
+
+    assert _classification_review_reason({"kes": []}, "sample", path) == "missing_kes_metadata"
+    assert _classification_review_reason({"kes": ["9.9"]}, "sample", path) == "kes_not_in_official_mapping"
+    assert _classification_review_reason({"kes": ["1.2"]}, "sample", path) == "kes_maps_to_multiple_positions"
+    assert _classification_review_reason({"kes": ["2.1"]}, "sample", path) == "no_verified_unique_mapping"
+
+
+def test_review_reason_detects_conflicting_kes_codes(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _classification_review_reason
+
+    path = tmp_path / "structure.json"
+    path.write_text(json.dumps({
+        "subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1, "kes_codes": ["1.1"], "kes_codes_source_url": "https://fipi.ru/spec"},
+            {"exam_number": 2, "kes_codes": ["1.2"], "kes_codes_source_url": "https://fipi.ru/spec"},
+        ]}}
+    }), encoding="utf-8")
+
+    assert _classification_review_reason(
+        {"kes": ["1.1", "1.2"]}, "sample", path
+    ) == "kes_codes_point_to_different_positions"
+
+
+def test_review_reason_rejects_non_official_kes_sources(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _classification_review_reason
+
+    path = tmp_path / "structure.json"
+    path.write_text(json.dumps({
+        "subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1, "kes_codes": ["1.1"], "kes_codes_source_url": "https://example.org/spec"},
+        ]}}
+    }), encoding="utf-8")
+
+    assert _classification_review_reason({"kes": ["1.1"]}, "sample", path) == "official_kes_mapping_unavailable"
