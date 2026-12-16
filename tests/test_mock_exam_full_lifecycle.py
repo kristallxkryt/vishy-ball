@@ -211,6 +211,16 @@ def test_mock_exam_full_review_lifecycle(tmp_path, monkeypatch):
     assert final_attempt["max_score"] == 3.0
     assert final_attempt["pending_review_count"] == 0
 
+    # The subject catalog exposes this student's exam result in personal history.
+    catalog = mock_exams_routes.get_mock_exam_catalog("demo", student)
+    assert len(catalog["history"]) == 1
+    history_item = catalog["history"][0]
+    assert history_item["id"] == attempt_id
+    assert history_item["status"] == "submitted"
+    assert history_item["score"] == 3.0
+    assert history_item["max_score"] == 3.0
+    assert history_item["pending_review_count"] == 0
+
     extended_task = next(task for task in final_attempt["tasks"] if task["exam_number"] == 2)
     assert extended_task["result"]["status"] == "reviewed"
     assert extended_task["result"]["score"] == 2.0
