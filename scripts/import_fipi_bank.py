@@ -1483,7 +1483,8 @@ def main() -> None:
             print(
                 f"Автоматически классифицировано по явному номеру ФИПИ: "
                 f"{len(page_classifications)}; по однозначному коду КЭС: "
-                f"{len(kes_classifications)}; всего уникальных автоматических связок: "
+                f"{len(kes_classifications)}; по полной спецификации математики: "
+                f"{len(specification_classifications)}; всего уникальных автоматических связок: "
                 f"{len(automatic_classifications)}."
             )
             import_tasks = written_tasks
