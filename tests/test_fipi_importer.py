@@ -867,6 +867,7 @@ def test_importer_disambiguates_math_profile_kes_by_official_response_type(tmp_p
     import json
     from scripts.import_fipi_bank import _auto_classify_unique_kes_positions
 
+    source_url = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
     structure_path = tmp_path / "math-profile-structure.json"
     structure_path.write_text(json.dumps({
         "subjects": {
@@ -876,13 +877,19 @@ def test_importer_disambiguates_math_profile_kes_by_official_response_type(tmp_p
                         "exam_number": 1,
                         "title": "Планиметрия",
                         "topics": ["Плоские геометрические фигуры"],
+                        "part": 1,
+                        "answer_type": "short",
                         "kes_codes": ["7.1"],
+                        "kes_codes_source_url": source_url,
                     },
                     {
                         "exam_number": 17,
                         "title": "Планиметрия",
                         "topics": ["Плоские геометрические фигуры"],
+                        "part": 2,
+                        "answer_type": "extended",
                         "kes_codes": ["7.1"],
+                        "kes_codes_source_url": source_url,
                     },
                 ]
             }
