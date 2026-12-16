@@ -12,6 +12,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_PATHS = [
     PROJECT_ROOT / "data" / "bank" / "ege_2027_russian_seed.json",
     PROJECT_ROOT / "data" / "bank" / "ege_2027_math_probability_seed.json",
+    PROJECT_ROOT / "data" / "bank" / "ege_2027_informatics_seed.json",
 ]
 
 # When this file is run as `python scripts/seed_exam_bank.py`, Python adds
