@@ -34,11 +34,11 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
 }
 $VenvPython = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
 
-Write-Host "Installing backend dependencies..."
+Write-Host "Installing backend and local test dependencies..."
 & $VenvPython -m pip install --upgrade pip
 if ($LASTEXITCODE -ne 0) { throw "Could not upgrade pip." }
-& $VenvPython -m pip install -r requirements.txt
-if ($LASTEXITCODE -ne 0) { throw "Could not install Python dependencies." }
+& $VenvPython -m pip install -r requirements-dev.txt
+if ($LASTEXITCODE -ne 0) { throw "Could not install Python and test dependencies." }
 
 Write-Host "Validating exam structure (read-only)..."
 & $VenvPython scripts/validate_exam_structure.py
