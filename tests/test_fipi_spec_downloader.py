@@ -180,3 +180,26 @@ def test_math_plan_validation_recognizes_both_levels():
     assert validate_math_exam_plan("EGE_math_basic_specification.pdf", {})["expected_positions"] == 21
     assert validate_math_exam_plan("Спецификация профильный уровень.pdf", {})["expected_positions"] == 19
     assert validate_math_exam_plan("EGE_math_profile_specification.pdf", {})["expected_positions"] == 19
+
+
+def test_math_spec_parser_preserves_hierarchical_kes_codes():
+    from scripts.analyze_fipi_spec_positions import parse_math_exam_plan
+
+    pages = [{
+        "page": 12,
+        "text": (
+            "1 Планиметрия\n"
+            "1.1 7.1 Б 1 4 –\n"
+            "2 Векторы\n"
+            "2.1, 2.2 7.2, 7.3 П 2 15 –\n"
+            "3 Стереометрия\n"
+            "3.1 7.2–7.4 П 2 15 –"
+        ),
+    }]
+    rows = parse_math_exam_plan(pages)
+
+    assert rows[0]["requirement_codes"] == ["1.1"]
+    assert rows[0]["content_codes"] == ["7.1"]
+    assert rows[1]["requirement_codes"] == ["2.1", "2.2"]
+    assert rows[1]["content_codes"] == ["7.2", "7.3"]
+    assert rows[2]["content_codes"] == ["7.2", "7.3", "7.4"]
