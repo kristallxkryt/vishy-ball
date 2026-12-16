@@ -337,3 +337,37 @@ def test_subject_evidence_summary_reports_exam_number_mention_coverage():
     assert subject["mentions_outside_official_catalog"] == [99]
     assert subject["explicit_mention_coverage"] == 2 / 3
     assert subject["automatic_qid_mapping"] is False
+
+
+def test_exam_structure_catalog_validation_checks_all_subject_numbering():
+    from scripts.analyze_fipi_spec_positions import validate_exam_structure_catalog
+
+    result = validate_exam_structure_catalog({
+        "exam_year": 2027,
+        "subjects": {
+            "good": {"exam_numbers": [{"exam_number": 1}, {"exam_number": 2}]},
+            "gap": {"exam_numbers": [{"exam_number": 1}, {"exam_number": 3}]},
+            "duplicate": {"exam_numbers": [{"exam_number": 1}, {"exam_number": 1}]},
+            "bad_entry": {"exam_numbers": [{"exam_number": 0}, {"title": "No number"}]},
+        },
+    })
+
+    assert result["subjects_total"] == 4
+    assert result["subjects"]["good"]["numbering_contiguous_from_one"] is True
+    assert result["subjects"]["gap"]["missing_numbers"] == [2]
+    assert result["subjects"]["duplicate"]["duplicate_numbers"] == [1]
+    assert result["subjects"]["bad_entry"]["valid_number_entries"] == 1
+    assert result["subjects"]["bad_entry"]["out_of_range_numbers"] == [0]
+    assert all(not item["semantic_source_verified"] for item in result["subjects"].values())
+
+
+def test_exam_structure_catalog_validation_never_claims_semantic_verification():
+    from scripts.analyze_fipi_spec_positions import validate_exam_structure_catalog
+
+    result = validate_exam_structure_catalog({
+        "exam_year": 2027,
+        "subjects": {"physics": {"exam_numbers": [{"exam_number": 1, "title": "Kinematics"}]}},
+    })
+
+    assert "does not verify titles or topic mappings" in result["warning"]
+    assert result["subjects"]["physics"]["semantic_source_verified"] is False
