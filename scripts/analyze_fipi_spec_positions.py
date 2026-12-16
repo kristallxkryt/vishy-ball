@@ -374,6 +374,7 @@ def build_report(text_report: dict, structure: dict) -> dict:
             "pdf_sha256": document.get("pdf_sha256"),
             "pages_total": document.get("pages_total"),
             "pages_with_text": document.get("pages_with_text"),
+            "status": document.get("status"),
             "positions": pages,
             "positions_found": len(pages),
             "official_exam_plan": exam_plan,
