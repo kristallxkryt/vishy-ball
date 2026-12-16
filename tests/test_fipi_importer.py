@@ -1035,3 +1035,19 @@ def test_math_specification_evidence_rejects_incomplete_or_wrong_year_report(tmp
         "math-basic",
         evidence_path,
     ) == {}
+
+
+def test_russian_task_16_and_17_kes_remain_distinct():
+    from scripts.import_fipi_bank import _auto_classify_unique_kes_positions
+
+    result = _auto_classify_unique_kes_positions(
+        [
+            {"qid": "RUS-16-UNIQUE", "kes": ["3.8.4"], "answer_type": "Краткий ответ"},
+            {"qid": "RUS-17", "kes": ["3.8.5"], "answer_type": "Краткий ответ"},
+            {"qid": "RUS-AMBIGUOUS", "kes": ["3.8.7"], "answer_type": "Краткий ответ"},
+        ],
+        "russian",
+    )
+    assert result["RUS-16-UNIQUE"]["exam_number"] == 16
+    assert result["RUS-17"]["exam_number"] == 17
+    assert "RUS-AMBIGUOUS" not in result
