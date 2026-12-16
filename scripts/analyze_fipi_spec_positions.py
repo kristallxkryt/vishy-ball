@@ -205,7 +205,7 @@ def parse_chemistry_exam_plan(pages: list[dict]) -> list[dict]:
         r"(?P<time>\d+\s*[–-]\s*\d+)\s*$",
         re.IGNORECASE | re.MULTILINE,
     )
-    row_start = re.compile(r"^\s*(\d{1,2})\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
+    row_start = re.compile(r"^\s*(\d{1,2})\s+([А-ЯЁA-Z].*)$")
     # A wrapped metadata row such as "14 В 3 12–15" begins with a number,
     # but is not a new task title. Exclude it from task-boundary detection.
     metadata_continuation = re.compile(
