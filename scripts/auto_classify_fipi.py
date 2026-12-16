@@ -543,29 +543,60 @@ def classify_russian_task_form(
 ) -> dict | None:
     question = normalize(item.get("question") or "")
     answer_type = normalize(item.get("answer_type") or "")
-    if not question:
+    if not question or "краткий ответ" not in answer_type and "развернутый" not in answer_type:
         return None
+    short = "краткий ответ" in answer_type
+    extended = "развернутый" in answer_type
     number = None
     evidence = ""
-    if (
-        "развернутый" in answer_type
-        and re.search(r"сочинени|проблем[аеы].{0,30}текст|позици[яию].{0,30}автор", question)
+    if extended and (
+        re.search(r"сочинени|проблем[аеы].{0,30}текст|позици[яию].{0,30}автор", question)
         and re.search(r"прочитанн|исходн.{0,20}текст|предложенн.{0,20}текст", question)
     ):
         number, evidence = 27, "The item explicitly requires an extended essay based on a supplied/read text."
-    elif "краткий ответ" in answer_type and re.search(r"однородн.{0,25}член|запят.{0,25}однородн", question):
+    elif short and re.search(r"логико смыслов.{0,25}отношен|смыслов.{0,20}отношен.{0,20}предложен|средств.{0,20}связи.{0,20}предложен", question):
+        number, evidence = 1, "The short-response task explicitly identifies semantic relations or links between text sentences."
+    elif short and re.search(r"лексическ.{0,20}значен|фразеолог|лексическ.{0,20}анализ слова", question):
+        number, evidence = 2, "The short-response task explicitly asks for lexical meaning, phraseology, or lexical analysis."
+    elif short and re.search(r"функциональн.{0,20}стил|стилистическ.{0,20}особенност.{0,20}текст|определите стиль текста", question):
+        number, evidence = 3, "The short-response task explicitly identifies functional style or stylistic features of a text."
+    elif short and re.search(r"орфоэпическ|поставьте ударени|ударени.{0,20}слов", question):
+        number, evidence = 4, "The short-response task explicitly tests orthoepic stress norms."
+    elif short and re.search(r"пароним", question):
+        number, evidence = 5, "The short-response task explicitly tests paronyms and their usage."
+    elif short and re.search(r"плеоназм|тавтолог|лексическ.{0,20}сочетаемост", question):
+        number, evidence = 6, "The short-response task explicitly tests lexical compatibility, tautology, or pleonasm."
+    elif short and re.search(r"морфологическ.{0,20}норм|образовани.{0,20}форм.{0,20}слов|формообразовани", question):
+        number, evidence = 7, "The short-response task explicitly tests morphological norms or word-form formation."
+    elif short and re.search(r"синтаксическ.{0,20}норм|грамматическ.{0,20}ошибк|нарушени.{0,20}синтаксическ", question):
+        number, evidence = 8, "The short-response task explicitly tests syntactic norms or grammatical errors."
+    elif short and re.search(r"правописани.{0,20}корн|гласн.{0,20}в корн|согласн.{0,20}в корн|чередующ.{0,20}корн", question):
+        number, evidence = 9, "The short-response task explicitly tests spelling of roots."
+    elif short and re.search(r"правописани.{0,20}пристав|ъ и ь|ы и и после пристав|приставк.{0,15}з и с", question):
+        number, evidence = 10, "The short-response task explicitly tests prefixes, hard/soft signs, or Ы/И after prefixes."
+    elif short and re.search(r"правописани.{0,20}суффикс", question) and not re.search(r"окончани", question):
+        number, evidence = 11, "The short-response task explicitly tests suffix spelling without an ending component."
+    elif short and re.search(r"правописани.{0,20}(суффикс.{0,20}окончани|окончани)|суффикс.{0,20}и.{0,20}окончани", question):
+        number, evidence = 12, "The short-response task explicitly tests both suffixes and endings."
+    elif short and re.search(r"не и ни|правописани.{0,20}не и ни|частиц.{0,15}не|частиц.{0,15}ни", question):
+        number, evidence = 13, "The short-response task explicitly tests spelling of НЕ and НИ."
+    elif short and re.search(r"слитн.{0,20}дефисн.{0,20}раздельн|слитное.{0,20}раздельное.{0,20}дефисное|дефисн.{0,20}написан", question):
+        number, evidence = 14, "The short-response task explicitly tests joined, hyphenated, and separate spelling."
+    elif short and re.search(r"н и нн|нн в слов|одну или две н|правописани.{0,20}нн", question):
+        number, evidence = 15, "The short-response task explicitly tests Н and НН spelling."
+    elif short and re.search(r"однородн.{0,25}член|запят.{0,25}однородн", question):
         number, evidence = 16, "The short-response task explicitly targets punctuation with homogeneous sentence members."
-    elif "краткий ответ" in answer_type and re.search(r"обособленн|причастн.{0,15}оборот|деепричастн.{0,15}оборот", question):
+    elif short and re.search(r"обособленн|причастн.{0,15}оборот|деепричастн.{0,15}оборот", question):
         number, evidence = 17, "The short-response task explicitly targets detached constructions."
-    elif "краткий ответ" in answer_type and re.search(r"вводн.{0,20}слов|обращени|междомет", question):
+    elif short and re.search(r"вводн.{0,20}слов|обращени|междомет", question):
         number, evidence = 18, "The short-response task explicitly targets introductory constructions, forms of address, or interjections."
-    elif "краткий ответ" in answer_type and re.search(r"разными видами связи|сочинительн.{0,20}подчинительн.{0,20}бессоюзн|различн.{0,20}вид.{0,15}связи", question):
+    elif short and re.search(r"разными видами связи|сочинительн.{0,20}подчинительн.{0,20}бессоюзн|различн.{0,20}вид.{0,15}связи", question):
         number, evidence = 20, "The short-response task explicitly targets a complex sentence with different types of syntactic connection."
-    elif "краткий ответ" in answer_type and re.search(r"пунктуационн.{0,15}анализ|анализ пунктуац", question):
+    elif short and re.search(r"пунктуационн.{0,15}анализ|анализ пунктуац", question):
         number, evidence = 21, "The short-response task explicitly requests punctuation analysis."
-    elif "краткий ответ" in answer_type and re.search(r"сложносочинен|сложноподчинен|бессоюзн.{0,15}сложн", question):
+    elif short and re.search(r"сложносочинен|сложноподчинен|бессоюзн.{0,15}сложн", question):
         number, evidence = 19, "The short-response task explicitly targets punctuation in a complex sentence."
-    elif "краткий ответ" in answer_type and re.search(r"средств.{0,20}выразительн|троп|стилистическ.{0,15}прием", question):
+    elif short and re.search(r"средств.{0,20}выразительн|троп|стилистическ.{0,15}прием", question):
         number, evidence = 22, "The short-response task explicitly asks to identify expressive language devices."
     if number is None:
         return None
