@@ -165,3 +165,52 @@ def test_completion_errors_is_empty_only_when_every_position_has_100():
         structure,
     )
     assert selector.completion_errors(report, structure) == []
+
+
+
+def test_quota_selector_accepts_all_importer_approved_official_task_form_methods():
+    methods = [
+        "official_fipi_page_position",
+        "official_literature_specification_task_form",
+        "official_math_basic_specification_task_form",
+        "official_math_profile_specification_task_form",
+        "official_math_specification_task_form",
+        "official_biology_specification_task_form",
+        "official_informatics_specification_task_form",
+        "official_russian_specification_task_form",
+        "official_physics_specification_task_form",
+        "official_chemistry_specification_task_form",
+        "official_history_specification_task_form",
+        "official_geography_specification_task_form",
+        "official_social_studies_specification_task_form",
+        "official_language_writing_task_form",
+    ]
+    mappings = {
+        f"Q{index}": {
+            "exam_number": 1,
+            "topic": "official title",
+            "classification_method": method,
+            "validation_status": "auto_accepted_by_rule",
+        }
+        for index, method in enumerate(methods)
+    }
+    mappings["UNTRUSTED"] = {
+        "exam_number": 1,
+        "topic": "official title",
+        "classification_method": "unreviewed_text_similarity",
+        "validation_status": "auto_accepted_by_rule",
+    }
+    report = selector.build_quota_report(
+        {"subjects": {"demo": mappings}},
+        {"subjects": {"demo": {"exam_numbers": [{
+            "exam_number": 1,
+            "title": "official title",
+            "topics": ["subtopic"],
+        }]}}},
+        limit_per_position=100,
+    )
+    position = report["subjects"]["demo"]["positions"]["1"]
+    assert position["available_verified"] == len(methods)
+    assert position["selected"] == len(methods)
+    assert position["rejected_or_invalid_mappings"] == 1
+    assert "UNTRUSTED" not in report["selected_qids"]["demo"]["1"]
