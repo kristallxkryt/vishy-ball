@@ -314,3 +314,45 @@ def test_classification_quality_gate_accepts_official_basic_math_task_form():
     )
     assert errors == []
     assert counts["accepted_by_rule"] == 1
+
+
+
+def test_classification_quality_gate_accepts_every_trusted_auto_method():
+    structure = valid_structure()
+    methods = [
+        "official_fipi_page_position",
+        "official_literature_specification_task_form",
+        "official_math_basic_specification_task_form",
+        "official_math_profile_specification_task_form",
+        "official_math_specification_task_form",
+        "official_biology_specification_task_form",
+        "official_informatics_specification_task_form",
+        "official_russian_specification_task_form",
+        "official_physics_specification_task_form",
+        "official_chemistry_specification_task_form",
+        "official_history_specification_task_form",
+        "official_geography_specification_task_form",
+        "official_social_studies_specification_task_form",
+        "official_language_writing_task_form",
+    ]
+    entries = {}
+    for index, method in enumerate(methods):
+        entries[f"Q{index}"] = {
+            "exam_number": 1,
+            "topic": "1.1 Тема",
+            "source_url": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+            "classification_method": method,
+            "validation_status": "auto_accepted_by_rule",
+            "answer_key_verified": False,
+            "task_semantic_validation": "not_performed",
+        }
+    entries["UNTRUSTED"] = {
+        **entries["Q0"],
+        "classification_method": "unreviewed_text_similarity",
+    }
+    errors, counts = quality.validate_classifications(
+        {"subjects": {"russian": entries}},
+        structure,
+    )
+    assert counts["accepted_by_rule"] == len(methods)
+    assert sum("missing or invalid provenance" in error for error in errors) == 1
