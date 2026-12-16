@@ -817,6 +817,7 @@ def test_importer_accepts_new_official_subject_specific_specification_rules(tmp_
         ("history", 22, "Аргументация по истории России", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_history_specification_task_form"),
         ("geography", 29, "Аргументация по географической проблеме", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_geography_specification_task_form"),
         ("social-studies", 24, "Сложный план", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_social_studies_specification_task_form"),
+        ("english", 37, "Письменная речь: электронное письмо", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_language_writing_task_form"),
     ]
     for subject, number, title, source_url, method in cases:
         structure_path = tmp_path / f"{subject}-structure.json"
@@ -1075,5 +1076,33 @@ def test_geography_generic_explanation_prompt_is_not_assigned_to_position_23():
     entry, status = classifier.classify_item(
         {"question": "Объясните значение данного показателя.", "answer_type": "Развернутый ответ"},
         allowed, {n: f"Позиция {n}" for n in allowed}, "geography"
+    )
+    assert entry is None
+
+
+
+def test_foreign_language_writing_tasks_are_classified_only_by_explicit_format():
+    cases = [
+        ("english", 38, "Write an essay and express your opinion on the statement.", "extended"),
+        ("english", 37, "Write an email to your English-speaking friend.", "extended"),
+        ("chinese", 28, "Напишите электронное сообщение другу.", "Развернутый ответ"),
+        ("chinese", 29, "Напишите развернутое высказывание по предложенной теме.", "Развернутый ответ"),
+    ]
+    for subject, expected, question, answer_type in cases:
+        allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 39 if subject == "english" else 30)}
+        titles = {n: f"Позиция {n}" for n in allowed}
+        entry, status = classifier.classify_item(
+            {"question": question, "answer_type": answer_type},
+            allowed, titles, subject
+        )
+        assert status == "auto_classified_language_writing_specification"
+        assert entry["exam_number"] == expected
+
+
+def test_foreign_language_generic_prompt_is_not_assigned_a_writing_number():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 39)}
+    entry, status = classifier.classify_item(
+        {"question": "Answer the questions about the text.", "answer_type": "single_choice"},
+        allowed, {n: f"Позиция {n}" for n in allowed}, "english"
     )
     assert entry is None
