@@ -146,3 +146,28 @@ def test_downloader_covers_all_fipi_subjects():
     }
     assert set(ARCHIVES) == expected
     assert all(url.startswith("https://doc.fipi.ru/") for url in ARCHIVES.values())
+
+
+def test_literature_groups_can_be_evidenced_across_pages():
+    from scripts.analyze_fipi_spec_positions import parse_literature_task_groups
+
+    pages = [
+        {"page": 3, "text": "Первый комплекс заданий (1–5). Задания 1–3."},
+        {"page": 4, "text": "Задания 4.1/4.2 и 5 требуют развёрнутого ответа."},
+        {"page": 7, "text": "Второй комплекс заданий (6–10). Задания 6–8."},
+        {"page": 8, "text": "Задания 9.1/9.2 и 10 требуют развёрнутого ответа."},
+        {"page": 9, "text": "11.1–11.5 сочинения."},
+    ]
+
+    groups = parse_literature_task_groups(pages)
+    assert [group["positions"] for group in groups] == [[1, 2, 3], [4, 5], [6, 7, 8], [9, 10], [11]]
+    assert groups[0]["source_pages"] == [3]
+    assert groups[1]["source_pages"] == [4]
+
+
+def test_specification_filename_recognizes_english_and_russian():
+    from scripts.analyze_fipi_spec_positions import _is_specification_file
+
+    assert _is_specification_file("Спецификация_ЕГЭ_2027.pdf")
+    assert _is_specification_file("EGE_2027_specification.pdf")
+    assert not _is_specification_file("Демонстрационный вариант.pdf")
