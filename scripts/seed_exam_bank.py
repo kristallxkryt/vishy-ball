@@ -49,8 +49,8 @@ def seed_exam_bank(
 
     try:
         for payload in payloads:
-                for task in payload["tasks"]:
-                    identity = (
+            for task in payload["tasks"]:
+                identity = (
                     task["subject_code"],
                     task["exam_number"],
                     task["variant_label"],
@@ -66,7 +66,7 @@ def seed_exam_bank(
                     """,
                     identity,
                 ).fetchone()
-    
+
                 values = (
                     task["topic"],
                     task["question"],
@@ -80,7 +80,7 @@ def seed_exam_bank(
                     json.dumps(task.get("media", []), ensure_ascii=False),
                     json.dumps(task["checking_config"], ensure_ascii=False),
                 )
-    
+
                 if existing:
                     conn.execute(
                         """
@@ -111,7 +111,7 @@ def seed_exam_bank(
                             task["variant_label"],
                         ),
                     )
-    
+
                 conn.execute(
                     """
                     INSERT OR IGNORE INTO topics (subject_code, name)
@@ -120,7 +120,7 @@ def seed_exam_bank(
                     (task["subject_code"], task["topic"]),
                 )
                 changed += 1
-    
+
         conn.commit()
         return changed
     except Exception:
