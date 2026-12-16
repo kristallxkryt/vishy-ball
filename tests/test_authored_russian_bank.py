@@ -13,7 +13,7 @@ def load_bank():
 
 def test_russian_positions_1_to_3_have_one_hundred_unique_tasks():
     bank = load_bank()
-    for number in (1, 2, 3, 4, 5, 6, 7, 8, 9):
+    for number in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11):
         tasks = [t for t in bank["tasks"] if t["exam_number"] == number]
         assert len(tasks) == 100
         assert len({t["question"] for t in tasks}) == 100
@@ -52,7 +52,7 @@ def test_russian_positions_match_official_structure():
     structure = json.loads(STRUCTURE_PATH.read_text(encoding="utf-8"))
     official = {x["exam_number"]: x["answer_type"] for x in structure["subjects"]["russian"]["exam_numbers"]}
     for task in bank["tasks"]:
-        if task["exam_number"] in (1, 2, 3, 4, 5, 6, 7, 8, 9):
+        if task["exam_number"] in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11):
             assert official[task["exam_number"]] == "short"
 
 
@@ -114,3 +114,16 @@ def test_russian_position_9_selects_rows_with_consistent_root_vowels():
         assert 2 <= len(correct) <= 3
         assert task["answer"] == "".join(correct)
         assert len(re.findall(r"(?m)^\d\) ", task["question"])) == 5
+
+
+
+def test_russian_positions_10_and_11_select_rows_with_one_letter():
+    for number in (10, 11):
+        tasks = [t for t in load_bank()["tasks"] if t["exam_number"] == number]
+        for task in tasks:
+            assert task["task_type"] == "multiple_choice"
+            assert len(task["options"]) == 5
+            correct = task["checking_config"]["correct_option_ids"]
+            assert 2 <= len(correct) <= 3
+            assert task["answer"] == "".join(correct)
+            assert len(re.findall(r"(?m)^\\d\\) ", task["question"])) == 5
