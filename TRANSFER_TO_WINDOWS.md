@@ -91,7 +91,7 @@ python scripts/import_fipi_bank.py --help
 python scripts/import_fipi_bank.py --subjects math-basic,math-profile --limit 100 --export-review-dir "$env:TEMP\fipi-review" --position-evidence "$env:TEMP\vishy-ball-fipi-2027\position_evidence_report.json"
 ```
 
-Этот параметр не включает импорт в SQLite. Автоклассификация срабатывает только если спецификация содержит полный непрерывный список официальных позиций и код КЭС однозначно указывает на одну позицию с совместимым типом ответа. Если доказательств недостаточно, задание остаётся в очереди проверки.
+Этот параметр не включает импорт в SQLite. Автоклассификация срабатывает только если спецификация содержит полный непрерывный список официальных позиций и код КЭС однозначно указывает на одну позицию с совместимым типом ответа. Если доказательств недостаточно, задание остаётся в очереди проверки. В `items[].classification_reason` указывается причина отказа от автоматической классификации (например, `missing_kes_metadata`, `kes_maps_to_multiple_positions`, `kes_codes_point_to_different_positions`, `answer_type_mismatch`); эти карточки не получают номер ЕГЭ автоматически.
 
 ```
 
