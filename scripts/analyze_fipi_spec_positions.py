@@ -209,7 +209,7 @@ def parse_chemistry_exam_plan(pages: list[dict]) -> list[dict]:
     flattened = []
     for page in pages:
         page_text = str(page.get("text") or "")
-        page_text = page_text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
+        page_text = page_text.replace("\\\r\\n", "\n").replace("\\\n", "\n").replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\\r", "\n").replace("\\r", "\n")
         flattened.extend((page.get("page"), line.strip()) for line in page_text.splitlines())
 
     starts = []
