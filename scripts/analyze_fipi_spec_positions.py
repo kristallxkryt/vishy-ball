@@ -170,7 +170,7 @@ def validate_literature_task_groups(groups: list[dict]) -> dict:
 
 def validate_math_exam_plan(file_name: str, rows: list[dict]) -> dict:
     name = file_name.casefold()
-    expected_count = 21 if "базов" in name else 19 if "профиль" in name else None
+    expected_count = 21 if any(marker in name for marker in ("базов", "basic")) else 19 if any(marker in name for marker in ("профиль", "profile")) else None
     numbers = [item["exam_number"] for item in rows]
     expected = list(range(1, expected_count + 1)) if expected_count else []
     return {
