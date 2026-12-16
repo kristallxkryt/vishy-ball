@@ -835,3 +835,71 @@ def test_informatics_spec_parser_handles_wrapped_rows_and_page_boundary():
     assert rows[8]["time_minutes"] == 4
     assert rows[9]["requires_specialized_software"] is True
     assert rows[9]["content_codes"] == ["4.2"]
+
+
+
+def test_biology_spec_parser_extracts_all_28_positions_and_official_metadata():
+    from scripts.analyze_fipi_spec_positions import (
+        parse_biology_exam_plan,
+        validate_biology_exam_plan,
+    )
+
+    pages = []
+    for number in range(1, 29):
+        difficulty = "В" if number in {23, 24, 25, 26, 27, 28} else "П" if number in {6, 8, 10, 14, 16, 19, 20, 22} else "Б"
+        score = 4 if number == 26 else 3 if number in {22, 23, 24, 25, 27, 28} else 2 if number in {2, 6, 7, 8, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20} else 1
+        pages.append({
+            "page": 9 if number <= 18 else 10,
+            "text": f"{number} Проверяемый элемент содержания позиции {number}\\n1.1, 1.2 3 Б {score}",
+        })
+
+    rows = parse_biology_exam_plan(pages)
+    by_number = {row["exam_number"]: row for row in rows}
+    validation = validate_biology_exam_plan(rows)
+
+    assert len(rows) == 28
+    assert validation["numbers_complete"] is True
+    assert validation["missing_numbers"] == []
+    assert validation["duplicate_numbers"] == []
+    assert validation["short_answer_positions"] == 21
+    assert validation["extended_answer_positions"] == 7
+    assert validation["difficulty_counts"] == {"Б": 14, "П": 8, "В": 6}
+    assert by_number[21]["part"] == 1
+    assert by_number[22]["part"] == 2
+    assert by_number[22]["answer_type"] == "extended"
+    assert by_number[28]["answer_type"] == "extended"
+    assert validation["direct_qid_mapping"] is False
+
+
+def test_biology_spec_parser_handles_wrapped_rows_and_page_boundary():
+    from scripts.analyze_fipi_spec_positions import parse_biology_exam_plan
+
+    pages = [
+        {
+            "page": 9,
+            "text": (
+                "17 Эволюция живой природы. Множественный выбор\\n"
+                "6.1–6.5 8 Б 2\\n"
+                "18 Экосистемы и присущие им закономерности\\n"
+                "7.1–7.6 6 Б 2"
+            ),
+        },
+        {
+            "page": 10,
+            "text": (
+                "19 Эволюция живой природы. Происхождение человека.\\n"
+                "Экосистемы и присущие им закономерности.\\n"
+                "6.1–6.5, 7.1–7.6 5 П 2\\n"
+                "28 Решение задач по генетике на применение знаний\\n"
+                "в новой ситуации\\n"
+                "3.3 4 В 3"
+            ),
+        },
+    ]
+
+    rows = {row["exam_number"]: row for row in parse_biology_exam_plan(pages)}
+    assert rows[17]["content_codes"] == ["6.1", "6.2", "6.3", "6.4", "6.5"]
+    assert rows[19]["title"].startswith("Эволюция живой природы")
+    assert rows[28]["title"].endswith("в новой ситуации")
+    assert rows[28]["part"] == 2
+    assert rows[28]["max_score"] == 3
