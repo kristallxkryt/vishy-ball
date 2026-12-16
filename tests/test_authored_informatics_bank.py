@@ -40,7 +40,7 @@ def test_subnet_tasks_have_correct_network_addresses():
         if task["exam_number"] != 10:
             continue
         match = re.search(
-            r"IPv4-адрес ([0-9.]+) и маска подсети ([0-9.]+)",
+            r"IPv4-адрес ([0-9]+(?:\.[0-9]+){3}) и маска подсети ([0-9]+(?:\.[0-9]+){3})",
             task["question"],
         )
         assert match
