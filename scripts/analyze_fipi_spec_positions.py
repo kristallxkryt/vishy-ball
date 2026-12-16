@@ -235,6 +235,10 @@ def build_report(text_report: dict, structure: dict) -> dict:
         documents.append({
             "subject": subject,
             "file": file_name,
+            "archive_url": document.get("archive_url"),
+            "archive_sha256": document.get("archive_sha256"),
+            "archive_member": document.get("archive_member"),
+            "pdf_sha256": document.get("pdf_sha256"),
             "pages_total": document.get("pages_total"),
             "pages_with_text": document.get("pages_with_text"),
             "positions": pages,
