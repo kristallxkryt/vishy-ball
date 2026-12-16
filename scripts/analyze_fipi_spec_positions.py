@@ -126,7 +126,7 @@ def parse_literature_task_groups(pages: list[dict]) -> list[dict]:
     normalized_pages = [
         {
             "page": page.get("page"),
-            "text": re.sub(r"\\s+", " ", str(page.get("text") or "").casefold().replace("ё", "е")),
+            "text": re.sub(r"\s+", " ", str(page.get("text") or "").casefold().replace("ё", "е")),
         }
         for page in pages
     ]
