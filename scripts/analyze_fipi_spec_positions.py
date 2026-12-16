@@ -175,6 +175,16 @@ def _is_specification_file(file_name: str) -> bool:
     return any(marker in name for marker in ("спец", "specification", "spec"))
 
 
+def _math_specification_subject(file_name: str) -> str | None:
+    """Identify the math level stated explicitly in the official PDF filename."""
+    name = Path(file_name).name.casefold()
+    if any(marker in name for marker in ("базов", "basic")):
+        return "math-basic"
+    if any(marker in name for marker in ("профиль", "profile")):
+        return "math-profile"
+    return None
+
+
 def parse_literature_task_groups(pages: list[dict]) -> list[dict]:
     """Extract official literature task groups, even when PDF text spans pages."""
     groups = []
@@ -443,6 +453,12 @@ def build_report(text_report: dict, structure: dict) -> dict:
                 "status": "evidence_found_needs_qid_match" if group else "number_not_in_catalog",
             })
         file_name = str(document.get("file") or "")
+        if subject in {"math-basic", "math-profile"} and _is_specification_file(file_name):
+            filename_subject = _math_specification_subject(file_name)
+            # The official math archive is shared by both catalog subjects.
+            # Keep each level's specification only under its explicit filename level.
+            if filename_subject and filename_subject != subject:
+                continue
         exam_plan = parse_math_exam_plan(document.get("pages", [])) if subject in {"math-basic", "math-profile"} and _is_specification_file(file_name) else []
         if subject == "russian" and _is_specification_file(file_name):
             exam_plan = parse_russian_exam_plan(document.get("pages", []))
