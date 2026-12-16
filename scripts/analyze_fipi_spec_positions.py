@@ -103,10 +103,13 @@ def parse_russian_exam_plan(pages: list[dict]) -> list[dict]:
     """Parse the Russian specification's appendix table into official task rows."""
     code = r"\d+(?:\.\d+){0,3}"
     code_list = rf"{code}(?:\s*,\s*{code})*(?:\s*[–-]\s*{code})?"
+    # Metadata is printed on one physical PDF text line. Use horizontal
+    # whitespace here: \s can cross wrapped title lines and greedily absorb
+    # a preceding task number when the table continues across PDF pages.
     metadata_pattern = re.compile(
-        rf"(?P<kes>{code_list})\s+(?P<requirements>{code_list})\s+"
-        r"(?P<difficulty>[БПВ])\s+(?P<score>\d+)\s*$",
-        re.IGNORECASE,
+        rf"(?P<kes>{code_list})[ \t]+(?P<requirements>{code_list})[ \t]+"
+        r"(?P<difficulty>[БПВ])[ \t]+(?P<score>\d+)[ \t]*$",
+        re.IGNORECASE | re.MULTILINE,
     )
     row_start = re.compile(r"^\s*(\d{1,2})\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
     flattened = []
