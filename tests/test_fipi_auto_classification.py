@@ -818,6 +818,7 @@ def test_importer_accepts_new_official_subject_specific_specification_rules(tmp_
         ("geography", 29, "Аргументация по географической проблеме", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_geography_specification_task_form"),
         ("social-studies", 24, "Сложный план", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_social_studies_specification_task_form"),
         ("english", 37, "Письменная речь: электронное письмо", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_language_writing_task_form"),
+        ("math-profile", 18, "Уравнения, неравенства и параметры", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_math_profile_specification_task_form"),
     ]
     for subject, number, title, source_url, method in cases:
         structure_path = tmp_path / f"{subject}-structure.json"
@@ -1135,4 +1136,40 @@ def test_russian_orthography_and_language_norms_positions_1_to_15():
             allowed, titles, "russian"
         )
         assert status == "auto_classified_russian_specification"
+        assert entry["exam_number"] == expected
+
+
+
+def test_math_basic_inequality_and_proof_task_forms():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 22)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    cases = [
+        ("Решите неравенство и укажите множество решений.", 18),
+        ("Докажите, верно ли утверждение при заданных условиях.", 8),
+    ]
+    for question, expected in cases:
+        entry, status = classifier.classify_item(
+            {"question": question, "answer_type": "Краткий ответ"},
+            allowed, titles, "math-basic"
+        )
+        assert status == "auto_classified_math_basic_specification"
+        assert entry["exam_number"] == expected
+
+
+def test_math_profile_extended_task_forms():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 20)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    cases = [
+        ("При каких значениях параметра уравнение имеет два корня?", 18),
+        ("Докажите утверждение о делимости натурального числа на 3.", 19),
+        ("Рассчитайте размер ежемесячного платежа по кредиту.", 16),
+        ("В правильной призме найдите угол между прямыми.", 14),
+        ("В треугольнике найдите радиус описанной окружности.", 17),
+    ]
+    for question, expected in cases:
+        entry, status = classifier.classify_item(
+            {"question": question, "answer_type": "Развернутый ответ"},
+            allowed, titles, "math-profile"
+        )
+        assert status == "auto_classified_math_profile_specification"
         assert entry["exam_number"] == expected
