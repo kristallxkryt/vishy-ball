@@ -1,9 +1,8 @@
 """Conservative, deterministic auto-classification for FIPI review queues.
 
-Accepts unique official KES-to-position matches, using the official response
-format to disambiguate paired profile-math positions, and explicit literature
-and basic-math task forms from the 2027 specifications. Ambiguous cases remain
-exceptions. This script never generates answer keys or writes to SQLite.
+Accepts unique official KES-to-position matches and narrowly defined task forms
+from official 2027 specifications. Ambiguous cases remain exceptions. This
+script never generates answer keys or writes to SQLite.
 """
 from __future__ import annotations
 
@@ -210,7 +209,7 @@ def _official_form_entry(
     }
 
 
-BIOLOGY_SPECIFICATION_URL = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/bi_11_2027.zip"
+BIOLOGY_SPECIFICATION_URL = OFFICIAL_INDEX
 
 
 def classify_biology_task_form(
@@ -263,7 +262,7 @@ def classify_biology_task_form(
     )
 
 
-INFORMATICS_SPECIFICATION_URL = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/in_11_2027.zip"
+INFORMATICS_SPECIFICATION_URL = OFFICIAL_INDEX
 
 
 def classify_informatics_task_form(
@@ -310,7 +309,7 @@ def classify_informatics_task_form(
     )
 
 
-RUSSIAN_SPECIFICATION_URL = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ru_11_2027.zip"
+RUSSIAN_SPECIFICATION_URL = OFFICIAL_INDEX
 
 
 def classify_russian_task_form(
@@ -790,7 +789,7 @@ def main() -> int:
         "schema_version": 1,
         "source": OFFICIAL_INDEX,
         "status": "provisional_automated_classification",
-        "policy": "Accepted mappings come only from unique official KES-to-position matches (using official profile-math answer format where needed) or explicit literature/basic-math task forms documented in official 2027 specifications. Ambiguous or unsupported cases remain exceptions. This is not a probability score or a claim that the answer is verified. Legacy mappings are never copied into this output because their review provenance is unknown.",
+        "policy": "Accepted mappings come only from unique official KES-to-position matches (using official profile-math answer format where needed) or narrow subject-specific task forms documented in official 2027 specifications for literature, basic mathematics, biology, informatics, and Russian. Ambiguous or unsupported cases remain exceptions. This is not a probability score or a claim that the answer key is verified. Legacy mappings are never copied into this output because their review provenance is unknown.",
         "subjects": merged,
         "statistics": stats,
         "suggestions": suggestions,
