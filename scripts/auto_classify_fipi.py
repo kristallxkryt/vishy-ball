@@ -372,7 +372,7 @@ def classify_language_writing_task_form(
     essay_number = 29 if subject == "chinese" else 38
     number = None
     evidence = ""
-    if re.search(r"электронн.{0,15}письм|e mail|email|напишите письмо|write.{0,12}email|write.{0,12}e mail", question):
+    if re.search(r"электронн.{0,15}письм|электронн.{0,15}сообщен|e mail|email|напишите письмо|write.{0,12}email|write.{0,12}e mail", question):
         number = email_number
         evidence = "The extended-response item explicitly requires an email or electronic message."
     elif re.search(r"развернут.{0,15}высказыван|write.{0,12}essay|write.{0,12}text|express.{0,15}opinion|your opinion|comment on the statement", question):
