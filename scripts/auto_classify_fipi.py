@@ -1045,7 +1045,7 @@ def main() -> int:
         "schema_version": 1,
         "source": OFFICIAL_INDEX,
         "status": "provisional_automated_classification",
-        "policy": "Accepted mappings come only from unique official KES-to-position matches (using official profile-math answer format where needed) or narrow subject-specific task forms aligned with the official 2027 task structure for literature, basic mathematics, biology, informatics, Russian, physics, chemistry, history, geography, and social studies. Ambiguous or unsupported cases remain exceptions. This is not a probability score or a claim that the answer key is verified. Legacy mappings are never copied into this output because their review provenance is unknown.",
+        "policy": "Accepted mappings come only from unique official KES-to-position matches (using official profile-math answer format where needed) or narrow subject-specific task forms aligned with the official 2027 task structure for literature, basic mathematics, biology, informatics, Russian, physics, chemistry, history, geography, social studies, and explicit writing formats in foreign-language exams. Ambiguous or unsupported cases remain exceptions. This is not a probability score or a claim that the answer key is verified. Legacy mappings are never copied into this output because their review provenance is unknown.",
         "subjects": merged,
         "statistics": stats,
         "suggestions": suggestions,
