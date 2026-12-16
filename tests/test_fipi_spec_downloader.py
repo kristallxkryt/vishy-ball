@@ -173,6 +173,50 @@ def test_specification_filename_recognizes_english_and_russian():
     assert not _is_specification_file("Демонстрационный вариант.pdf")
 
 
+def test_math_shared_archive_specs_are_assigned_by_explicit_level_filename():
+    from scripts.analyze_fipi_spec_positions import build_report
+
+    base_url = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
+    docs = []
+    for subject in ("math-basic", "math-profile"):
+        for filename, digest in (
+            ("МА-11 ЕГЭ 2027 СПЕЦ_профильный.pdf", "c"),
+            ("МА-11 ЕГЭ 2027 СПЕЦ_базовый.pdf", "b"),
+            ("МА-11 ЕГЭ 2027_КОДИФ.pdf", "d"),
+        ):
+            docs.append({
+                "subject": subject,
+                "file": filename,
+                "status": "ok",
+                "pages_total": 1,
+                "pages_with_text": 1,
+                "archive_url": base_url,
+                "archive_sha256": "a" * 64,
+                "pdf_sha256": digest * 64,
+                "pages": [{"page": 1, "text": ""}],
+            })
+
+    report = build_report(
+        {"exam_year": 2027, "documents": docs},
+        {"subjects": {"math-basic": {}, "math-profile": {}}},
+    )
+
+    coverage = report["coverage"]["subjects"]
+    assert coverage["math-basic"]["specification_candidates"] == 1
+    assert coverage["math-profile"]["specification_candidates"] == 1
+    assert coverage["math-basic"]["specifications_with_text"] == 1
+    assert coverage["math-profile"]["specifications_with_text"] == 1
+    math_specs = {
+        (item["subject"], item["file"])
+        for item in report["documents"]
+        if "СПЕЦ" in item["file"].upper()
+    }
+    assert math_specs == {
+        ("math-basic", "МА-11 ЕГЭ 2027 СПЕЦ_базовый.pdf"),
+        ("math-profile", "МА-11 ЕГЭ 2027 СПЕЦ_профильный.pdf"),
+    }
+
+
 def test_math_plan_validation_recognizes_both_levels():
     from scripts.analyze_fipi_spec_positions import validate_math_exam_plan
 
