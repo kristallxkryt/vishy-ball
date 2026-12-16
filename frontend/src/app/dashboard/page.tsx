@@ -43,7 +43,7 @@ type Stats = {
   total_score: number;
   max_score: number;
   score_percent: number;
-  subjects: Array<{ subject_code: string; total_answered: number; accuracy_percent: number }>;
+  subjects: Array<{ subject_code: string; total_answered: number; correct_answers: number; accuracy_percent: number; total_score: number; max_score: number }>;
 };
 
 const subjectIcons: Record<string, typeof BookOpen> = {
@@ -60,7 +60,6 @@ export default function DashboardPage() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
-  const [selectedSubjectCodes, setSelectedSubjectCodes] = useState<string[]>([]);
   const [mockExamHistory, setMockExamHistory] = useState<MockExamHistoryItem[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -99,7 +98,6 @@ export default function DashboardPage() {
       const totalScore = visibleStats.reduce((sum, item) => sum + item.total_score, 0);
       const maxScore = visibleStats.reduce((sum, item) => sum + item.max_score, 0);
       setSubjects(catalog.subjects.filter((subject) => visibleCodes.includes(subject.subject_code)));
-      setSelectedSubjectCodes(visibleCodes);
       setStats({
         ...progress,
         total_answered: totalAnswered,
