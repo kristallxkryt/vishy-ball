@@ -654,6 +654,7 @@ def get_exam_structure(
 # ПОЛУЧЕНИЕ СПИСКА ЗАДАНИЙ
 # --------------------------------------------------
 
+@router.get("", response_model=list[TaskPublic])
 @router.get("/", response_model=list[TaskPublic])
 def get_tasks(
     subject_code: str | None = None,
