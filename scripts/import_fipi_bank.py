@@ -757,6 +757,7 @@ def _load_classifications(
                 "official_fipi_page_position",
                 "official_literature_specification_task_form",
                 "official_math_basic_specification_task_form",
+                "official_math_profile_specification_task_form",
                 "official_math_specification_task_form",
                 "official_biology_specification_task_form",
                 "official_informatics_specification_task_form",
