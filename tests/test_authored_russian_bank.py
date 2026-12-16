@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BANK_PATHS = [
     ROOT / "data" / "bank" / "ege_2027_russian_seed.json",
     ROOT / "data" / "bank" / "ege_2027_russian_positions_16_seed.json",
+    ROOT / "data" / "bank" / "ege_2027_russian_positions_17_seed.json",
 ]
 STRUCTURE_PATH = ROOT / "data" / "bank" / "exam_structure_2027.json"
 
@@ -181,3 +182,15 @@ def test_russian_position_16_selects_sentences_needing_exactly_one_comma():
         assert len(task["options"]) == 5
         assert 2 <= len(task["checking_config"]["correct_option_ids"]) <= 3
         assert task["answer"] == "".join(task["checking_config"]["correct_option_ids"])
+
+
+
+def test_russian_position_17_marks_punctuation_boundaries():
+    tasks = [t for t in load_bank()["tasks"] if t["exam_number"] == 17]
+    assert len(tasks) == 100
+    assert len({t["question"] for t in tasks}) == 100
+    for task in tasks:
+        assert task["task_type"] == "text"
+        assert task["answer"]
+        assert all(char in "12345" for char in task["answer"])
+        assert task["checking_config"]["correct_answer"] == task["answer"]
