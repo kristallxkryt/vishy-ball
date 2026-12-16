@@ -183,6 +183,158 @@ def classify_math_basic_task_form(
     }
 
 
+
+def _official_form_entry(
+    number: int,
+    allowed: dict[int, list[str]],
+    titles: dict[int, str] | None,
+    source_url: str,
+    method: str,
+    evidence: str,
+) -> dict | None:
+    if number not in allowed:
+        return None
+    title = (titles or {}).get(number, "")
+    if not title:
+        return None
+    return {
+        "exam_number": number,
+        "topic": title,
+        "source_url": source_url,
+        "classification_method": method,
+        "classification_evidence": evidence,
+        "requires_human_review": False,
+        "validation_status": "auto_accepted_by_rule",
+        "answer_key_verified": False,
+        "task_semantic_validation": "not_performed",
+    }
+
+
+BIOLOGY_SPECIFICATION_URL = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/bi_11_2027.zip"
+
+
+def classify_biology_task_form(
+    item: dict,
+    allowed: dict[int, list[str]],
+    titles: dict[int, str] | None = None,
+) -> dict | None:
+    """Conservative biology rules; accept only distinctive task wording."""
+    question = normalize(item.get("question") or "")
+    kes = normalize(" ".join(str(x) for x in (item.get("kes") or [])))
+    text = f"{question} {kes}".strip()
+    answer_type = normalize(item.get("answer_type") or "")
+    if not question:
+        return None
+
+    number = None
+    evidence = ""
+    if (
+        re.search(r"скрещиван|генотип|фенотип|аллел|расщеплен|гамет", text)
+        and re.search(r"потомств|вероятност|соотношени|доля|процент|определите генотип|какие генотип", question)
+    ):
+        number = 4
+        evidence = "The item explicitly asks for inheritance/genotype outcomes or probabilities in a genetic cross."
+    elif (
+        re.search(r"метод биологическ|какой метод|назовите метод|установите соответствие.*метод", question)
+        and re.search(r"наблюден|эксперимент|измерен|микроскоп|центрифуг|сравнен|моделирован", text)
+    ):
+        number = 2
+        evidence = "The task explicitly identifies or matches a biological research method."
+    elif (
+        re.search(r"график|диаграмм|таблиц", question)
+        and re.search(r"эксперимент|опыт|контрольн|влияни|изменени|зависимост|показател", text)
+        and re.search(r"вывод|результат|данн|сравнит|определите.*измен", question)
+    ):
+        number = 21
+        evidence = "The task asks to interpret experimental results presented as a graph, chart, or data table."
+    elif (
+        re.search(r"процент|сколько нуклеотид|число нуклеотид|количество.*аминокислот|длина.*молекул|масса.*молекул", question)
+        and re.search(r"днк|дезоксирибонуклеин|рнк|нуклеотид|аминокислот|белк", text)
+        and re.search(r"найдите|определите|вычислите|рассчитайте", question)
+    ):
+        number = 3
+        evidence = "The item explicitly requires a quantitative calculation involving biological molecules or their composition."
+
+    if number is None:
+        return None
+    return _official_form_entry(
+        number, allowed, titles, BIOLOGY_SPECIFICATION_URL,
+        "official_biology_specification_task_form", evidence,
+    )
+
+
+INFORMATICS_SPECIFICATION_URL = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/in_11_2027.zip"
+
+
+def classify_informatics_task_form(
+    item: dict,
+    allowed: dict[int, list[str]],
+    titles: dict[int, str] | None = None,
+) -> dict | None:
+    """Accept distinctive informatics task forms; leave broad programming topics unresolved."""
+    question = normalize(item.get("question") or "")
+    answer_type = normalize(item.get("answer_type") or "")
+    if not question:
+        return None
+
+    number = None
+    evidence = ""
+    if re.search(r"маск[ауы].{0,35}подсет|ip адрес|адрес сети|подсет", question):
+        number, evidence = 10, "The question explicitly concerns IP addressing or subnet masks."
+    elif re.search(r"услови[ея].{0,25}фано|кодировани.{0,30}декодировани|однозначно декодируем", question):
+        number, evidence = 4, "The task explicitly concerns prefix-code construction or decoding (including the Fano condition)."
+    elif re.search(r"таблиц[ауы].{0,20}истинност|постройте таблицу истинност", question):
+        number, evidence = 2, "The question explicitly requires a logical truth table."
+    elif re.search(r"переведите.{0,35}(двоич|восьмерич|шестнадцатич)|систем[ауы].{0,20}счислен", question):
+        number, evidence = 14, "The task explicitly requires conversion or operations in positional numeral systems."
+    elif (
+        re.search(r"размер|объем|объём|информационн", question)
+        and re.search(r"изображен|пиксел|разрешени|глубин.{0,15}цвет|частот.{0,15}дискрет|аудио|звуков", question)
+    ):
+        number, evidence = 7, "The task calculates graphical or audio information volume from encoding parameters."
+    elif re.search(r"реляционн.{0,20}баз|баз[ауы].{0,20}данн|запрос.{0,20}выборк", question):
+        number, evidence = 3, "The task explicitly concerns searching or querying a relational database."
+    elif re.search(r"путь.{0,20}граф|маршрут.{0,20}граф|граф.{0,30}(пут|маршрут)|матриц[ауы].{0,20}смежност", question):
+        number, evidence = 23, "The task explicitly analyzes paths or routes in a graph."
+    elif re.search(r"выигрышн.{0,20}стратег|стратеги.{0,20}выигрыш", question):
+        # A tree explicitly requested is position 21; otherwise strategy search is 20.
+        if re.search(r"дерев[оа].{0,30}игр|постройте дерев", question):
+            number, evidence = 21, "The task explicitly requires a game tree and winning strategy."
+        elif re.search(r"найдите|определите|укажите", question):
+            number, evidence = 20, "The task explicitly asks to determine a winning strategy."
+    if number is None:
+        return None
+    return _official_form_entry(
+        number, allowed, titles, INFORMATICS_SPECIFICATION_URL,
+        "official_informatics_specification_task_form", evidence,
+    )
+
+
+RUSSIAN_SPECIFICATION_URL = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ru_11_2027.zip"
+
+
+def classify_russian_task_form(
+    item: dict,
+    allowed: dict[int, list[str]],
+    titles: dict[int, str] | None = None,
+) -> dict | None:
+    question = normalize(item.get("question") or "")
+    answer_type = normalize(item.get("answer_type") or "")
+    if 27 not in allowed or not question:
+        return None
+    if (
+        "развернут" in answer_type
+        and re.search(r"сочинени|проблем[аеы].{0,30}текст|позици[яию].{0,30}автор", question)
+        and re.search(r"прочитанн|исходн.{0,20}текст|предложенн.{0,20}текст", question)
+    ):
+        return _official_form_entry(
+            27, allowed, titles, RUSSIAN_SPECIFICATION_URL,
+            "official_russian_specification_task_form",
+            "The item explicitly requires an extended essay based on a supplied/read text.",
+        )
+    return None
+
+
 def classify_item(
     item: dict,
     allowed: dict[int, list[str]],
@@ -197,6 +349,18 @@ def classify_item(
         math_entry = classify_math_basic_task_form(item, allowed, titles)
         if math_entry is not None:
             return math_entry, "auto_classified_math_basic_specification"
+    if subject == "biology":
+        biology_entry = classify_biology_task_form(item, allowed, titles)
+        if biology_entry is not None:
+            return biology_entry, "auto_classified_biology_specification"
+    if subject == "informatics":
+        informatics_entry = classify_informatics_task_form(item, allowed, titles)
+        if informatics_entry is not None:
+            return informatics_entry, "auto_classified_informatics_specification"
+    if subject == "russian":
+        russian_entry = classify_russian_task_form(item, allowed, titles)
+        if russian_entry is not None:
+            return russian_entry, "auto_classified_russian_specification"
     kes_values = item.get("kes") or []
     if not isinstance(kes_values, list) or not any(str(x).strip() for x in kes_values):
         return None, "missing_kes"
