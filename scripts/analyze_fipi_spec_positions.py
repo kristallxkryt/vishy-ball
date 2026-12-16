@@ -98,6 +98,67 @@ def parse_math_exam_plan(pages: list[dict]) -> list[dict]:
     return sorted(rows, key=lambda item: item["exam_number"])
 
 
+
+def parse_russian_exam_plan(pages: list[dict]) -> list[dict]:
+    """Parse the Russian specification's appendix table into official task rows."""
+    code = r"\\d+(?:\\.\\d+){0,3}"
+    code_list = rf"{code}(?:\\s*,\\s*{code})*(?:\\s*[–-]\\s*{code})?"
+    metadata_pattern = re.compile(
+        rf"(?P<kes>{code_list})\\s+(?P<requirements>{code_list})\\s+"
+        r"(?P<difficulty>[БПВ])\\s+(?P<score>\\d+)\\s*$",
+        re.IGNORECASE,
+    )
+    row_start = re.compile(r"^\\s*(\\d{1,2})\\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
+    flattened = []
+    for page in pages:
+        for line in str(page.get("text") or "").splitlines():
+            flattened.append((page.get("page"), line.strip()))
+    starts = []
+    for index, (_, line) in enumerate(flattened):
+        match = row_start.match(line)
+        if match and 1 <= int(match.group(1)) <= 27:
+            starts.append((index, int(match.group(1)), match.group(2)))
+    rows = []
+    for row_index, (start, number, first_title_line) in enumerate(starts):
+        end = starts[row_index + 1][0] if row_index + 1 < len(starts) else len(flattened)
+        block_lines = [line for _, line in flattened[start:end] if line]
+        if not block_lines:
+            continue
+        block_lines[0] = first_title_line
+        block = "\\n".join(block_lines)
+        match = metadata_pattern.search(block)
+        if not match:
+            continue
+        title = re.sub(r"\\s+", " ", block[:match.start()])
+        title = re.sub(r"\\s+", " ", title).strip(" \\t\\n–-")
+        if not title:
+            continue
+        rows.append({
+            "exam_number": number,
+            "title": title,
+            "content_codes": [value.strip() for value in re.split(r"\\s*,\\s*", match.group("kes"))],
+            "requirement_codes": [value.strip() for value in re.split(r"\\s*,\\s*", match.group("requirements"))],
+            "difficulty": match.group("difficulty").upper(),
+            "max_score": int(match.group("score")),
+            "answer_type": "extended" if number == 27 else "short",
+            "source_page": flattened[start][0],
+        })
+    return sorted(rows, key=lambda item: item["exam_number"])
+
+
+def validate_russian_exam_plan(rows: list[dict]) -> dict:
+    numbers = [item["exam_number"] for item in rows]
+    expected = list(range(1, 28))
+    return {
+        "expected_positions": 27,
+        "positions_found": len(rows),
+        "numbers_complete": numbers == expected,
+        "missing_numbers": [number for number in expected if number not in numbers],
+        "duplicate_numbers": sorted({number for number in numbers if numbers.count(number) > 1}),
+        "direct_qid_mapping": False,
+    }
+
+
 def _is_specification_file(file_name: str) -> bool:
     """Recognize Russian and English specification filenames."""
     name = Path(file_name).name.casefold()
@@ -276,6 +337,15 @@ def summarize_subject_evidence(documents: list[dict], structure: dict) -> dict:
                 and not validation.get("missing_numbers")
                 else "position_plan_incomplete"
             )
+        elif subject == "russian":
+            validation = specs[0].get("exam_plan_validation") or {}
+            status = (
+                "complete_position_evidence"
+                if validation.get("numbers_complete") is True
+                and not validation.get("duplicate_numbers")
+                and not validation.get("missing_numbers")
+                else "position_plan_incomplete"
+            )
         elif subject == "literature":
             validation = specs[0].get("literature_groups_validation") or {}
             status = (
@@ -364,6 +434,15 @@ def build_report(text_report: dict, structure: dict) -> dict:
             })
         file_name = str(document.get("file") or "")
         exam_plan = parse_math_exam_plan(document.get("pages", [])) if subject in {"math-basic", "math-profile"} and _is_specification_file(file_name) else []
+        if subject == "russian" and _is_specification_file(file_name):
+            exam_plan = parse_russian_exam_plan(document.get("pages", []))
+        exam_plan_validation = (
+            validate_math_exam_plan(file_name, exam_plan)
+            if subject in {"math-basic", "math-profile"} and exam_plan
+            else validate_russian_exam_plan(exam_plan)
+            if subject == "russian" and exam_plan
+            else None
+        )
         literature_groups = parse_literature_task_groups(document.get("pages", [])) if subject == "literature" and _is_specification_file(file_name) else []
         documents.append({
             "subject": subject,
@@ -378,7 +457,7 @@ def build_report(text_report: dict, structure: dict) -> dict:
             "positions": pages,
             "positions_found": len(pages),
             "official_exam_plan": exam_plan,
-            "exam_plan_validation": validate_math_exam_plan(file_name, exam_plan) if exam_plan else None,
+            "exam_plan_validation": exam_plan_validation,
             "literature_task_groups": literature_groups,
             "literature_groups_validation": validate_literature_task_groups(literature_groups) if literature_groups else None,
         })
