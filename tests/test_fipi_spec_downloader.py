@@ -503,3 +503,40 @@ def test_russian_spec_parser_validates_complete_27_position_plan():
     assert validation["numbers_complete"] is True
     assert validation["missing_numbers"] == []
     assert validation["duplicate_numbers"] == []
+
+
+def test_russian_spec_parser_handles_wrapped_titles_and_final_rows_across_pages():
+    from scripts.analyze_fipi_spec_positions import parse_russian_exam_plan
+
+    pages = [
+        {
+            "page": 9,
+            "text": (
+                "9 Правописание гласных и согласных в корне\n"
+                "3.7.2 3.9 Б 1\n"
+                "10 Употребление ъ и ь ( в т о м\n"
+                "числе разделительных). Правописание приставок.\n"
+                "Буквы ы – и после приставок\n"
+                "3.7.3, 3.7.4 3.9 Б 1\n"
+            ),
+        },
+        {
+            "page": 10,
+            "text": (
+                "26 Логико-смысловые отноше-\n"
+                "ния между предложениями\n"
+                "в тексте\n"
+                "1.2 1.3 Б 1\n"
+                "27 Информационно-смысловая\n"
+                "переработка прочитанного\n"
+                "текста. Отзыв. Рецензия\n"
+                "1.4, 1.5 1.5, 1.7 Б 22\n"
+            ),
+        },
+    ]
+
+    rows = {row["exam_number"]: row for row in parse_russian_exam_plan(pages)}
+    assert rows[10]["content_codes"] == ["3.7.3", "3.7.4"]
+    assert rows[26]["title"].startswith("Логико-смысловые отношения")
+    assert rows[27]["answer_type"] == "extended"
+    assert rows[27]["max_score"] == 22
