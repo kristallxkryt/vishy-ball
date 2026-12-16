@@ -240,3 +240,71 @@ def test_extract_pdf_report_preserves_archive_and_pdf_provenance(tmp_path, monke
     assert document["archive_sha256"] == "a" * 64
     assert document["archive_member"] == "specification.pdf"
     assert document["pdf_sha256"] == "b" * 64
+
+
+def test_subject_evidence_summary_reports_missing_and_unparsed_subjects():
+    from scripts.analyze_fipi_spec_positions import summarize_subject_evidence
+
+    summary = summarize_subject_evidence(
+        [{
+            "subject": "physics",
+            "file": "Спецификация_ЕГЭ_2027.pdf",
+            "status": "ok",
+            "pages_with_text": 10,
+            "archive_url": "https://doc.fipi.ru/physics.zip",
+            "archive_sha256": "a" * 64,
+            "pdf_sha256": "b" * 64,
+        }],
+        {"subjects": {"physics": {}, "chemistry": {}, "literature": {}}},
+    )
+
+    assert summary["subjects_total"] == 3
+    assert summary["subjects_with_documents"] == 1
+    assert summary["subjects_missing_documents"] == ["chemistry", "literature"]
+    assert summary["subjects"]["physics"]["status"] == "text_extracted_needs_subject_parser"
+    assert summary["subjects"]["physics"]["automatic_qid_mapping"] is False
+    assert summary["subjects"]["chemistry"]["status"] == "no_documents"
+
+
+def test_subject_evidence_summary_rejects_multiple_spec_candidates():
+    from scripts.analyze_fipi_spec_positions import summarize_subject_evidence
+
+    base = {
+        "subject": "math-basic",
+        "status": "ok",
+        "pages_with_text": 5,
+        "archive_url": "https://doc.fipi.ru/math.zip",
+        "archive_sha256": "a" * 64,
+        "pdf_sha256": "b" * 64,
+        "exam_plan_validation": {"numbers_complete": True, "duplicate_numbers": [], "missing_numbers": []},
+    }
+    summary = summarize_subject_evidence(
+        [
+            {**base, "file": "Спецификация_1.pdf"},
+            {**base, "file": "Спецификация_2.pdf"},
+        ],
+        {"subjects": {"math-basic": {}}},
+    )
+
+    assert summary["subjects"]["math-basic"]["status"] == "multiple_specification_candidates"
+    assert summary["subjects"]["math-basic"]["automatic_qid_mapping"] is False
+
+
+def test_subject_evidence_summary_requires_verified_provenance():
+    from scripts.analyze_fipi_spec_positions import summarize_subject_evidence
+
+    summary = summarize_subject_evidence(
+        [{
+            "subject": "math-basic",
+            "file": "Спецификация_базовая.pdf",
+            "status": "ok",
+            "pages_with_text": 5,
+            "archive_url": "https://example.org/fake.zip",
+            "archive_sha256": "a" * 64,
+            "pdf_sha256": "b" * 64,
+            "exam_plan_validation": {"numbers_complete": True, "duplicate_numbers": [], "missing_numbers": []},
+        }],
+        {"subjects": {"math-basic": {}}},
+    )
+
+    assert summary["subjects"]["math-basic"]["status"] == "source_provenance_incomplete"
