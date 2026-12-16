@@ -425,3 +425,81 @@ def test_build_report_preserves_extraction_status_for_coverage():
     assert document["status"] == "ok"
     assert report["coverage"]["subjects"]["physics"]["specifications_with_text"] == 1
     assert report["coverage"]["subjects"]["physics"]["status"] == "text_extracted_needs_subject_parser"
+
+
+
+def test_russian_spec_parser_extracts_official_numbered_rows_and_keeps_adjacent_tasks_separate():
+    from scripts.analyze_fipi_spec_positions import (
+        parse_russian_exam_plan,
+        validate_russian_exam_plan,
+    )
+
+    pages = [
+        {
+            "page": 9,
+            "text": (
+                "Обобщённый план варианта КИМ ЕГЭ 2027 года по РУССКОМУ ЯЗЫКУ\\n"
+                "1 Логико-смысловые отношения между предложениями в тексте\\n"
+                "1.2 1.3 Б 1\\n"
+                "2 Лексикология и фразеология как разделы лингвистики. Лексический анализ слова\\n"
+                "3.3.1 3.2, 3.3, 3.6, 3.11 Б 1\\n"
+                "16 Знаки препинания в предложениях с однородными членами. Знаки препинания в сложном предложении\\n"
+                "3.8.4, 3.8.7 3.10 Б 1\\n"
+                "17 Знаки препинания при обособлении\\n"
+                "3.8.5 3.10 Б 1"
+            ),
+        },
+        {
+            "page": 11,
+            "text": (
+                "27 Информационно-смысловая переработка прочитанного текста. Создание текста\\n"
+                "1.4, 1.5 1.2, 1.6 П 22"
+            ),
+        },
+    ]
+
+    rows = parse_russian_exam_plan(pages)
+    by_number = {row["exam_number"]: row for row in rows}
+
+    assert by_number[16]["title"].startswith("Знаки препинания в предложениях")
+    assert by_number[17]["title"] == "Знаки препинания при обособлении"
+    assert by_number[16]["content_codes"] == ["3.8.4", "3.8.7"]
+    assert by_number[17]["content_codes"] == ["3.8.5"]
+    assert by_number[27]["answer_type"] == "extended"
+    assert by_number[27]["max_score"] == 22
+    validation = validate_russian_exam_plan(rows)
+    assert validation["numbers_complete"] is False
+    assert validation["missing_numbers"] == list(range(3, 16)) + list(range(18, 27))
+
+
+def test_russian_spec_parser_validates_complete_27_position_plan():
+    from scripts.analyze_fipi_spec_positions import (
+        parse_russian_exam_plan,
+        validate_russian_exam_plan,
+    )
+
+    pages = []
+    for number in range(1, 28):
+        answer = "Проверка официальной позиции"
+        kes = "3.8.4"
+        requirements = "3.10"
+        difficulty = "Б"
+        score = 1
+        if number == 27:
+            answer = "Сочинение на основе прочитанного текста"
+            kes = "1.4, 1.5"
+            requirements = "1.2, 1.6"
+            difficulty = "П"
+            score = 22
+        pages.append({
+            "page": 9 + (number - 1) // 10,
+            "text": f"{number} {answer}\\n{kes} {requirements} {difficulty} {score}",
+        })
+
+    rows = parse_russian_exam_plan(pages)
+    validation = validate_russian_exam_plan(rows)
+
+    assert len(rows) == 27
+    assert validation["numbers_complete"] is True
+    assert validation["missing_numbers"] == []
+    assert validation["duplicate_numbers"] == []
