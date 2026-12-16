@@ -9,6 +9,7 @@ import argparse
 import json
 import re
 from pathlib import Path
+from urllib.parse import urlparse
 from collections import defaultdict
 
 POSITION_PATTERNS = (
