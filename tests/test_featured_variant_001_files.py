@@ -74,7 +74,7 @@ def test_default_seed_loader_targets_only_four_curated_variant_files():
     source = (ROOT / "scripts/seed_exam_bank.py").read_text(encoding="utf-8")
     expected = {filename for filename, _ in VARIANTS.values()}
     configured = {
-        line.split('"')[1].split("/")[-1]
+        line.split('"')[-2]
         for line in source.splitlines()
         if "ege_2027_" in line and "PROJECT_ROOT /" in line
     }
