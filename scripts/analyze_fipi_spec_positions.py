@@ -208,7 +208,8 @@ def parse_chemistry_exam_plan(pages: list[dict]) -> list[dict]:
     row_start = re.compile(r"^\s*(\d{1,2})\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
     flattened = []
     for page in pages:
-        page_text = str(page.get("text") or "").replace("\\\\n", "\\n").replace("\\\\r", "\\n")
+        page_text = str(page.get("text") or "")
+        page_text = page_text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
         flattened.extend((page.get("page"), line.strip()) for line in page_text.splitlines())
 
     starts = []
@@ -219,8 +220,8 @@ def parse_chemistry_exam_plan(pages: list[dict]) -> list[dict]:
 
     def expand_codes(raw: str) -> list[str]:
         values = []
-        for item in re.split(r"\\s*,\\s*", raw.strip()):
-            item = re.sub(r"\\s+", "", item)
+        for item in re.split(r"\s*,\s*", raw.strip()):
+            item = re.sub(r"\s+", "", item)
             range_match = re.fullmatch(r"(.+?)[–-](.+)", item)
             if range_match:
                 first, last = range_match.groups()
@@ -244,13 +245,13 @@ def parse_chemistry_exam_plan(pages: list[dict]) -> list[dict]:
         if not block_lines:
             continue
         block_lines[0] = first_title_line
-        block = "\\n".join(block_lines)
+        block = "\n".join(block_lines)
         match = metadata_pattern.search(block)
         if not match:
             continue
         title = block[:match.start()]
-        title = re.sub(r"(?<=[А-Яа-яЁё])[-–]\\s*\\n\\s*(?=[А-Яа-яЁё])", "", title)
-        title = re.sub(r"\\s+", " ", title).strip(" \\t\\n–-")
+        title = re.sub(r"(?<=[А-Яа-яЁё])[-–]\s*\n\s*(?=[А-Яа-яЁё])", "", title)
+        title = re.sub(r"\s+", " ", title).strip(" \t\n–-")
         if not title:
             continue
         rows.append({
@@ -260,13 +261,12 @@ def parse_chemistry_exam_plan(pages: list[dict]) -> list[dict]:
             "requirement_codes": expand_codes(match.group("requirements")),
             "difficulty": match.group("difficulty").upper(),
             "max_score": int(match.group("score")),
-            "time_minutes": re.sub(r"\\s+", "", match.group("time")),
+            "time_minutes": re.sub(r"\s+", "", match.group("time")),
             "part": 1 if number <= 28 else 2,
             "answer_type": "extended" if number >= 29 else "short",
             "source_page": next((page_no for page_no, _ in flattened[start:end] if page_no is not None), None),
         })
     return sorted(rows, key=lambda item: item["exam_number"])
-
 
 def validate_chemistry_exam_plan(rows: list[dict]) -> dict:
     numbers = [item["exam_number"] for item in rows]
