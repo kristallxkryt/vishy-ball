@@ -540,3 +540,38 @@ def test_russian_spec_parser_handles_wrapped_titles_and_final_rows_across_pages(
     assert rows[26]["title"].startswith("Логико-смысловые отношения")
     assert rows[27]["answer_type"] == "extended"
     assert rows[27]["max_score"] == 22
+
+
+
+def test_russian_spec_parser_handles_wrapped_metadata_for_tasks_2_7_and_22():
+    from scripts.analyze_fipi_spec_positions import parse_russian_exam_plan
+
+    pages = [{
+        "page": 18,
+        "text": (
+            "2 Лексикология и фразеология как разделы лингвистики. Лексический анализ слова\n"
+            "3.3.1 3.2, 3.3, 3.6,\n"
+            "3.11\n"
+            "Б 1\n"
+            "7 Основные словообразовательные, морфологические и синтаксические нормы\n"
+            "3.5.2–3.5.6,\n"
+            "3.4.2,\n"
+            "3.6.3–3.6.7\n"
+            "3.7 Б 1\n"
+            "22 Основные изобразительно-выразительные средства русского языка\n"
+            "3.2.2, 3.3.2,\n"
+            "3.6.2\n"
+            "3.12, 3.13 П 2"
+        ),
+    }]
+
+    rows = {row["exam_number"]: row for row in parse_russian_exam_plan(pages)}
+
+    assert rows[2]["content_codes"] == ["3.3.1"]
+    assert rows[2]["requirement_codes"] == ["3.2", "3.3", "3.6", "3.11"]
+    assert rows[7]["content_codes"] == ["3.5.2–3.5.6", "3.4.2", "3.6.3–3.6.7"]
+    assert rows[7]["requirement_codes"] == ["3.7"]
+    assert rows[22]["content_codes"] == ["3.2.2", "3.3.2", "3.6.2"]
+    assert rows[22]["requirement_codes"] == ["3.12", "3.13"]
+    assert rows[22]["difficulty"] == "П"
+    assert rows[22]["max_score"] == 2
