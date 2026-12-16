@@ -812,6 +812,11 @@ def test_importer_accepts_new_official_subject_specific_specification_rules(tmp_
             "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
             "official_russian_specification_task_form",
         ),
+        ("physics", 19, "Измерения и погрешности", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_physics_specification_task_form"),
+        ("chemistry", 29, "ОВР: электронный баланс", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_chemistry_specification_task_form"),
+        ("history", 22, "Аргументация по истории России", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_history_specification_task_form"),
+        ("geography", 29, "Аргументация по географической проблеме", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_geography_specification_task_form"),
+        ("social-studies", 24, "Сложный план", "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory", "official_social_studies_specification_task_form"),
     ]
     for subject, number, title, source_url, method in cases:
         structure_path = tmp_path / f"{subject}-structure.json"
@@ -931,6 +936,134 @@ def test_informatics_broad_algorithm_question_is_not_auto_classified():
     allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 28)}
     entry, status = classifier.classify_item(
         {"question": "Определите результат выполнения программы.", "answer_type": "Краткий ответ"},
+        allowed, {n: f"Позиция {n}" for n in allowed}, "informatics"
+    )
+    assert entry is None
+
+
+
+def test_russian_punctuation_task_forms_are_distinguished_by_exact_prompt():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 28)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    cases = [
+        ("Укажите знаки препинания при однородных членах предложения.", 16),
+        ("Расставьте знаки препинания при обособленных членах предложения.", 17),
+        ("Найдите вводные слова и обращения.", 18),
+        ("Определите знаки препинания в сложном предложении с разными видами связи.", 20),
+        ("Выполните пунктуационный анализ предложения.", 21),
+        ("Укажите средства выразительности русского языка.", 22),
+    ]
+    for question, expected in cases:
+        entry, status = classifier.classify_item(
+            {"question": question, "answer_type": "Краткий ответ"},
+            allowed, titles, "russian"
+        )
+        assert status == "auto_classified_russian_specification"
+        assert entry["exam_number"] == expected
+
+
+def test_physics_specific_measurement_and_experiment_positions():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 27)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    cases = [
+        ("Определите абсолютную погрешность измерения и цену деления прибора.", "Краткий ответ", 19),
+        ("Предложите эксперимент для измерения зависимости силы тока от напряжения и укажите оборудование.", "Краткий ответ", 20),
+        ("Обоснуйте применимость модели материальной точки в данной задаче.", "Развернутый ответ", 26),
+    ]
+    for question, answer_type, expected in cases:
+        entry, status = classifier.classify_item(
+            {"question": question, "answer_type": answer_type},
+            allowed, titles, "physics"
+        )
+        assert status == "auto_classified_physics_specification"
+        assert entry["exam_number"] == expected
+
+
+def test_chemistry_extended_response_task_forms():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 35)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    cases = [
+        ("Составьте электронный баланс и расставьте коэффициенты в окислительно-восстановительной реакции.", 29),
+        ("Составьте молекулярное, полное и сокращённое ионное уравнения реакции ионного обмена.", 30),
+        ("Осуществите цепочку превращений органических веществ и напишите уравнения реакций.", 32),
+        ("Установите молекулярную формулу органического вещества по массовым долям элементов.", 33),
+    ]
+    for question, expected in cases:
+        entry, status = classifier.classify_item(
+            {"question": question, "answer_type": "Развернутый ответ"},
+            allowed, titles, "chemistry"
+        )
+        assert status == "auto_classified_chemistry_specification"
+        assert entry["exam_number"] == expected
+
+
+def test_history_extended_response_distinctive_task_forms():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 23)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    cases = [
+        ("Приведите аргументы, подтверждающие особенности истории России в данный период.", 22),
+        ("Сравните исторические события и процессы двух периодов.", 21),
+        ("Раскройте смысл исторического понятия.", 20),
+        ("Укажите причины и последствия исторического события.", 19),
+    ]
+    for question, expected in cases:
+        entry, status = classifier.classify_item(
+            {"question": question, "answer_type": "Развернутый ответ"},
+            allowed, titles, "history"
+        )
+        assert status == "auto_classified_history_specification"
+        assert entry["exam_number"] == expected
+
+
+def test_geography_extended_response_distinctive_task_forms():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 30)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    cases = [
+        ("Дайте определение географическому термину.", 22),
+        ("Объясните значение географического явления для хозяйства.", 23),
+        ("Сравните страны по статистическим показателям, используя таблицу.", 24),
+        ("Сравните роль сельского хозяйства в экономиках двух стран.", 25),
+        ("Объясните причины географического явления.", 26),
+        ("Обоснуйте вывод по приведённым статистическим данным.", 27),
+        ("Определите расстояние по карте с использованием масштаба.", 28),
+        ("Приведите аргументы по географической проблеме природопользования.", 29),
+    ]
+    for question, expected in cases:
+        entry, status = classifier.classify_item(
+            {"question": question, "answer_type": "Развернутый ответ"},
+            allowed, titles, "geography"
+        )
+        assert status == "auto_classified_geography_specification"
+        assert entry["exam_number"] == expected
+
+
+def test_social_studies_extended_response_distinctive_task_forms():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 26)}
+    titles = {n: f"Позиция {n}" for n in allowed}
+    cases = [
+        ("Используя текст, найдите информацию о функциях государства.", 17),
+        ("Раскройте смысл понятия и укажите его признаки и связь с другим понятием.", 18),
+        ("Конкретизируйте признаки понятия примерами.", 19),
+        ("Приведите аргументы в поддержку данного суждения.", 20),
+        ("Проанализируйте график спроса и предложения.", 21),
+        ("Решите ситуационную задачу и объясните ответ.", 22),
+        ("Объясните положения Конституции РФ и законодательства.", 23),
+        ("Составьте сложный план по теме.", 24),
+        ("Обоснуйте позицию и приведите примеры.", 25),
+    ]
+    for question, expected in cases:
+        entry, status = classifier.classify_item(
+            {"question": question, "answer_type": "Развернутый ответ"},
+            allowed, titles, "social-studies"
+        )
+        assert status == "auto_classified_social_studies_specification"
+        assert entry["exam_number"] == expected
+
+
+def test_informatics_generic_table_question_is_not_assigned_to_position_1():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 28)}
+    entry, status = classifier.classify_item(
+        {"question": "Используя таблицу, определите значение показателя.", "answer_type": "Краткий ответ"},
         allowed, {n: f"Позиция {n}" for n in allowed}, "informatics"
     )
     assert entry is None
