@@ -1030,6 +1030,88 @@ def split_oral_tasks(tasks: list[dict], oral_qids: set[str]) -> tuple[list[dict]
     return written, oral
 
 
+
+def _classification_review_reason(
+    task: dict,
+    subject_code: str,
+    structure_path: Path | None = None,
+) -> str:
+    """Explain why a task cannot be safely assigned to an official KIM position."""
+    raw_kes = task.get("kes", [])
+    if not isinstance(raw_kes, list) or not raw_kes:
+        return "missing_kes_metadata"
+    pattern = re.compile(r"(?<!\d)(\d{1,2}(?:\.\d{1,2}){1,2})(?!\d)")
+    task_codes: set[str] = set()
+    for value in raw_kes:
+        task_codes.update(pattern.findall(str(value)))
+    if not task_codes:
+        return "no_recognized_kes_codes"
+
+    structure_file = structure_path or (ROOT / "data" / "bank" / "exam_structure_2027.json")
+    if not structure_file.is_file():
+        return "official_structure_unavailable"
+    payload = json.loads(structure_file.read_text(encoding="utf-8"))
+    groups = payload.get("subjects", {}).get(subject_code, {}).get("exam_numbers", [])
+    code_to_numbers: dict[str, set[int]] = {}
+    has_official_codes = False
+    for group in groups:
+        if not isinstance(group, dict) or not isinstance(group.get("exam_number"), int):
+            continue
+        source = urlparse(str(group.get("kes_codes_source_url") or ""))
+        if source.scheme != "https" or source.hostname not in {"fipi.ru", "www.fipi.ru", "doc.fipi.ru", "ege.fipi.ru"}:
+            continue
+        codes = group.get("kes_codes", [])
+        if not isinstance(codes, list) or not codes:
+            continue
+        has_official_codes = True
+        for value in codes:
+            for code in pattern.findall(str(value)):
+                code_to_numbers.setdefault(code, set()).add(group["exam_number"])
+
+    if not has_official_codes:
+        return "official_kes_mapping_unavailable"
+    targets_by_code = {code: code_to_numbers.get(code, set()) for code in task_codes}
+    if all(not targets for targets in targets_by_code.values()):
+        return "kes_not_in_official_mapping"
+    if any(len(targets) > 1 for targets in targets_by_code.values()):
+        return "kes_maps_to_multiple_positions"
+
+    answer_type = str(task.get("answer_type") or "").casefold().replace("ё", "е")
+    resolved: set[int] = set()
+    for code, targets in targets_by_code.items():
+        if not targets:
+            return "kes_not_in_official_mapping"
+        filtered = set(targets)
+        if subject_code == "math-profile":
+            if "краткий ответ" in answer_type or "короткий ответ" in answer_type:
+                filtered = {
+                    number for number in filtered
+                    if any(g.get("exam_number") == number and g.get("part") == 1 for g in groups)
+                }
+            elif "развернут" in answer_type:
+                filtered = {
+                    number for number in filtered
+                    if any(g.get("exam_number") == number and g.get("part") == 2 for g in groups)
+                }
+        if not filtered:
+            return "answer_type_mismatch"
+        resolved.update(filtered)
+    if len(resolved) > 1:
+        return "kes_codes_point_to_different_positions"
+
+    number = next(iter(resolved))
+    group = next((g for g in groups if g.get("exam_number") == number), {})
+    expected_type = str(group.get("answer_type") or "").casefold()
+    if expected_type == "short" and not (
+        "краткий ответ" in answer_type or "короткий ответ" in answer_type or answer_type == "short answer"
+    ):
+        return "answer_type_mismatch"
+    if expected_type == "extended" and not (
+        "развернут" in answer_type or "сочинение" in answer_type or "эссе" in answer_type
+    ):
+        return "answer_type_mismatch"
+    return "no_verified_unique_mapping"
+
 def _write_review_queue(
     output_dir: Path,
     subject_code: str,
@@ -1054,6 +1136,10 @@ def _write_review_queue(
         topic = classification.get("topic")
         if not exam_number or not topic:
             unresolved_count += 1
+        review_reason = (
+            None if exam_number and topic
+            else _classification_review_reason(task, subject_code)
+        )
         items.append({
             "qid": qid,
             "guid": str(task["guid"]),
@@ -1065,6 +1151,11 @@ def _write_review_queue(
             "fipi_info_rows": task.get("fipi_info_rows", []),
             "fipi_block_attributes": task.get("fipi_block_attributes", {}),
             "classification_status": "requires_review" if not exam_number or not topic else "classified",
+            "classification_reason": review_reason,
+            "suggested_next_step": (
+                "Check the task against the official specification and KIM position."
+                if review_reason else None
+            ),
         })
         # Already classified entries are retained for audit but do not require manual review.
         classification_template[qid] = {
