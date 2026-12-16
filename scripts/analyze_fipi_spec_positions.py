@@ -102,7 +102,8 @@ def parse_math_exam_plan(pages: list[dict]) -> list[dict]:
 def parse_russian_exam_plan(pages: list[dict]) -> list[dict]:
     """Parse the Russian specification's appendix table into official task rows."""
     code = r"\d+(?:\.\d+){0,3}"
-    code_list = rf"{code}(?:\s*,\s*{code})*(?:\s*[–-]\s*{code})?"
+    code_item = rf"{code}(?:\s*[–-]\s*{code})?"
+    code_list = rf"{code_item}(?:\s*,\s*{code_item})*"
     # Metadata groups can wrap across PDF-extracted lines. The parser
     # searches only inside each numbered task block, so whitespace may safely
     # cross lines without consuming the next task's number or title.
