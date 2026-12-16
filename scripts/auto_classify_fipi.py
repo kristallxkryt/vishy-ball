@@ -661,7 +661,8 @@ def task_form_conflicts_with_official_evidence(
         elif "развернутый ответ" in answer_type:
             candidate_numbers = [n for n in candidate_numbers if 13 <= n <= 19]
 
-    codes = extract_kes_codes(item.get("kes") or [])
+    kes_values = item.get("kes") or []
+    codes = extract_kes_codes(kes_values if isinstance(kes_values, list) else [])
     if not codes:
         return False
 
