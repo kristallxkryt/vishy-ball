@@ -164,7 +164,7 @@ def serialize_attempt(conn, attempt):
                     config = {}
                 reference_answer = None
                 task_type = row["task_type"] or "text"
-                if task_type == "text":
+                if task_type in ("text", "long_text"):
                     reference_answer = config.get(
                         "correct_answer",
                         row["reference_answer_raw"],
