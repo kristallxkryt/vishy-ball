@@ -899,3 +899,59 @@ def test_importer_disambiguates_math_profile_kes_by_official_response_type(tmp_p
     assert result["SHORT"]["exam_number"] == 1
     assert result["EXTENDED"]["exam_number"] == 17
     assert "UNKNOWN" not in result
+
+
+def test_unique_kes_classifier_ignores_codes_embedded_in_topic_text(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _auto_classify_unique_kes_positions
+
+    path = tmp_path / "structure.json"
+    path.write_text(json.dumps({
+        "subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1, "title": "Topic 1.2", "topics": ["KES 1.2"], "answer_type": "short"}
+        ]}}
+    }), encoding="utf-8")
+    result = _auto_classify_unique_kes_positions(
+        [{"qid": "Q1", "kes": ["1.2"], "answer_type": "Краткий ответ"}],
+        "sample",
+        path,
+    )
+    assert result == {}
+
+
+def test_unique_kes_classifier_requires_official_provenance(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _auto_classify_unique_kes_positions
+
+    path = tmp_path / "structure.json"
+    path.write_text(json.dumps({
+        "subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1, "title": "Topic", "kes_codes": ["1.2"],
+             "kes_codes_source_url": "https://example.org/codifier", "answer_type": "short"}
+        ]}}
+    }), encoding="utf-8")
+    result = _auto_classify_unique_kes_positions(
+        [{"qid": "Q1", "kes": ["1.2"], "answer_type": "Краткий ответ"}],
+        "sample",
+        path,
+    )
+    assert result == {}
+
+
+def test_unique_kes_classifier_rejects_answer_type_mismatch(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _auto_classify_unique_kes_positions
+
+    path = tmp_path / "structure.json"
+    path.write_text(json.dumps({
+        "subjects": {"sample": {"exam_numbers": [
+            {"exam_number": 1, "title": "Topic", "kes_codes": ["1.2"],
+             "kes_codes_source_url": "https://fipi.ru/codifier", "answer_type": "short"}
+        ]}}
+    }), encoding="utf-8")
+    result = _auto_classify_unique_kes_positions(
+        [{"qid": "Q1", "kes": ["1.2"], "answer_type": "Развернутый ответ"}],
+        "sample",
+        path,
+    )
+    assert result == {}
