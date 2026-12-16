@@ -5,6 +5,7 @@ from mock_exams_routes import (
     canonical_variant_label,
     featured_variant_labels,
     variant_label_aliases,
+    task_matches_exam_position,
 )
 
 
@@ -73,8 +74,7 @@ def test_featured_authored_banks_cover_all_official_positions_and_formats():
             by_number.setdefault(task["exam_number"], []).append(task)
         assert set(by_number) == set(official), f"Incomplete featured preset: {subject_code}"
         for number, answer_type in official.items():
-            expected_task_type = "long_text" if answer_type == "extended" else "text"
-            assert all(task["task_type"] == expected_task_type for task in by_number[number]), (
+            assert all(task_matches_exam_position(task, answer_type) for task in by_number[number]), (
                 subject_code, number, answer_type, {task["task_type"] for task in by_number[number]}
             )
         assert all(len(by_number[number]) >= 1 for number in official)
