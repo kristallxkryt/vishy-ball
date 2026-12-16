@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Filter, GraduationCap, Search, Target } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Filter, GraduationCap, Search, Target } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
 type Topic = { topic: string; task_count: number; is_catalog_topic?: boolean };
@@ -120,7 +120,7 @@ export default function ExamNumberPage() {
         ) : (
           <>
             <section className="mt-7 rounded-3xl border border-white/[0.08] bg-panel p-6 sm:p-8">
-              <p className="eyebrow">ТЕОРИЯ · ЕГЭ {new Date().getFullYear()}</p>
+              <p className="eyebrow">ТЕОРИЯ · ЕГЭ 2027</p>
               <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Задание №{examNumber}</h1>
               <h2 className="mt-3 text-lg font-bold text-white/90">{group.title || `Задание №${examNumber}`}</h2>
               <p className="mt-3 max-w-3xl text-sm leading-6 text-muted">
