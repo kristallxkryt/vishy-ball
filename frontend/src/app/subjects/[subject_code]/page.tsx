@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, Code2,
-  Filter, GraduationCap, Search, Target, ClipboardCheck, FilePlus2,
+  ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Code2,
+  GraduationCap, Target, ClipboardCheck, FilePlus2,
 } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
@@ -45,34 +45,9 @@ type TopicsResponse = {
 type MockHistoryItem = { id: number; mode: "preset" | "bank_mix"; variant_label: string | null; status: "in_progress" | "submitted"; created_at: string; submitted_at: string | null; score: number | null; max_score: number | null; pending_review_count: number };
 type MockCatalog = { subject_code: string; subject_name: string; official_numbers: number[]; available_numbers: Array<{ exam_number: number; tasks_count: number }>; missing_numbers: number[]; bank_is_complete: boolean; presets: Array<{ variant_label: string; numbers_count: number; tasks_count: number; missing_numbers: number[]; is_complete: boolean }>; history: MockHistoryItem[]; notice: string };
 
-type Task = {
-  id: number;
-  subject_code: string;
-  topic: string;
-  question: string;
-  difficulty: string | null;
-  task_type: string;
-  exam_number: number | null;
-  variant_label: string | null;
-  source: string | null;
-  options: unknown[];
-  media: Array<{ url?: string; alt?: string; type?: string }>;
-};
 
-const taskTypeLabels: Record<string, string> = {
-  text: "Краткий ответ",
-  single_choice: "Один вариант",
-  multiple_choice: "Несколько вариантов",
-  matching: "Соответствие",
-  ordering: "Последовательность",
-  long_text: "Развёрнутый ответ",
-};
 
-const difficultyLabels: Record<string, string> = {
-  easy: "Базовый",
-  medium: "Средний",
-  hard: "Сложный",
-};
+
 
 export default function SubjectPage() {
   const params = useParams<{ subject_code: string }>();
@@ -80,16 +55,7 @@ export default function SubjectPage() {
   const subjectCode = decodeURIComponent(params.subject_code);
 
   const [catalog, setCatalog] = useState<TopicsResponse | null>(null);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
-  const [selectedExamNumber, setSelectedExamNumber] = useState<number | null>(null);
-  const [selectedUnclassified, setSelectedUnclassified] = useState(false);
-  const [difficulty, setDifficulty] = useState("");
-  const [search, setSearch] = useState("");
   const [loadingTopics, setLoadingTopics] = useState(true);
-  const [loadingTasks, setLoadingTasks] = useState(false);
-  const [loadingMoreTasks, setLoadingMoreTasks] = useState(false);
-  const [hasMoreTasks, setHasMoreTasks] = useState(false);
   const [error, setError] = useState("");
   const [mockCatalog, setMockCatalog] = useState<MockCatalog | null>(null);
   const [mockLoading, setMockLoading] = useState(true);
@@ -143,23 +109,6 @@ export default function SubjectPage() {
       .finally(() => setMockLoading(false));
   }, [subjectCode]);
 
-  useEffect(() => {
-    if (!catalog) return;
-    const requestedTopic = new URLSearchParams(window.location.search).get("topic");
-    if (requestedTopic && catalog.topics.some((item) => item.topic === requestedTopic)) {
-      setSelectedTopic(requestedTopic);
-      const numberedGroup = catalog.exam_numbers.find((group) =>
-        group.topics.some((item) => item.topic === requestedTopic),
-      );
-      if (numberedGroup) {
-        setSelectedExamNumber(numberedGroup.exam_number);
-        setSelectedUnclassified(false);
-      } else {
-        setSelectedExamNumber(null);
-        setSelectedUnclassified(true);
-      }
-    }
-  }, [catalog]);
 
   async function startMockExam(mode: "preset" | "bank_mix", variantLabel?: string) {
     const token = localStorage.getItem("vb_access_token");
@@ -180,80 +129,8 @@ export default function SubjectPage() {
     }
   }
 
-  useEffect(() => {
-    if (!selectedTopic) {
-      setTasks([]);
-      setHasMoreTasks(false);
-      return;
-    }
 
-    const query = new URLSearchParams({
-      subject_code: subjectCode,
-      topic: selectedTopic,
-      limit: "50",
-      offset: "0",
-    });
-    if (difficulty) query.set("difficulty", difficulty);
-    if (selectedUnclassified) query.set("include_unclassified", "true");
-    else if (selectedExamNumber !== null) query.set("exam_number", String(selectedExamNumber));
 
-    setLoadingTasks(true);
-    setError("");
-    apiRequest<Task[]>(`/api/tasks/?${query.toString()}`)
-      .then((items) => {
-        setTasks(items);
-        setHasMoreTasks(items.length === 50);
-      })
-      .catch((cause) => {
-        setError(cause instanceof Error ? cause.message : "Не удалось загрузить задания.");
-      })
-      .finally(() => setLoadingTasks(false));
-  }, [subjectCode, selectedTopic, selectedExamNumber, selectedUnclassified, difficulty]);
-
-  async function loadMoreTasks() {
-    if (!selectedTopic || loadingMoreTasks || !hasMoreTasks) return;
-    const query = new URLSearchParams({
-      subject_code: subjectCode,
-      topic: selectedTopic,
-      limit: "50",
-      offset: String(tasks.length),
-    });
-    if (difficulty) query.set("difficulty", difficulty);
-    if (selectedUnclassified) query.set("include_unclassified", "true");
-    else if (selectedExamNumber !== null) query.set("exam_number", String(selectedExamNumber));
-    setLoadingMoreTasks(true);
-    setError("");
-    try {
-      const items = await apiRequest<Task[]>(`/api/tasks/?${query.toString()}`);
-      setTasks((current) => [...current, ...items]);
-      setHasMoreTasks(items.length === 50);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Не удалось загрузить следующие задания.");
-    } finally {
-      setLoadingMoreTasks(false);
-    }
-  }
-
-  const visibleTasks = useMemo(() => {
-    const normalized = search.trim().toLocaleLowerCase("ru");
-    if (!normalized) return tasks;
-    return tasks.filter((task) =>
-      task.question.toLocaleLowerCase("ru").includes(normalized),
-    );
-  }, [tasks, search]);
-
-  const groupedTasks = useMemo(() => {
-    const groups = new Map<string, Task[]>();
-    visibleTasks.forEach((task) => {
-      const key = task.exam_number ? String(task.exam_number) : "Без номера";
-      groups.set(key, [...(groups.get(key) || []), task]);
-    });
-    return Array.from(groups.entries()).sort((a, b) => {
-      if (a[0] === "Без номера") return 1;
-      if (b[0] === "Без номера") return -1;
-      return Number(a[0]) - Number(b[0]);
-    });
-  }, [visibleTasks]);
 
 
   return (
