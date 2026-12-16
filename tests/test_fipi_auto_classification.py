@@ -1067,3 +1067,13 @@ def test_informatics_generic_table_question_is_not_assigned_to_position_1():
         allowed, {n: f"Позиция {n}" for n in allowed}, "informatics"
     )
     assert entry is None
+
+
+
+def test_geography_generic_explanation_prompt_is_not_assigned_to_position_23():
+    allowed = {n: [f"Официальная позиция {n}"] for n in range(1, 30)}
+    entry, status = classifier.classify_item(
+        {"question": "Объясните значение данного показателя.", "answer_type": "Развернутый ответ"},
+        allowed, {n: f"Позиция {n}" for n in allowed}, "geography"
+    )
+    assert entry is None
