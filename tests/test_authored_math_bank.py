@@ -83,14 +83,14 @@ def test_basic_math_scale_and_fuel_word_problems_have_correct_answers():
         if task["subject_code"] != "math-basic" or task["exam_number"] != 2:
             continue
         scale = re.search(
-            r"расстояние между пунктами равно (\d+) см\\. Масштаб карты 1:(\\d+)",
+            r"расстояние между пунктами равно (\d+) см\. Масштаб карты 1:(\d+)",
             task["question"],
         )
         if scale:
             expected = Decimal(scale.group(1)) * Decimal(scale.group(2)) / Decimal(100000)
             assert Decimal(task["answer"]) == expected
         fuel = re.search(
-            r"Расход топлива автомобиля составляет (\\d+) литров на 100 км\\. Сколько литров потребуется на поездку длиной (\\d+) км",
+            r"Расход топлива автомобиля составляет (\d+) литров на 100 км\. Сколько литров потребуется на поездку длиной (\d+) км",
             task["question"],
         )
         if fuel:
@@ -106,15 +106,15 @@ def test_profile_vector_volume_and_derivative_answers():
         if subject != "math-profile":
             continue
         if number == 2:
-            m = re.search(r"a=\\((\\d+); (\\d+)\\) и b=\\((\\d+); (\\d+)\\)", task["question"])
+            m = re.search(r"a=\((\d+); (\d+)\) и b=\((\d+); (\d+)\)", task["question"])
             assert m
             assert int(task["answer"]) == int(m.group(1))*int(m.group(3)) + int(m.group(2))*int(m.group(4))
         elif number == 3:
-            m = re.search(r"измерения (\\d+) см, (\\d+) см и (\\d+) см", task["question"])
+            m = re.search(r"измерения (\d+) см, (\d+) см и (\d+) см", task["question"])
             assert m
             assert int(task["answer"]) == int(m.group(1))*int(m.group(2))*int(m.group(3))
         elif number == 8:
-            m = re.search(r"f\\(x\\)=(\\d+)x² \\+ (\\d+)x \\+ (\\d+)\\. Найдите значение производной f′\\((\\d+)\\)", task["question"])
+            m = re.search(r"f\(x\)=(\d+)x² \+ (\d+)x \+ (\d+)\. Найдите значение производной f′\((\d+)\)", task["question"])
             assert m
             expected = 2*int(m.group(1))*int(m.group(4)) + int(m.group(2))
             assert int(task["answer"]) == expected
