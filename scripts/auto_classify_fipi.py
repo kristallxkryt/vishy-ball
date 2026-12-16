@@ -310,7 +310,7 @@ def classify_informatics_task_form(
         number, evidence = 2, "The question explicitly requires a logical truth table."
     elif re.search(r"информационн.{0,25}объем.{0,25}сообщен|информационн.{0,25}объём.{0,25}сообщен", question):
         number, evidence = 11, "The task explicitly asks for the information volume of a message."
-    elif re.search(r"формул[ауы].{0,20}(хартли|шеннон)|энтропи[яию].{0,25}информац", question):
+    elif re.search(r"формул[а-я]{0,3}.{0,20}(хартли|шеннон)|энтропи[яию].{0,25}информац", question):
         number, evidence = 8, "The task explicitly invokes Hartley/Shannon information measures."
     elif re.search(r"переведите.{0,35}(двоич|восьмерич|шестнадцатич)|систем[ауы].{0,20}счислен", question):
         number, evidence = 14, "The task explicitly requires conversion or operations in positional numeral systems."
@@ -332,7 +332,7 @@ def classify_informatics_task_form(
         number, evidence = 15, "The task explicitly requires logical-expression transformations or application of logic laws."
     elif re.search(r"параллельн.{0,20}вычислен|многопроцессорн.{0,20}систем|распределенн.{0,20}вычислен", question):
         number, evidence = 22, "The task explicitly concerns parallel or distributed computing."
-    elif re.search(r"постройте.{0,25}модел.{0,25}данн|сформируйте.{0,25}модел.{0,25}данн|анализ.{0,25}данн.{0,25}обоснуйте.{0,25}модел", question):
+    elif re.search(r"кластеризац.{0,20}данн|постройте.{0,25}модел.{0,25}данн|сформируйте.{0,25}модел.{0,25}данн|анализ.{0,25}данн.{0,25}обоснуйте.{0,25}модел", question):
         number, evidence = 27, "The prompt explicitly requires constructing or justifying a data model."
     elif re.search(r"выигрышн.{0,20}стратег|стратеги.{0,20}выигрыш", question):
         if re.search(r"дерев[оа].{0,30}игр|постройте дерев", question):
@@ -423,7 +423,7 @@ def classify_history_task_form(item: dict, allowed: dict[int, list[str]], titles
         number, evidence = 22, "The extended-response task explicitly requires historical argumentation about Russian history."
     elif re.search(r"сравните", question) and re.search(r"историческ.{0,20}событи|историческ.{0,20}процесс|период.{0,20}правлен", question):
         number, evidence = 21, "The extended-response task explicitly asks to compare historical events or processes."
-    elif re.search(r"раскройте смысл понятия|объясните смысл понятия|укажите значение термина", question):
+    elif re.search(r"раскройте смысл (?:историческ.{0,15})?понятия|объясните смысл (?:историческ.{0,15})?понятия|укажите значение историческ.{0,15}термина", question):
         number, evidence = 20, "The extended-response task explicitly asks to explain a historical concept."
     elif re.search(r"причин.{0,25}следств|последстви.{0,25}событи|причины и последствия", question):
         number, evidence = 19, "The extended-response task explicitly asks for causes and consequences of a historical event."
@@ -1006,7 +1006,7 @@ def main() -> int:
         "schema_version": 1,
         "source": OFFICIAL_INDEX,
         "status": "provisional_automated_classification",
-        "policy": "Accepted mappings come only from unique official KES-to-position matches (using official profile-math answer format where needed) or narrow subject-specific task forms documented in official 2027 specifications for literature, basic mathematics, biology, informatics, and Russian. Ambiguous or unsupported cases remain exceptions. This is not a probability score or a claim that the answer key is verified. Legacy mappings are never copied into this output because their review provenance is unknown.",
+        "policy": "Accepted mappings come only from unique official KES-to-position matches (using official profile-math answer format where needed) or narrow subject-specific task forms aligned with the official 2027 task structure for literature, basic mathematics, biology, informatics, Russian, physics, chemistry, history, geography, and social studies. Ambiguous or unsupported cases remain exceptions. This is not a probability score or a claim that the answer key is verified. Legacy mappings are never copied into this output because their review provenance is unknown.",
         "subjects": merged,
         "statistics": stats,
         "suggestions": suggestions,
