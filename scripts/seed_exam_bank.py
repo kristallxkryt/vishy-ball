@@ -16,6 +16,7 @@ DATA_PATHS = [
     PROJECT_ROOT / "data" / "bank" / "ege_2027_math_profile_extended_seed.json",
     PROJECT_ROOT / "data" / "bank" / "ege_2027_informatics_seed.json",
     PROJECT_ROOT / "data" / "bank" / "ege_2027_informatics_positions_01_09_seed.json",
+    PROJECT_ROOT / "data" / "bank" / "ege_2027_informatics_positions_11_27_seed.json",
 ]
 
 # When this file is run as `python scripts/seed_exam_bank.py`, Python adds
