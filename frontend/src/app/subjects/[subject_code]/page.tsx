@@ -200,12 +200,40 @@ export default function SubjectPage() {
             </section>
 
             <section>
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="eyebrow">СТРУКТУРА ПРЕДМЕТА</p>
-                  <h2 className="mt-2 text-2xl font-black">Каталог заданий ЕГЭ</h2>
+              <div className="mb-5">
+                <p className="eyebrow">СТРУКТУРА ПРЕДМЕТА</p>
+                <h2 className="mt-2 text-2xl font-black">Каталог заданий ЕГЭ</h2>
+                <p className="mt-2 text-sm text-muted">Нажми на номер — откроется отдельная страница с теорией и практикой.</p>
+              </div>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
+                {catalog?.exam_numbers.map((group) => (
+                  <Link
+                    key={group.exam_number}
+                    href={`/subjects/${encodeURIComponent(subjectCode)}/${group.exam_number}`}
+                    className="rounded-xl border border-white/[0.08] bg-panel px-3 py-4 text-left transition hover:-translate-y-0.5 hover:border-lime/40 hover:bg-[#202936]"
+                  >
+                    <span className="block text-2xl font-black">№{group.exam_number}</span>
+                    <span className="mt-1 block text-[11px] leading-4 text-muted">{group.title || "Задание ЕГЭ"}</span>
+                    <span className="mt-3 block text-[11px] font-bold text-lime">{group.task_count} заданий · {group.topics.length} тем</span>
+                  </Link>
+                ))}
+              </div>
+              {!!catalog?.unclassified_topics.length && (
+                <div className="mt-6 rounded-2xl border border-white/[0.08] bg-panel p-5">
+                  <h3 className="font-extrabold">Дополнительная практика</h3>
+                  <p className="mt-1 text-sm text-muted">Задания, для которых пока не подтверждён официальный номер ЕГЭ.</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {catalog.unclassified_topics.map((topic) => (
+                      <span key={topic.topic} className="rounded-lg bg-white/[0.06] px-3 py-2 text-xs text-muted">{topic.topic} · {topic.task_count}</span>
+                    ))}
+                  </div>
                 </div>
-                <section className="mt-14 border-t border-white/[0.07] pt-10">
+              )}
+            </section>
+          </>
+        )}
+
+        <section className="mt-14 border-t border-white/[0.07] pt-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="eyebrow">ПОЛНОЦЕННАЯ ТРЕНИРОВКА</p>
