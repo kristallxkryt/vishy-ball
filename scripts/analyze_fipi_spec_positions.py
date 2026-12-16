@@ -254,11 +254,32 @@ def summarize_subject_evidence(documents: list[dict], structure: dict) -> dict:
             )
         else:
             status = "text_extracted_needs_subject_parser"
+        expected_numbers = sorted({
+            int(group["exam_number"])
+            for group in structure.get("subjects", {}).get(subject, {}).get("exam_numbers", [])
+            if isinstance(group, dict) and str(group.get("exam_number", "")).isdigit()
+        })
+        evidenced_numbers = sorted({
+            int(position["exam_number"])
+            for document in subject_docs
+            for position in document.get("positions", [])
+            if isinstance(position, dict) and isinstance(position.get("exam_number"), int)
+        })
+        expected_set = set(expected_numbers)
+        evidenced_set = set(evidenced_numbers)
         summaries[subject] = {
             "documents_total": len(subject_docs),
             "specification_candidates": len(specs),
             "specifications_with_text": len(text_specs),
             "specifications_with_verified_provenance": len(valid_sources),
+            "expected_exam_numbers": expected_numbers,
+            "exam_numbers_with_explicit_mentions": evidenced_numbers,
+            "exam_numbers_without_explicit_mentions": sorted(expected_set - evidenced_set),
+            "mentions_outside_official_catalog": sorted(evidenced_set - expected_set),
+            "explicit_mention_coverage": (
+                round(len(expected_set & evidenced_set) / len(expected_set), 4)
+                if expected_set else None
+            ),
             "status": status,
             "automatic_qid_mapping": False,
         }
