@@ -746,3 +746,71 @@ def test_chemistry_spec_parser_handles_wrapped_metadata_and_page_boundaries():
     assert rows[33]["difficulty"] == "В"
     assert rows[33]["max_score"] == 3
     assert rows[33]["time_minutes"] == "12–15"
+
+
+
+def test_informatics_spec_parser_extracts_all_27_positions_and_official_metadata():
+    from scripts.analyze_fipi_spec_positions import (
+        parse_informatics_exam_plan,
+        validate_informatics_exam_plan,
+    )
+
+    pages = []
+    for number in range(1, 28):
+        score = 2 if number in {26, 27} else 1
+        difficulty = "В" if number in {21, 24, 25, 26, 27} else "П" if number in {11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 23} else "Б"
+        software = "да" if number in {3, 9, 10, 16, 17, 18, 22, 24, 25, 26, 27} else "нет"
+        pages.append({
+            "page": 7 if number <= 7 else 8,
+            "text": (
+                f"{number} Проверяемое умение для задания {number}\\n"
+                f"2.10 2.1 {difficulty} {software} {score} {3 + number % 5}"
+            ),
+        })
+
+    rows = parse_informatics_exam_plan(pages)
+    by_number = {row["exam_number"]: row for row in rows}
+    validation = validate_informatics_exam_plan(rows)
+
+    assert len(rows) == 27
+    assert validation["numbers_complete"] is True
+    assert validation["missing_numbers"] == []
+    assert validation["duplicate_numbers"] == []
+    assert validation["difficulty_counts"] == {"Б": 11, "П": 11, "В": 5}
+    assert validation["max_score_total"] == 29
+    assert by_number[3]["requires_specialized_software"] is True
+    assert by_number[2]["requires_specialized_software"] is False
+    assert by_number[26]["max_score"] == 2
+    assert by_number[27]["max_score"] == 2
+    assert validation["direct_qid_mapping"] is False
+
+
+def test_informatics_spec_parser_handles_wrapped_rows_and_page_boundary():
+    from scripts.analyze_fipi_spec_positions import parse_informatics_exam_plan
+
+    pages = [
+        {
+            "page": 7,
+            "text": (
+                "7 Умение определять объём памяти для хранения информации\\n"
+                "2.6 2.3 Б нет 1 5\\n"
+            ),
+        },
+        {
+            "page": 8,
+            "text": (
+                "8 Знание основных понятий и методов, используемых при измерении\\n"
+                "количества информации\\n"
+                "2.2 1.3 Б нет 1 4\\n"
+                "9 Умение обрабатывать числовую информацию в электронных таблицах\\n"
+                "4.2 2.13 Б да 1 6"
+            ),
+        },
+    ]
+
+    rows = {row["exam_number"]: row for row in parse_informatics_exam_plan(pages)}
+
+    assert rows[8]["title"].startswith("Знание основных понятий")
+    assert rows[8]["time_minutes"] == 4
+    assert rows[9]["requires_specialized_software"] is True
+    assert rows[9]["content_codes"] == ["4.2"]
