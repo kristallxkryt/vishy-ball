@@ -33,24 +33,14 @@ def extract_pdf(pdf_path: Path) -> dict:
     }
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Извлечь текст из PDF-спецификаций ФИПИ.")
-    parser.add_argument(
-        "--input",
-        type=Path,
-        default=Path(__import__("tempfile").gettempdir()) / "vishy-ball-fipi-2027",
-    )
-    args = parser.parse_args()
-    manifest_path = args.input / "manifest.json"
-    if not manifest_path.exists():
-        parser.error(f"Не найден манифест: {manifest_path}. Сначала запустите загрузчик.")
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+def build_text_report(input_dir: Path, manifest: dict) -> dict:
     results = []
     for subject, archive in manifest.get("archives", {}).items():
         if archive.get("status") != "ok":
             continue
         for item in archive.get("pdfs", []):
-            pdf_path = args.input / subject / item["file"]
+            pdf_path = input_dir / subject / item["file"]
             if not pdf_path.is_file():
                 results.append({"subject": subject, "file": item["file"], "status": "missing"})
                 continue
@@ -65,13 +55,29 @@ def main() -> int:
                 results.append(extracted)
             except Exception as exc:
                 results.append({"subject": subject, "file": item["file"], "status": "error", "error": str(exc)})
-    report = {
+    return {
         "schema_version": 1,
         "exam_year": manifest.get("exam_year"),
         "source": "official FIPI specification archives",
         "contains_open_bank_tasks": False,
         "documents": results,
     }
+
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Извлечь текст из PDF-спецификаций ФИПИ.")
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path(__import__("tempfile").gettempdir()) / "vishy-ball-fipi-2027",
+    )
+    args = parser.parse_args()
+    manifest_path = args.input / "manifest.json"
+    if not manifest_path.exists():
+        parser.error(f"Не найден манифест: {manifest_path}. Сначала запустите загрузчик.")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    report = build_text_report(args.input, manifest)
     output_path = args.input / "specification_text_report.json"
     output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Обработано PDF: {len(results)}")
