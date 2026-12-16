@@ -935,6 +935,10 @@ def _auto_classify_specification_kes_positions(
         item for item in report.get("documents", [])
         if item.get("subject") == subject_code
         and any(marker in str(item.get("file") or "").casefold() for marker in ("спец", "spec"))
+        and urlparse(str(item.get("archive_url") or "")).scheme == "https"
+        and urlparse(str(item.get("archive_url") or "")).hostname == "doc.fipi.ru"
+        and re.fullmatch(r"[a-f0-9]{64}", str(item.get("archive_sha256") or "")) is not None
+        and re.fullmatch(r"[a-f0-9]{64}", str(item.get("pdf_sha256") or "")) is not None
         and len(item.get("official_exam_plan", [])) == expected_count
         and item.get("exam_plan_validation", {}).get("expected_positions") == expected_count
         and item.get("exam_plan_validation", {}).get("numbers_complete") is True
@@ -1008,7 +1012,10 @@ def _auto_classify_specification_kes_positions(
         topic = str(group.get("title") or "").strip()
         if not topic:
             continue
-        source_url = "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip"
+        source_url = str(documents[0].get("archive_url") or "")
+        parsed_source = urlparse(source_url)
+        if parsed_source.scheme != "https" or parsed_source.hostname != "doc.fipi.ru":
+            continue
         result[qid] = {
             "exam_number": number,
             "topic": topic,
