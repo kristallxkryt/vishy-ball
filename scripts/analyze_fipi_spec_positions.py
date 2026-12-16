@@ -206,6 +206,12 @@ def parse_chemistry_exam_plan(pages: list[dict]) -> list[dict]:
         re.IGNORECASE | re.MULTILINE,
     )
     row_start = re.compile(r"^\s*(\d{1,2})\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
+    # A wrapped metadata row such as "14 В 3 12–15" begins with a number,
+    # but is not a new task title. Exclude it from task-boundary detection.
+    metadata_continuation = re.compile(
+        r"^\s*\d+\s+[БПВ]\s+\d+\s+\d+\s*[–-]\s*\d+\s*$",
+        re.IGNORECASE,
+    )
     flattened = []
     for page in pages:
         page_text = str(page.get("text") or "")
@@ -215,7 +221,7 @@ def parse_chemistry_exam_plan(pages: list[dict]) -> list[dict]:
     starts = []
     for index, (_, line) in enumerate(flattened):
         match = row_start.match(line)
-        if match and 1 <= int(match.group(1)) <= 34:
+        if match and not metadata_continuation.match(line) and 1 <= int(match.group(1)) <= 34:
             starts.append((index, int(match.group(1)), match.group(2)))
 
     def expand_codes(raw: str) -> list[str]:
