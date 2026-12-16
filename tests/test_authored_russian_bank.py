@@ -12,7 +12,7 @@ def load_bank():
 
 def test_russian_positions_1_to_3_have_one_hundred_unique_tasks():
     bank = load_bank()
-    for number in (1, 2, 3):
+    for number in (1, 2, 3, 4, 5, 6):
         tasks = [t for t in bank["tasks"] if t["exam_number"] == number]
         assert len(tasks) == 100
         assert len({t["question"] for t in tasks}) == 100
@@ -36,15 +36,14 @@ def test_russian_position_2_has_multiple_choice_keys_and_five_definitions():
         assert task["answer"] == "135"
 
 
-def test_russian_position_3_uses_the_five_functional_styles():
+def test_russian_position_3_checks_text_characteristics():
     tasks = [t for t in load_bank()["tasks"] if t["exam_number"] == 3]
     for task in tasks:
-        assert task["task_type"] == "single_choice"
+        assert task["task_type"] == "multiple_choice"
         assert len(task["options"]) == 5
-        assert task["checking_config"]["correct_option_id"] == task["answer"]
-        assert task["options"][int(task["answer"])-1]["label"] in {
-            "научный", "официально-деловой", "публицистический", "художественный", "разговорный"
-        }
+        assert task["checking_config"]["correct_option_ids"] == ["1", "3", "4"]
+        assert task["answer"] == "134"
+        assert "Прочитайте текст" in task["question"]
 
 
 def test_russian_positions_match_official_structure():
@@ -52,5 +51,31 @@ def test_russian_positions_match_official_structure():
     structure = json.loads(STRUCTURE_PATH.read_text(encoding="utf-8"))
     official = {x["exam_number"]: x["answer_type"] for x in structure["subjects"]["russian"]["exam_numbers"]}
     for task in bank["tasks"]:
-        if task["exam_number"] in (1, 2, 3):
+        if task["exam_number"] in (1, 2, 3, 4, 5, 6):
             assert official[task["exam_number"]] == "short"
+
+
+
+def test_russian_position_4_uses_multiple_correct_stress_answers():
+    tasks = [t for t in load_bank()["tasks"] if t["exam_number"] == 4]
+    for task in tasks:
+        assert task["task_type"] == "multiple_choice"
+        assert len(task["options"]) == 5
+        correct = task["checking_config"]["correct_option_ids"]
+        assert 2 <= len(correct) <= 4
+        assert task["answer"] == "".join(correct)
+
+
+def test_russian_position_5_contains_one_paronym_error():
+    tasks = [t for t in load_bank()["tasks"] if t["exam_number"] == 5]
+    for task in tasks:
+        assert task["task_type"] == "text"
+        assert len(re.findall(r"\\b[A-ZА-ЯЁ]{5,}\\b", task["question"])) == 1
+        assert task["checking_config"]["correct_answer"] == task["answer"]
+
+
+def test_russian_position_6_has_both_lexical_correction_formats():
+    tasks = [t for t in load_bank()["tasks"] if t["exam_number"] == 6]
+    assert sum("исключив лишнее слово" in t["question"] for t in tasks) == 50
+    assert sum("заменив употреблённое неверно слово" in t["question"] for t in tasks) == 50
+    assert all(t["checking_config"]["correct_answer"] == t["answer"] for t in tasks)
