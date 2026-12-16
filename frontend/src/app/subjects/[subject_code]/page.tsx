@@ -326,7 +326,7 @@ export default function SubjectPage() {
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <p className="eyebrow">СТРУКТУРА ПРЕДМЕТА</p>
-                  <h2 className="mt-2 text-2xl font-black">Выбери номер ЕГЭ и тему</h2>
+                  <h2 className="mt-2 text-2xl font-black">Практика по заданиям ЕГЭ</h2>
                 </div>
                 {selectedTopic && (
                   <button
@@ -338,72 +338,71 @@ export default function SubjectPage() {
                 )}
               </div>
 
-              <div className="space-y-7">
-                {catalog?.exam_numbers.map((group) => (
-                  <section key={group.exam_number}>
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h3 className="text-lg font-extrabold">Задание №{group.exam_number}</h3>
-                        {group.title && <p className="mt-1 text-sm text-muted">{group.title}</p>}
+              <div className="space-y-6">
+                <div>
+                  <p className="mb-3 text-sm font-bold text-muted">1. Выбери номер задания</p>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
+                    {catalog?.exam_numbers.map((group) => {
+                      const active = selectedExamNumber === group.exam_number && !selectedUnclassified;
+                      return (
+                        <button key={group.exam_number} type="button"
+                          onClick={() => { setSelectedExamNumber(group.exam_number); setSelectedTopic(null); setSelectedUnclassified(false); setSearch(""); setDifficulty(""); }}
+                          aria-pressed={active}
+                          className={`rounded-xl border px-3 py-3 text-left transition ${active ? "border-lime/60 bg-lime/[0.10]" : "border-white/[0.08] bg-panel hover:border-white/25"}`}>
+                          <span className={`block text-xl font-black ${active ? "text-lime" : "text-white"}`}>№{group.exam_number}</span>
+                          <span className="mt-1 block text-[11px] text-muted">{group.task_count} заданий</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {selectedExamNumber !== null && !selectedUnclassified && (() => {
+                  const group = catalog?.exam_numbers.find((item) => item.exam_number === selectedExamNumber);
+                  if (!group) return null;
+                  return (
+                    <section className="rounded-2xl border border-white/[0.08] bg-[#121922] p-4 sm:p-5">
+                      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-bold text-lime">2. Выбери тему</p>
+                          <h3 className="mt-1 text-lg font-extrabold">Задание №{group.exam_number}</h3>
+                          {group.title && <p className="mt-1 text-sm text-muted">{group.title}</p>}
+                        </div>
+                        <span className="text-xs text-muted">{group.topics.length} тем</span>
                       </div>
-                      <span className="text-xs text-muted">{group.task_count} заданий · {group.topics.length} тем</span>
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      {group.topics.map((topic, index) => {
-                        const active = selectedTopic === topic.topic && selectedExamNumber === group.exam_number;
-                        return (
-                          <button
-                            key={`${group.exam_number}-${topic.topic}`}
-                            onClick={() => {
-                              setSelectedTopic(topic.topic);
-                              setSelectedExamNumber(group.exam_number);
-                              setSelectedUnclassified(false);
-                              setSearch("");
-                            }}
-                            className={`group rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:border-lime/30 ${active ? "border-lime/50 bg-lime/[0.08]" : "border-white/[0.07] bg-panel hover:bg-[#202936]"}`}
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime/10 text-xs font-black text-lime">
-                                {String(index + 1).padStart(2, "0")}
-                              </span>
-                              <ChevronRight size={18} className={active ? "text-lime" : "text-muted transition group-hover:translate-x-1 group-hover:text-lime"} />
-                            </div>
-                            <h4 className="mt-5 font-extrabold">{topic.topic}</h4>
-                            <p className="mt-3 text-xs font-semibold text-lime">{topic.task_count} заданий</p>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-                ))}
+                      {group.topics.length ? (
+                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                          {group.topics.map((topic) => {
+                            const active = selectedTopic === topic.topic && selectedExamNumber === group.exam_number;
+                            return (
+                              <button key={`${group.exam_number}-${topic.topic}`} type="button"
+                                onClick={() => { setSelectedTopic(topic.topic); setSelectedUnclassified(false); setSearch(""); }}
+                                aria-pressed={active}
+                                className={`rounded-xl border p-4 text-left transition ${active ? "border-lime/50 bg-lime/[0.08]" : "border-white/[0.07] bg-panel hover:border-lime/30"}`}>
+                                <span className="block text-sm font-bold">{topic.topic}</span>
+                                <span className="mt-2 block text-xs text-muted">{topic.task_count} заданий</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : <p className="rounded-xl bg-panel p-4 text-sm text-muted">В этом номере пока нет доступных тем.</p>}
+                    </section>
+                  );
+                })()}
+
                 {!!catalog?.unclassified_topics.length && (
-                  <section>
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-lg font-extrabold">Дополнительная практика</h3>
-                      <span className="text-xs text-muted">Задания без подтверждённого номера ЕГЭ</span>
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      {catalog.unclassified_topics.map((topic, index) => {
+                  <section className="rounded-2xl border border-white/[0.08] bg-[#121922] p-4 sm:p-5">
+                    <p className="mb-3 text-sm font-bold text-muted">Дополнительная практика без подтверждённого номера ЕГЭ</p>
+                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                      {catalog.unclassified_topics.map((topic) => {
                         const active = selectedTopic === topic.topic && selectedUnclassified;
                         return (
-                          <button
-                            key={`unclassified-${topic.topic}`}
-                            onClick={() => {
-                              setSelectedTopic(topic.topic);
-                              setSelectedExamNumber(null);
-                              setSelectedUnclassified(true);
-                              setSearch("");
-                            }}
-                            className={`group rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:border-lime/30 ${active ? "border-lime/50 bg-lime/[0.08]" : "border-white/[0.07] bg-panel hover:bg-[#202936]"}`}
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.08] text-xs font-black text-muted">
-                                {String(index + 1).padStart(2, "0")}
-                              </span>
-                              <ChevronRight size={18} className="text-muted transition group-hover:translate-x-1 group-hover:text-lime" />
-                            </div>
-                            <h4 className="mt-5 font-extrabold">{topic.topic}</h4>
-                            <p className="mt-3 text-xs font-semibold text-muted">{topic.task_count} заданий</p>
+                          <button key={`unclassified-${topic.topic}`} type="button"
+                            onClick={() => { setSelectedTopic(topic.topic); setSelectedExamNumber(null); setSelectedUnclassified(true); setSearch(""); }}
+                            aria-pressed={active}
+                            className={`rounded-xl border p-4 text-left transition ${active ? "border-lime/50 bg-lime/[0.08]" : "border-white/[0.07] bg-panel hover:border-white/25"}`}>
+                            <span className="block text-sm font-bold">{topic.topic}</span>
+                            <span className="mt-2 block text-xs text-muted">{topic.task_count} заданий</span>
                           </button>
                         );
                       })}
