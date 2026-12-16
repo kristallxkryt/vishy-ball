@@ -15,6 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from main import app
+import checking_routes
 from auth_routes import create_session, get_connection, hash_password
 from checking_routes import evaluate_answer
 from tasks_routes import task_to_public
@@ -1258,3 +1259,100 @@ def test_mock_exam_blocks_incomplete_or_wrong_answer_format_bank(tmp_path, monke
         )
         assert generated.status_code == 409, generated.text
         assert generated.json()["detail"]["missing_numbers"] == [77, 78]
+
+
+
+def test_first_incorrect_answer_gets_hint_even_after_a_correct_attempt():
+    with TestClient(app) as client:
+        student = register_and_login(client, "student")
+        with sqlite3.connect(DB_PATH) as connection:
+            cursor = connection.execute(
+                """
+                INSERT INTO tasks (
+                    subject_code, topic, question, answer, task_type,
+                    hint, explanation, checking_config_json, is_active
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+                """,
+                (
+                    "russian", f"Тема первой ошибки {uuid4().hex[:8]}",
+                    "Сколько будет 6 × 7?", "42", "text",
+                    "Подсказка", "Решение", json.dumps({
+                        "grading": {"mode": "exact", "max_score": 1},
+                        "correct_answer": "42",
+                    }),
+                ),
+            )
+            task_id = cursor.lastrowid
+
+        correct = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "42"},
+        )
+        assert correct.status_code == 200
+        assert correct.json()["status"] == "correct"
+
+        first_wrong = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "41"},
+        )
+        assert first_wrong.status_code == 200
+        assert first_wrong.json()["hint"] == "Подсказка"
+        assert "explanation" not in first_wrong.json()
+
+        second_wrong = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "43"},
+        )
+        assert second_wrong.status_code == 200
+        assert second_wrong.json()["explanation"] == "Решение"
+        assert "hint" not in second_wrong.json()
+
+
+def test_pending_fipi_submission_does_not_consume_first_wrong_hint(monkeypatch):
+    with TestClient(app) as client:
+        student = register_and_login(client, "student")
+        with sqlite3.connect(DB_PATH) as connection:
+            cursor = connection.execute(
+                """
+                INSERT INTO tasks (
+                    subject_code, topic, question, answer, task_type,
+                    hint, explanation, checking_config_json, is_active
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+                """,
+                (
+                    "russian", f"Тема pending {uuid4().hex[:8]}",
+                    "Введите ответ", "не используется", "text",
+                    "Подсказка после первой ошибки", "Полное решение",
+                    json.dumps({
+                        "grading": {"mode": "fipi_remote", "max_score": 1},
+                        "fipi_guid": "GUID",
+                        "fipi_project": "PROJECT",
+                    }),
+                ),
+            )
+            task_id = cursor.lastrowid
+
+        monkeypatch.setattr(checking_routes, "check_fipi_remote", lambda *_args: None)
+        pending = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "candidate"},
+        )
+        assert pending.status_code == 200
+        assert pending.json()["status"] == "pending_review"
+
+        monkeypatch.setattr(checking_routes, "check_fipi_remote", lambda *_args: False)
+        first_wrong = client.post(
+            "/api/checking/answer",
+            headers=student["headers"],
+            json={"task_id": task_id, "answer": "different-candidate"},
+        )
+        assert first_wrong.status_code == 200
+        assert first_wrong.json()["status"] == "incorrect"
+        assert first_wrong.json()["hint"] == "Подсказка после первой ошибки"
+        assert "explanation" not in first_wrong.json()
