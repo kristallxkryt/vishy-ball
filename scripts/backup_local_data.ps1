@@ -15,7 +15,7 @@ $Files = foreach ($Pattern in $Patterns) {
 $Files = $Files | Sort-Object FullName -Unique
 
 if (-not $Files) {
-    Write-Host "В корне проекта не найдено файлов SQLite. Резервная копия не создавалась."
+    Write-Host "No SQLite files found in the project root. No backup was created."
     exit 0
 }
 
@@ -24,6 +24,6 @@ foreach ($File in $Files) {
     Copy-Item -LiteralPath $File.FullName -Destination (Join-Path $BackupDir $File.Name)
 }
 
-Write-Host "Резервная копия SQLite создана:" -ForegroundColor Green
+Write-Host "SQLite backup created:" -ForegroundColor Green
 Write-Host $BackupDir
-Write-Host "Исходные базы не изменялись и не удалялись."
+Write-Host "Source databases were not changed or deleted."
