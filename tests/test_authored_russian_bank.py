@@ -126,4 +126,4 @@ def test_russian_positions_10_and_11_select_rows_with_one_letter():
             correct = task["checking_config"]["correct_option_ids"]
             assert 2 <= len(correct) <= 3
             assert task["answer"] == "".join(correct)
-            assert len(re.findall(r"(?m)^\\d\\) ", task["question"])) == 5
+            assert len(re.findall(r"(?m)^\d\) ", task["question"])) == 5
