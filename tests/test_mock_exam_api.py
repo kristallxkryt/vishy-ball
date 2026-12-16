@@ -41,7 +41,8 @@ def test_mock_exam_generation_submission_persists_task_attempt_links(tmp_path, m
                 answer TEXT,
                 hint TEXT,
                 explanation TEXT,
-                checking_config_json TEXT
+                checking_config_json TEXT,
+                is_active INTEGER NOT NULL DEFAULT 1
             );
             CREATE TABLE task_attempts (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
