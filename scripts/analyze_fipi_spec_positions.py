@@ -452,14 +452,17 @@ def summarize_subject_evidence(documents: list[dict], structure: dict) -> dict:
                 else "position_plan_incomplete"
             )
         elif subject in {"russian", "physics"}:
-            validation = specs[0].get("exam_plan_validation") or {}
-            status = (
-                "complete_position_evidence"
-                if validation.get("numbers_complete") is True
-                and not validation.get("duplicate_numbers")
-                and not validation.get("missing_numbers")
-                else "position_plan_incomplete"
-            )
+            validation = specs[0].get("exam_plan_validation")
+            if not validation:
+                status = "text_extracted_needs_subject_parser"
+            else:
+                status = (
+                    "complete_position_evidence"
+                    if validation.get("numbers_complete") is True
+                    and not validation.get("duplicate_numbers")
+                    and not validation.get("missing_numbers")
+                    else "position_plan_incomplete"
+                )
         elif subject == "literature":
             validation = specs[0].get("literature_groups_validation") or {}
             status = (
