@@ -983,10 +983,11 @@ def test_math_specification_evidence_maps_only_unique_complete_kes(tmp_path):
             "subject": "math-basic",
             "file": "МА-11_спецификация.pdf",
             "official_exam_plan": [
-                {"exam_number": 1, "content_codes": [1.1]},
-                {"exam_number": 2, "content_codes": [1.2]},
+                {"exam_number": number, "content_codes": [1.1] if number == 1 else [1.2] if number == 2 else []}
+                for number in range(1, 22)
             ],
             "exam_plan_validation": {
+                "expected_positions": 21,
                 "numbers_complete": True,
                 "duplicate_numbers": [],
                 "missing_numbers": [],
