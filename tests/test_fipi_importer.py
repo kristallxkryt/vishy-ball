@@ -962,3 +962,73 @@ def test_unique_kes_classifier_rejects_answer_type_mismatch(tmp_path):
         path,
     )
     assert result == {}
+
+
+def test_math_specification_evidence_maps_only_unique_complete_kes(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _auto_classify_specification_kes_positions
+
+    structure_path = tmp_path / "structure.json"
+    structure_path.write_text(json.dumps({
+        "subjects": {"math-basic": {"exam_numbers": [
+            {"exam_number": 1, "title": "Вычисления", "answer_type": "short", "part": 1},
+            {"exam_number": 2, "title": "Задачи", "answer_type": "short", "part": 1},
+        ]}}
+    }), encoding="utf-8")
+    evidence_path = tmp_path / "position_evidence_report.json"
+    evidence_path.write_text(json.dumps({
+        "exam_year": 2027,
+        "purpose": "evidence_only_no_open_bank_qid_classification",
+        "documents": [{
+            "subject": "math-basic",
+            "file": "МА-11_спецификация.pdf",
+            "official_exam_plan": [
+                {"exam_number": 1, "content_codes": [1.1]},
+                {"exam_number": 2, "content_codes": [1.2]},
+            ],
+            "exam_plan_validation": {
+                "numbers_complete": True,
+                "duplicate_numbers": [],
+                "missing_numbers": [],
+            },
+        }],
+    }), encoding="utf-8")
+
+    result = _auto_classify_specification_kes_positions(
+        [
+            {"qid": "UNIQUE", "kes": ["1.1"], "answer_type": "Краткий ответ"},
+            {"qid": "MISSING", "kes": ["9.9"], "answer_type": "Краткий ответ"},
+        ],
+        "math-basic",
+        evidence_path,
+        structure_path,
+    )
+    assert result["UNIQUE"]["exam_number"] == 1
+    assert result["UNIQUE"]["classification_method"] == "official_math_specification_task_form"
+    assert "MISSING" not in result
+
+
+def test_math_specification_evidence_rejects_incomplete_or_wrong_year_report(tmp_path):
+    import json
+    from scripts.import_fipi_bank import _auto_classify_specification_kes_positions
+
+    evidence_path = tmp_path / "position_evidence_report.json"
+    evidence_path.write_text(json.dumps({
+        "exam_year": 2026,
+        "purpose": "evidence_only_no_open_bank_qid_classification",
+        "documents": [{
+            "subject": "math-basic",
+            "file": "specification.pdf",
+            "official_exam_plan": [{"exam_number": 1, "content_codes": [1.1]}],
+            "exam_plan_validation": {
+                "numbers_complete": True,
+                "duplicate_numbers": [],
+                "missing_numbers": [],
+            },
+        }],
+    }), encoding="utf-8")
+    assert _auto_classify_specification_kes_positions(
+        [{"qid": "Q1", "kes": ["1.1"], "answer_type": "Краткий ответ"}],
+        "math-basic",
+        evidence_path,
+    ) == {}
