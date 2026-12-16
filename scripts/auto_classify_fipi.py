@@ -351,6 +351,153 @@ def classify_informatics_task_form(
         "official_informatics_specification_task_form", evidence,
     )
 
+PHYSICS_SPECIFICATION_URL = OFFICIAL_INDEX
+
+
+def classify_physics_task_form(item: dict, allowed: dict[int, list[str]], titles: dict[int, str] | None = None) -> dict | None:
+    question = normalize(item.get("question") or "")
+    answer_type = normalize(item.get("answer_type") or "")
+    if not question:
+        return None
+    short = "краткий ответ" in answer_type
+    extended = "развернутый ответ" in answer_type
+    number = None
+    evidence = ""
+    if short and re.search(r"цена деления|погрешност|абсолютн.{0,15}погреш|относительн.{0,15}погреш", question):
+        number, evidence = 19, "The short-response task explicitly asks for a measurement uncertainty or instrument scale division."
+    elif short and re.search(r"спланируйте эксперимент|предложите эксперимент|план эксперимент", question) and re.search(r"измер|оборудован|зависимост|величин", question):
+        number, evidence = 20, "The short-response task explicitly asks to plan a physics experiment and identify measurements or equipment."
+    elif extended and re.search(r"обоснуйте применимость модели|обоснуйте использование модели|модель материальной точки|модель абсолютно твердого тела", question):
+        number, evidence = 26, "The extended-response task explicitly requires justification of a mechanics model."
+    elif extended and re.search(r"качественн.{0,20}задач|объясните качественно|обоснуйте", question) and re.search(r"электрическ|магнитн|электромагнит|индукц|электрическ.{0,15}ток", question):
+        number, evidence = 21, "The extended-response task is explicitly qualitative and concerns electrodynamics."
+    elif extended and re.search(r"рассчитайте|определите|найдите", question) and re.search(r"температур|теплот|внутренн.{0,15}энерг|газов.{0,15}процесс|давлени", question) and re.search(r"нескольк.{0,15}этап|два этап|сначала.{0,80}затем", question):
+        number, evidence = 24, "The extended-response task explicitly combines multiple stages of a thermal process."
+    elif extended and re.search(r"рассчитайте|определите|найдите", question) and re.search(r"температур|теплот|внутренн.{0,15}энерг|газов.{0,15}процесс|давлени", question):
+        number, evidence = 23, "The extended-response calculation explicitly concerns molecular physics or thermodynamics."
+    elif extended and re.search(r"рассчитайте|определите|найдите", question) and re.search(r"скорост|ускорени|импульс|траектор|сила тяжест|трени|механическ.{0,15}работ", question):
+        number, evidence = 22, "The extended-response calculation explicitly concerns mechanics."
+    elif extended and re.search(r"рассчитайте|определите|найдите", question) and re.search(r"электрическ.{0,15}ток|напряжени|сопротивлени|конденсатор|электрическ.{0,15}заряд|электрическ.{0,15}мощност|магнитн.{0,15}поток", question):
+        number, evidence = 25, "The extended-response calculation explicitly concerns electrodynamics."
+    if number is None:
+        return None
+    return _official_form_entry(number, allowed, titles, PHYSICS_SPECIFICATION_URL, "official_physics_specification_task_form", evidence)
+
+
+CHEMISTRY_SPECIFICATION_URL = OFFICIAL_INDEX
+
+
+def classify_chemistry_task_form(item: dict, allowed: dict[int, list[str]], titles: dict[int, str] | None = None) -> dict | None:
+    question = normalize(item.get("question") or "")
+    answer_type = normalize(item.get("answer_type") or "")
+    if not question or "развернутый ответ" not in answer_type:
+        return None
+    number = None
+    evidence = ""
+    if re.search(r"электронн.{0,15}баланс|метод электронного баланса", question) and re.search(r"окислитель|восстановител|коэффициент", question):
+        number, evidence = 29, "The extended-response task explicitly requires an oxidation-reduction electron balance."
+    elif re.search(r"полное ионное уравнен|сокращенное ионное уравнен|сокращённое ионное уравнен|молекулярное уравнение", question) and re.search(r"ионн.{0,15}обмен|реакци.{0,20}раствор", question):
+        number, evidence = 30, "The extended-response task explicitly requires molecular and ionic equations for an ion-exchange reaction."
+    elif re.search(r"цепочк.{0,20}превращен|осуществите превращен|напишите уравнени.{0,20}реакц", question) and re.search(r"органическ|углеводород|спирт|альдегид|карбонов.{0,15}кислот|эфир", question):
+        number, evidence = 32, "The extended-response task explicitly asks for a chain of organic transformations."
+    elif re.search(r"цепочк.{0,20}превращен|осуществите превращен|напишите уравнени.{0,20}реакц", question) and re.search(r"неорганическ|оксид|кислот|основани|соль|металл", question):
+        number, evidence = 31, "The extended-response task explicitly asks for a chain of inorganic transformations."
+    elif re.search(r"молекулярн.{0,20}формул|установите формул|выведите формул", question) and re.search(r"массов.{0,15}дол|продукт.{0,20}сгорани|плотност.{0,20}пара|органическ.{0,15}веществ", question):
+        number, evidence = 33, "The extended-response task explicitly requires determining the molecular formula of an organic compound from analytical data."
+    if number is None:
+        return None
+    return _official_form_entry(number, allowed, titles, CHEMISTRY_SPECIFICATION_URL, "official_chemistry_specification_task_form", evidence)
+
+
+HISTORY_SPECIFICATION_URL = OFFICIAL_INDEX
+
+
+def classify_history_task_form(item: dict, allowed: dict[int, list[str]], titles: dict[int, str] | None = None) -> dict | None:
+    question = normalize(item.get("question") or "")
+    answer_type = normalize(item.get("answer_type") or "")
+    if not question or "развернутый ответ" not in answer_type:
+        return None
+    number = None
+    evidence = ""
+    if re.search(r"приведите аргумент|приведите аргументы|аргументируйте", question) and re.search(r"истори.{0,20}росси|росси.{0,20}истори|отечественн.{0,15}истори", question):
+        number, evidence = 22, "The extended-response task explicitly requires historical argumentation about Russian history."
+    elif re.search(r"сравните", question) and re.search(r"историческ.{0,20}событи|историческ.{0,20}процесс|период.{0,20}правлен", question):
+        number, evidence = 21, "The extended-response task explicitly asks to compare historical events or processes."
+    elif re.search(r"раскройте смысл понятия|объясните смысл понятия|укажите значение термина", question):
+        number, evidence = 20, "The extended-response task explicitly asks to explain a historical concept."
+    elif re.search(r"причин.{0,25}следств|последстви.{0,25}событи|причины и последствия", question):
+        number, evidence = 19, "The extended-response task explicitly asks for causes and consequences of a historical event."
+    elif re.search(r"сравните позиции|сравните точки зрения|сопоставьте позиции", question) and re.search(r"источник|автор|документ", question):
+        number, evidence = 18, "The extended-response task explicitly compares positions expressed in historical sources."
+    if number is None:
+        return None
+    return _official_form_entry(number, allowed, titles, HISTORY_SPECIFICATION_URL, "official_history_specification_task_form", evidence)
+
+
+GEOGRAPHY_SPECIFICATION_URL = OFFICIAL_INDEX
+
+
+def classify_geography_task_form(item: dict, allowed: dict[int, list[str]], titles: dict[int, str] | None = None) -> dict | None:
+    question = normalize(item.get("question") or "")
+    answer_type = normalize(item.get("answer_type") or "")
+    if not question or "развернутый ответ" not in answer_type:
+        return None
+    number = None
+    evidence = ""
+    if re.search(r"сформулируйте аргумент|приведите аргумент|обоснуйте географическ", question) and re.search(r"географическ.{0,20}проблем|природопользован|устойчив.{0,15}развити", question):
+        number, evidence = 29, "The extended-response task explicitly requires argumentation on a geographical problem."
+    elif re.search(r"по карте|используя карту|определите по карте", question) and re.search(r"рассчитайте|определите расстояни|координат|масштаб|азимут", question):
+        number, evidence = 28, "The extended-response task explicitly requires a calculation or determination using a geographical map."
+    elif re.search(r"обоснуйте вывод|сделайте вывод|сформулируйте вывод", question) and re.search(r"статистическ|диаграмм|таблиц|данн", question):
+        number, evidence = 27, "The extended-response task explicitly asks to justify a conclusion from geographical data."
+    elif re.search(r"объясните причины|назовите причины|укажите причины", question) and re.search(r"географическ.{0,20}явлен|климат|миграц|размещени|природн.{0,15}зон|хозяйств", question):
+        number, evidence = 26, "The extended-response task explicitly asks for causes of a geographical phenomenon."
+    elif re.search(r"сравните роль сельского хозяйства|сравните значение сельского хозяйства", question):
+        number, evidence = 25, "The extended-response task explicitly compares the role of agriculture in national economies."
+    elif re.search(r"сравните страны|сопоставьте страны", question) and re.search(r"статистическ|показател|данн|таблиц", question):
+        number, evidence = 24, "The extended-response task explicitly compares countries using statistical indicators."
+    elif re.search(r"объясните значение|раскройте значение|объясните географическ.{0,20}явлен", question):
+        number, evidence = 23, "The extended-response task explicitly explains a geographical phenomenon and its significance."
+    elif re.search(r"объясните термин|раскройте смысл термина|дайте определение географическ", question):
+        number, evidence = 22, "The extended-response task explicitly asks to explain a geographical term."
+    if number is None:
+        return None
+    return _official_form_entry(number, allowed, titles, GEOGRAPHY_SPECIFICATION_URL, "official_geography_specification_task_form", evidence)
+
+
+SOCIAL_STUDIES_SPECIFICATION_URL = OFFICIAL_INDEX
+
+
+def classify_social_studies_task_form(item: dict, allowed: dict[int, list[str]], titles: dict[int, str] | None = None) -> dict | None:
+    question = normalize(item.get("question") or "")
+    answer_type = normalize(item.get("answer_type") or "")
+    if not question or "развернутый ответ" not in answer_type:
+        return None
+    number = None
+    evidence = ""
+    if re.search(r"приведите пример|приведите примеры", question) and re.search(r"обоснуйте|покажите на примере|проиллюстрируйте", question):
+        number, evidence = 25, "The extended-response task explicitly requires a justification supported by examples."
+    elif re.search(r"составьте сложный план|сложный план по теме", question):
+        number, evidence = 24, "The extended-response task explicitly requires a complex plan."
+    elif re.search(r"конституци.{0,20}законодательств|согласно конституци|положени.{0,20}конституци", question) and re.search(r"объясните|укажите|раскройте", question):
+        number, evidence = 23, "The extended-response task explicitly applies constitutional or legislative provisions."
+    elif re.search(r"задач[ауы].{0,20}ситуац|ситуационн.{0,20}задач|решите ситуац", question):
+        number, evidence = 22, "The extended-response task explicitly presents a case or situational problem."
+    elif re.search(r"график спроса|график предложения|спроса и предложения", question):
+        number, evidence = 21, "The extended-response task explicitly analyzes a supply-and-demand graph."
+    elif re.search(r"приведите аргумент|приведите аргументы|аргументируйте", question) and re.search(r"суждени|позици|утверждени", question):
+        number, evidence = 20, "The extended-response task explicitly requires arguments supporting or refuting statements."
+    elif re.search(r"конкретизируйте|приведите примеры", question) and re.search(r"признак.{0,20}поняти|поняти.{0,20}признак", question):
+        number, evidence = 19, "The extended-response task explicitly asks to illustrate concept features with examples."
+    elif re.search(r"раскройте смысл понятия|объясните смысл понятия", question) and re.search(r"признак|связь|взаимосвяз", question):
+        number, evidence = 18, "The extended-response task explicitly explains a concept and its features or relationship."
+    elif re.search(r"используя текст|на основе текста", question) and re.search(r"найдите информацию|извлеките информацию|укажите информацию", question):
+        number, evidence = 17, "The extended-response task explicitly requires extracting information from a supplied text."
+    if number is None:
+        return None
+    return _official_form_entry(number, allowed, titles, SOCIAL_STUDIES_SPECIFICATION_URL, "official_social_studies_specification_task_form", evidence)
+
+
 RUSSIAN_SPECIFICATION_URL = OFFICIAL_INDEX
 
 
