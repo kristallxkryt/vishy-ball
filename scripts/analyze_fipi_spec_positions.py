@@ -293,10 +293,19 @@ def parse_biology_exam_plan(pages: list[dict]) -> list[dict]:
         page_text = page_text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
         flattened.extend((page.get("page"), line.strip()) for line in page_text.splitlines())
 
+    # PDF text extraction places the last three metadata columns on a
+    # separate line, e.g. "7 Б 1". Such a line starts with a number and
+    # uppercase Cyrillic letter, so it otherwise looks exactly like a task
+    # title to row_start and truncates the preceding task block.
+    metadata_continuation = re.compile(r"^\\s*\\d+\\s+[БПВ]\\s+\\d+\\s*$")
     starts = []
     for index, (_, line) in enumerate(flattened):
         match = row_start.match(line)
-        if match and 1 <= int(match.group(1)) <= 28:
+        if (
+            match
+            and not metadata_continuation.match(line)
+            and 1 <= int(match.group(1)) <= 28
+        ):
             starts.append((index, int(match.group(1)), match.group(2)))
 
     def expand_codes(raw: str) -> list[str]:
