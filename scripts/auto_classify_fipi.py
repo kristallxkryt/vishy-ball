@@ -594,7 +594,7 @@ def classify_russian_task_form(
         number, evidence = 20, "The short-response task explicitly targets a complex sentence with different types of syntactic connection."
     elif short and re.search(r"пунктуационн.{0,15}анализ|анализ пунктуац", question):
         number, evidence = 21, "The short-response task explicitly requests punctuation analysis."
-    elif short and re.search(r"сложносочинен|сложноподчинен|бессоюзн.{0,15}сложн", question):
+    elif short and re.search(r"сложносочинен|сложноподчинен|бессоюзн.{0,15}сложн|сложн.{0,20}предложен", question):
         number, evidence = 19, "The short-response task explicitly targets punctuation in a complex sentence."
     elif short and re.search(r"средств.{0,20}выразительн|троп|стилистическ.{0,15}прием", question):
         number, evidence = 22, "The short-response task explicitly asks to identify expressive language devices."
