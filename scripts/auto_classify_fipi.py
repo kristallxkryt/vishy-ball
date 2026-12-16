@@ -636,6 +636,49 @@ def classify_russian_task_form(
         "official_russian_specification_task_form", evidence,
     )
 
+def task_form_conflicts_with_official_evidence(
+    item: dict,
+    proposed_number: int,
+    allowed: dict[int, list[str]],
+    subject: str,
+) -> bool:
+    """Never let a text-form heuristic override a parser number or a unique official KES match."""
+    detected = item.get("parser_detected_exam_number")
+    if detected is None:
+        detected = item.get("exam_number")
+    candidate_numbers = list(allowed)
+    if detected is not None:
+        if not isinstance(detected, int) or isinstance(detected, bool) or detected not in allowed:
+            return True
+        if detected != proposed_number:
+            return True
+        candidate_numbers = [detected]
+
+    if subject == "math-profile":
+        answer_type = normalize(item.get("answer_type") or "")
+        if "краткий ответ" in answer_type:
+            candidate_numbers = [n for n in candidate_numbers if 1 <= n <= 12]
+        elif "развернутый ответ" in answer_type:
+            candidate_numbers = [n for n in candidate_numbers if 13 <= n <= 19]
+
+    codes = extract_kes_codes(item.get("kes") or [])
+    if not codes:
+        return False
+
+    unique_positions: set[int] = set()
+    for code in codes:
+        pattern = re.compile(rf"(?<!\d){re.escape(code)}(?![\d.])")
+        positions = {
+            number
+            for number in candidate_numbers
+            if any(pattern.search(topic) for topic in allowed[number])
+        }
+        if len(positions) == 1:
+            unique_positions.add(next(iter(positions)))
+
+    return len(unique_positions) > 1 or bool(unique_positions and proposed_number not in unique_positions)
+
+
 def classify_item(
     item: dict,
     allowed: dict[int, list[str]],
@@ -644,31 +687,31 @@ def classify_item(
 ) -> tuple[dict | None, str]:
     if subject == "literature":
         literature_entry = classify_literature_specification_form(item, allowed, titles)
-        if literature_entry is not None:
+        if literature_entry is not None and not task_form_conflicts_with_official_evidence(item, literature_entry["exam_number"], allowed, subject):
             return literature_entry, "auto_classified_literature_specification"
     if subject == "math-basic":
         math_entry = classify_math_basic_task_form(item, allowed, titles)
-        if math_entry is not None:
+        if math_entry is not None and not task_form_conflicts_with_official_evidence(item, math_entry["exam_number"], allowed, subject):
             return math_entry, "auto_classified_math_basic_specification"
     if subject == "math-profile":
         profile_entry = classify_math_profile_task_form(item, allowed, titles)
-        if profile_entry is not None:
+        if profile_entry is not None and not task_form_conflicts_with_official_evidence(item, profile_entry["exam_number"], allowed, subject):
             return profile_entry, "auto_classified_math_profile_specification"
     if subject == "biology":
         biology_entry = classify_biology_task_form(item, allowed, titles)
-        if biology_entry is not None:
+        if biology_entry is not None and not task_form_conflicts_with_official_evidence(item, biology_entry["exam_number"], allowed, subject):
             return biology_entry, "auto_classified_biology_specification"
     if subject == "informatics":
         informatics_entry = classify_informatics_task_form(item, allowed, titles)
-        if informatics_entry is not None:
+        if informatics_entry is not None and not task_form_conflicts_with_official_evidence(item, informatics_entry["exam_number"], allowed, subject):
             return informatics_entry, "auto_classified_informatics_specification"
     if subject == "russian":
         russian_entry = classify_russian_task_form(item, allowed, titles)
-        if russian_entry is not None:
+        if russian_entry is not None and not task_form_conflicts_with_official_evidence(item, russian_entry["exam_number"], allowed, subject):
             return russian_entry, "auto_classified_russian_specification"
     if subject in LANGUAGE_WRITING_SUBJECTS:
         language_entry = classify_language_writing_task_form(item, subject, allowed, titles)
-        if language_entry is not None:
+        if language_entry is not None and not task_form_conflicts_with_official_evidence(item, language_entry["exam_number"], allowed, subject):
             return language_entry, "auto_classified_language_writing_specification"
     subject_classifiers = {
         "physics": (classify_physics_task_form, "auto_classified_physics_specification"),
@@ -680,7 +723,7 @@ def classify_item(
     if subject in subject_classifiers:
         classifier_fn, status = subject_classifiers[subject]
         subject_entry = classifier_fn(item, allowed, titles)
-        if subject_entry is not None:
+        if subject_entry is not None and not task_form_conflicts_with_official_evidence(item, subject_entry["exam_number"], allowed, subject):
             return subject_entry, status
     kes_values = item.get("kes") or []
     if not isinstance(kes_values, list) or not any(str(x).strip() for x in kes_values):
