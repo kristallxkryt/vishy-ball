@@ -982,6 +982,9 @@ def test_math_specification_evidence_maps_only_unique_complete_kes(tmp_path):
         "documents": [{
             "subject": "math-basic",
             "file": "МА-11_спецификация.pdf",
+            "archive_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip",
+            "archive_sha256": "a" * 64,
+            "pdf_sha256": "b" * 64,
             "official_exam_plan": [
                 {"exam_number": number, "content_codes": [1.1] if number == 1 else [1.2] if number == 2 else []}
                 for number in range(1, 22)
