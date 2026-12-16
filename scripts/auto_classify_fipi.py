@@ -332,18 +332,18 @@ def classify_informatics_task_form(
         number, evidence = 15, "The task explicitly requires logical-expression transformations or application of logic laws."
     elif re.search(r"параллельн.{0,20}вычислен|многопроцессорн.{0,20}систем|распределенн.{0,20}вычислен", question):
         number, evidence = 22, "The task explicitly concerns parallel or distributed computing."
-    elif re.search(r"кластеризац|машинн.{0,15}обучен|построени.{0,20}модел.{0,20}данн|анализ.{0,20}данн.{0,20}модел", question):
-        number, evidence = 27, "The task explicitly concerns data analysis, model construction, clustering, or machine learning."
+    elif re.search(r"постройте.{0,25}модел.{0,25}данн|сформируйте.{0,25}модел.{0,25}данн|анализ.{0,25}данн.{0,25}обоснуйте.{0,25}модел", question):
+        number, evidence = 27, "The prompt explicitly requires constructing or justifying a data model."
     elif re.search(r"выигрышн.{0,20}стратег|стратеги.{0,20}выигрыш", question):
         if re.search(r"дерев[оа].{0,30}игр|постройте дерев", question):
             number, evidence = 21, "The task explicitly requires a game tree and winning strategy."
         elif re.search(r"найдите|определите|укажите", question):
             number, evidence = 20, "The task explicitly asks to determine a winning strategy."
     elif (
-        re.search(r"информационн.{0,20}модел|схем[ауы]|таблиц[ауы]|график", question)
-        and re.search(r"прочитайте|используя|по схем|по таблиц|по график|информационн.{0,20}модел", question)
+        re.search(r"информационн.{0,20}модел|схем[ауы].{0,35}(объект|процесс|соединен|дорог)|графическ.{0,20}модел", question)
+        and re.search(r"определите|используя|представлен|по схем|по графическ", question)
     ):
-        number, evidence = 1, "The task explicitly asks to read or use a graphical, tabular, or schematic information model."
+        number, evidence = 1, "The prompt explicitly identifies a schematic or graphical information model, not a generic spreadsheet."
     if number is None:
         return None
     return _official_form_entry(
