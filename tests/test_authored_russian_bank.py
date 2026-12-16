@@ -13,7 +13,7 @@ def load_bank():
 
 def test_russian_positions_1_to_3_have_one_hundred_unique_tasks():
     bank = load_bank()
-    for number in (1, 2, 3, 4, 5, 6):
+    for number in (1, 2, 3, 4, 5, 6, 7):
         tasks = [t for t in bank["tasks"] if t["exam_number"] == number]
         assert len(tasks) == 100
         assert len({t["question"] for t in tasks}) == 100
@@ -52,7 +52,7 @@ def test_russian_positions_match_official_structure():
     structure = json.loads(STRUCTURE_PATH.read_text(encoding="utf-8"))
     official = {x["exam_number"]: x["answer_type"] for x in structure["subjects"]["russian"]["exam_numbers"]}
     for task in bank["tasks"]:
-        if task["exam_number"] in (1, 2, 3, 4, 5, 6):
+        if task["exam_number"] in (1, 2, 3, 4, 5, 6, 7):
             assert official[task["exam_number"]] == "short"
 
 
@@ -81,3 +81,12 @@ def test_russian_position_6_has_both_lexical_correction_formats():
     assert sum("исключив лишнее слово" in t["question"] for t in tasks) == 50
     assert sum("заменив употреблённое неверно слово" in t["question"] for t in tasks) == 50
     assert all(t["checking_config"]["correct_answer"] == t["answer"] for t in tasks)
+
+
+
+def test_russian_position_7_has_one_grammar_form_error_per_task():
+    tasks = [t for t in load_bank()["tasks"] if t["exam_number"] == 7]
+    for task in tasks:
+        assert task["task_type"] == "text"
+        assert len(re.findall(r"(?m)^\\d\\) ", task["question"])) == 5
+        assert task["checking_config"]["correct_answer"] == task["answer"]
