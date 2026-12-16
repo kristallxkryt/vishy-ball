@@ -297,7 +297,6 @@ def classify_informatics_task_form(
 ) -> dict | None:
     """Accept distinctive informatics task forms; leave broad programming topics unresolved."""
     question = normalize(item.get("question") or "")
-    answer_type = normalize(item.get("answer_type") or "")
     if not question:
         return None
 
@@ -309,6 +308,10 @@ def classify_informatics_task_form(
         number, evidence = 4, "The task explicitly concerns prefix-code construction or decoding (including the Fano condition)."
     elif re.search(r"таблиц[ауы].{0,20}истинност|постройте таблицу истинност", question):
         number, evidence = 2, "The question explicitly requires a logical truth table."
+    elif re.search(r"информационн.{0,25}объем.{0,25}сообщен|информационн.{0,25}объём.{0,25}сообщен", question):
+        number, evidence = 11, "The task explicitly asks for the information volume of a message."
+    elif re.search(r"формул[ауы].{0,20}(хартли|шеннон)|энтропи[яию].{0,25}информац", question):
+        number, evidence = 8, "The task explicitly invokes Hartley/Shannon information measures."
     elif re.search(r"переведите.{0,35}(двоич|восьмерич|шестнадцатич)|систем[ауы].{0,20}счислен", question):
         number, evidence = 14, "The task explicitly requires conversion or operations in positional numeral systems."
     elif (
@@ -320,19 +323,33 @@ def classify_informatics_task_form(
         number, evidence = 3, "The task explicitly concerns searching or querying a relational database."
     elif re.search(r"пут.{0,20}граф|маршрут.{0,20}граф|граф.{0,30}(пут|маршрут)|матриц[ауы].{0,20}смежност", question):
         number, evidence = 23, "The task explicitly analyzes paths or routes in a graph."
+    elif re.search(r"ход.{0,25}исполнен.{0,25}алгоритм|анализ.{0,25}ход.{0,25}алгоритм", question):
+        number, evidence = 13, "The task explicitly asks to analyze the execution trace of an algorithm."
+    elif (
+        re.search(r"логическ.{0,20}выражен|законы логик|логическ.{0,20}тождеств", question)
+        and re.search(r"упрост|преобраз|эквивалент|тождеств|законы логик", question)
+    ):
+        number, evidence = 15, "The task explicitly requires logical-expression transformations or application of logic laws."
+    elif re.search(r"параллельн.{0,20}вычислен|многопроцессорн.{0,20}систем|распределенн.{0,20}вычислен", question):
+        number, evidence = 22, "The task explicitly concerns parallel or distributed computing."
+    elif re.search(r"кластеризац|машинн.{0,15}обучен|построени.{0,20}модел.{0,20}данн|анализ.{0,20}данн.{0,20}модел", question):
+        number, evidence = 27, "The task explicitly concerns data analysis, model construction, clustering, or machine learning."
     elif re.search(r"выигрышн.{0,20}стратег|стратеги.{0,20}выигрыш", question):
-        # A tree explicitly requested is position 21; otherwise strategy search is 20.
         if re.search(r"дерев[оа].{0,30}игр|постройте дерев", question):
             number, evidence = 21, "The task explicitly requires a game tree and winning strategy."
         elif re.search(r"найдите|определите|укажите", question):
             number, evidence = 20, "The task explicitly asks to determine a winning strategy."
+    elif (
+        re.search(r"информационн.{0,20}модел|схем[ауы]|таблиц[ауы]|график", question)
+        and re.search(r"прочитайте|используя|по схем|по таблиц|по график|информационн.{0,20}модел", question)
+    ):
+        number, evidence = 1, "The task explicitly asks to read or use a graphical, tabular, or schematic information model."
     if number is None:
         return None
     return _official_form_entry(
         number, allowed, titles, INFORMATICS_SPECIFICATION_URL,
         "official_informatics_specification_task_form", evidence,
     )
-
 
 RUSSIAN_SPECIFICATION_URL = OFFICIAL_INDEX
 
