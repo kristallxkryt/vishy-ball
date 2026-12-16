@@ -93,7 +93,7 @@ def test_informatics_encoding_executor_and_information_volume_answers():
             n, k = map(int, m.groups())
             assert k*n*(n+1)//2 == int(task["answer"])
         elif number == 7:
-            m = re.search(r"размер ([0-9]+)×([0-9]+) пикселей\\. Для кодирования цвета каждого пикселя используется (\d+) бит", task["question"])
+            m = re.search(r"размер ([0-9]+)×([0-9]+) пикселей\. Для кодирования цвета каждого пикселя используется (\d+) бит", task["question"])
             assert m
             width, height, depth = map(int, m.groups())
             assert width*height*depth//8 == int(task["answer"])
