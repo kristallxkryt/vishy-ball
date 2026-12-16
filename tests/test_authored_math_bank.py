@@ -23,6 +23,7 @@ def test_authored_math_batch_has_one_hundred_unique_tasks_per_position():
         ("math-profile", 2): 100,
         ("math-profile", 3): 100,
         ("math-profile", 4): 100,
+        ("math-profile", 5): 100,
         ("math-profile", 6): 100,
         ("math-profile", 7): 100,
         ("math-profile", 8): 100,
