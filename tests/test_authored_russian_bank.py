@@ -88,5 +88,5 @@ def test_russian_position_7_has_one_grammar_form_error_per_task():
     tasks = [t for t in load_bank()["tasks"] if t["exam_number"] == 7]
     for task in tasks:
         assert task["task_type"] == "text"
-        assert len(re.findall(r"(?m)^\\d\\) ", task["question"])) == 5
+        assert len(re.findall(r"(?m)^\d\) ", task["question"])) == 5
         assert task["checking_config"]["correct_answer"] == task["answer"]
