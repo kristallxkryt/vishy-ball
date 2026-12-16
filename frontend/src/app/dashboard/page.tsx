@@ -223,7 +223,13 @@ export default function DashboardPage() {
           </section>
 
           <section id="subjects" className="mt-12">
-            <div className="flex items-end justify-between"><div><p className="eyebrow">КАТАЛОГ ЕГЭ</p><h2 className="mt-3 text-2xl font-black tracking-tight">Выбери предмет</h2></div><span className="text-xs text-muted">{subjects.length} предметов</span></div>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div><p className="eyebrow">КАТАЛОГ ЕГЭ</p><h2 className="mt-3 text-2xl font-black tracking-tight">Выбранные предметы</h2><p className="mt-2 text-sm text-muted">Здесь отображаются предметы из твоего плана подготовки.</p></div>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-muted">{subjects.length} предметов</span>
+                {user?.role === "student" && <Link href="/my-subjects" className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-panel px-4 py-2.5 text-xs font-bold text-white transition hover:border-lime/40 hover:text-lime"><BookOpen size={15} /> Изменить предметы</Link>}
+              </div>
+            </div>
             {loading ? <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{[1,2,3,4,5,6].map((item) => <div key={item} className="h-36 animate-pulse rounded-2xl border border-white/[0.06] bg-panel" />)}</div> : (
               <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {subjects.map((subject, index) => {
