@@ -766,6 +766,7 @@ def _load_classifications(
                 "official_history_specification_task_form",
                 "official_geography_specification_task_form",
                 "official_social_studies_specification_task_form",
+                "official_language_writing_task_form",
             }
         ) or (
             review_status == "human_verified"
