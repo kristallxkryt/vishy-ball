@@ -294,7 +294,7 @@ def classify_informatics_task_form(
         number, evidence = 7, "The task calculates graphical or audio information volume from encoding parameters."
     elif re.search(r"реляционн.{0,20}баз|баз[ауы].{0,20}данн|запрос.{0,20}выборк", question):
         number, evidence = 3, "The task explicitly concerns searching or querying a relational database."
-    elif re.search(r"путь.{0,20}граф|маршрут.{0,20}граф|граф.{0,30}(пут|маршрут)|матриц[ауы].{0,20}смежност", question):
+    elif re.search(r"пут.{0,20}граф|маршрут.{0,20}граф|граф.{0,30}(пут|маршрут)|матриц[ауы].{0,20}смежност", question):
         number, evidence = 23, "The task explicitly analyzes paths or routes in a graph."
     elif re.search(r"выигрышн.{0,20}стратег|стратеги.{0,20}выигрыш", question):
         # A tree explicitly requested is position 21; otherwise strategy search is 20.
