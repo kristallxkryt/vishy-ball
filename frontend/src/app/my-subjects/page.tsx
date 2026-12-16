@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Check, GraduationCap } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
@@ -35,7 +35,6 @@ export default function MySubjectsPage() {
   }, [router]);
 
   const selectedCount = selected.length;
-  const grouped = useMemo(() => subjects, [subjects]);
 
   function toggle(code: string) {
     setSelected((current) => current.includes(code) ? current.filter((item) => item !== code) : [...current, code]);
@@ -84,7 +83,7 @@ export default function MySubjectsPage() {
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3,4,5,6].map((n) => <div key={n} className="h-24 animate-pulse rounded-2xl bg-panel" />)}</div>
         ) : (
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {grouped.map((subject) => {
+            {subjects.map((subject) => {
               const active = selected.includes(subject.subject_code);
               return (
                 <button key={subject.subject_code} type="button" aria-pressed={active} onClick={() => toggle(subject.subject_code)} className={`flex min-h-24 items-center gap-4 rounded-2xl border p-4 text-left transition ${active ? "border-lime/50 bg-lime/[0.07]" : "border-white/[0.08] bg-panel hover:border-white/20"}`}>
