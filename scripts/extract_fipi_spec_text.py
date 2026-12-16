@@ -80,11 +80,11 @@ def main() -> int:
     report = build_text_report(args.input, manifest)
     output_path = args.input / "specification_text_report.json"
     output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Обработано PDF: {len(results)}")
-    print(f"Страниц с текстом: {sum(item.get('pages_with_text', 0) for item in results)}")
+    print(f"Обработано PDF: {len(report["documents"])}")
+    print(f"Страниц с текстом: {sum(item.get('pages_with_text', 0) for item in report["documents"])}")
     print(f"Отчёт: {output_path}")
-    failed = any(item.get("status") in {"error", "missing"} for item in results)
-    return 1 if not results or failed else 0
+    failed = any(item.get("status") in {"error", "missing"} for item in report["documents"])
+    return 1 if not report["documents"] or failed else 0
 
 
 if __name__ == "__main__":
