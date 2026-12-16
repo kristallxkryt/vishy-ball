@@ -171,3 +171,12 @@ def test_specification_filename_recognizes_english_and_russian():
     assert _is_specification_file("Спецификация_ЕГЭ_2027.pdf")
     assert _is_specification_file("EGE_2027_specification.pdf")
     assert not _is_specification_file("Демонстрационный вариант.pdf")
+
+
+def test_math_plan_validation_recognizes_both_levels():
+    from scripts.analyze_fipi_spec_positions import validate_math_exam_plan
+
+    assert validate_math_exam_plan("Спецификация базовый уровень.pdf", {})["expected_positions"] == 21
+    assert validate_math_exam_plan("EGE_math_basic_specification.pdf", {})["expected_positions"] == 21
+    assert validate_math_exam_plan("Спецификация профильный уровень.pdf", {})["expected_positions"] == 19
+    assert validate_math_exam_plan("EGE_math_profile_specification.pdf", {})["expected_positions"] == 19
