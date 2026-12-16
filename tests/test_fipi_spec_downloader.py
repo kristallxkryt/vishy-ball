@@ -398,3 +398,30 @@ def test_subject_evidence_coverage_ignores_non_specification_documents():
     assert subject["exam_numbers_with_explicit_mentions"] == [1]
     assert subject["exam_numbers_without_explicit_mentions"] == [2]
     assert subject["explicit_mention_coverage"] == 0.5
+
+
+def test_build_report_preserves_extraction_status_for_coverage():
+    from scripts.analyze_fipi_spec_positions import build_report
+
+    report = build_report(
+        {
+            "exam_year": 2027,
+            "documents": [{
+                "subject": "physics",
+                "file": "ФИ-11 ЕГЭ 2027 СПЕЦ.pdf",
+                "status": "ok",
+                "pages_total": 1,
+                "pages_with_text": 1,
+                "archive_url": "https://doc.fipi.ru/physics.zip",
+                "archive_sha256": "a" * 64,
+                "pdf_sha256": "b" * 64,
+                "pages": [{"page": 1, "text": "Спецификация КИМ ЕГЭ 2027"}],
+            }],
+        },
+        {"subjects": {"physics": {"exam_numbers": [{"exam_number": 1}]}}},
+    )
+
+    document = report["documents"][0]
+    assert document["status"] == "ok"
+    assert report["coverage"]["subjects"]["physics"]["specifications_with_text"] == 1
+    assert report["coverage"]["subjects"]["physics"]["status"] == "text_extracted_needs_subject_parser"
