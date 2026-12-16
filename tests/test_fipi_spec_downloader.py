@@ -203,3 +203,8 @@ def test_math_spec_parser_preserves_hierarchical_kes_codes():
     assert rows[1]["requirement_codes"] == ["2.1", "2.2"]
     assert rows[1]["content_codes"] == ["7.2", "7.3"]
     assert rows[2]["content_codes"] == ["7.2", "7.3", "7.4"]
+
+
+def test_extract_pdf_report_preserves_archive_and_pdf_provenance(tmp_path):
+    import json
+    from scripts.extract_fipi_spec_text import main
