@@ -785,6 +785,27 @@ def test_informatics_spec_parser_extracts_all_27_positions_and_official_metadata
     assert validation["direct_qid_mapping"] is False
 
 
+def test_informatics_parser_does_not_treat_lowercase_wrapped_title_as_new_task():
+    from scripts.analyze_fipi_spec_positions import parse_informatics_exam_plan
+
+    pages = [{
+        "page": 8,
+        "text": (
+            "15 Знание основных понятий и законов математической логики\\n"
+            "2.10 2.1 П нет 1 4\\n"
+            "строк) на языке программирования\\n"
+            "4.1 3.2 П да 1 5\\n"
+            "17 Умение составлять и анализировать программы\\n"
+            "4.3 3.4 П да 1 6"
+        ),
+    }]
+
+    rows = parse_informatics_exam_plan(pages)
+    assert [row["exam_number"] for row in rows] == [15, 17]
+    assert rows[0]["requires_specialized_software"] is False
+    assert rows[1]["requires_specialized_software"] is True
+
+
 def test_informatics_spec_parser_handles_wrapped_rows_and_page_boundary():
     from scripts.analyze_fipi_spec_positions import parse_informatics_exam_plan
 
