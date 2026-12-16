@@ -13,7 +13,7 @@ def load_bank():
 
 def test_russian_positions_1_to_3_have_one_hundred_unique_tasks():
     bank = load_bank()
-    for number in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13):
+    for number in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14):
         tasks = [t for t in bank["tasks"] if t["exam_number"] == number]
         assert len(tasks) == 100
         assert len({t["question"] for t in tasks}) == 100
@@ -52,7 +52,7 @@ def test_russian_positions_match_official_structure():
     structure = json.loads(STRUCTURE_PATH.read_text(encoding="utf-8"))
     official = {x["exam_number"]: x["answer_type"] for x in structure["subjects"]["russian"]["exam_numbers"]}
     for task in bank["tasks"]:
-        if task["exam_number"] in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13):
+        if task["exam_number"] in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14):
             assert official[task["exam_number"]] == "short"
 
 
@@ -137,4 +137,17 @@ def test_russian_position_13_contains_both_not_spelling_variants():
     for task in tasks:
         assert task["task_type"] == "multiple_choice"
         assert len(task["options"]) == 5
+        assert task["answer"] == "".join(task["checking_config"]["correct_option_ids"])
+
+
+
+def test_russian_position_14_covers_all_three_spelling_modes():
+    tasks = [t for t in load_bank()["tasks"] if t["exam_number"] == 14]
+    assert sum("ЧЕРЕЗ ДЕФИС" in t["question"] for t in tasks) == 34
+    assert sum("РАЗДЕЛЬНО" in t["question"] for t in tasks) == 33
+    assert sum("СЛИТНО" in t["question"] for t in tasks) == 33
+    for task in tasks:
+        assert task["task_type"] == "multiple_choice"
+        assert len(task["options"]) == 5
+        assert len(task["checking_config"]["correct_option_ids"]) == 3
         assert task["answer"] == "".join(task["checking_config"]["correct_option_ids"])
