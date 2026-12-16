@@ -316,7 +316,7 @@ def summarize_subject_evidence(documents: list[dict], structure: dict) -> dict:
             "exam_numbers_without_explicit_mentions": sorted(expected_set - evidenced_set),
             "mentions_outside_official_catalog": sorted(evidenced_set - expected_set),
             "explicit_mention_coverage": (
-                round(len(expected_set & evidenced_set) / len(expected_set), 4)
+                len(expected_set & evidenced_set) / len(expected_set)
                 if expected_set else None
             ),
             "status": status,
