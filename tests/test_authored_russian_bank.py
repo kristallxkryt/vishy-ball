@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,7 +71,8 @@ def test_russian_position_5_contains_one_paronym_error():
     tasks = [t for t in load_bank()["tasks"] if t["exam_number"] == 5]
     for task in tasks:
         assert task["task_type"] == "text"
-        assert len(re.findall(r"\\b[A-ZА-ЯЁ]{5,}\\b", task["question"])) == 1
+        sentence_block = task["question"].split("\n\n", 1)[1]
+        assert len(re.findall(r"\b[A-ZА-ЯЁ]{5,}\b", sentence_block)) == 1
         assert task["checking_config"]["correct_answer"] == task["answer"]
 
 
