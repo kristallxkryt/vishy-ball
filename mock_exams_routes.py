@@ -656,13 +656,15 @@ def submit_mock_exam(attempt_id: int, current_user=Depends(get_current_user)):
             conn.execute("""
                 INSERT INTO task_attempts (
                     user_id, task_id, submitted_answer, is_correct, attempt_number,
-                    created_at, status, score, max_score, assignment_attempt_id
+                    created_at, status, score, max_score,
+                    assignment_attempt_id, mock_exam_attempt_id
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
             """, (
                 current_user["id"], row["task_id"], row["answer_json"],
                 result["is_correct"], task_attempt_number, now,
-                result["status"], result["score"], result["max_score"]
+                result["status"], result["score"], result["max_score"],
+                attempt_id
             ))
             if result["status"] == "checked":
                 update_progress(conn, current_user["id"], row, result["score"], result["max_score"], now)
