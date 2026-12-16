@@ -3,12 +3,18 @@ from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BANK_PATH = ROOT / "data" / "bank" / "ege_2027_math_probability_seed.json"
+BANK_PATHS = [
+    ROOT / "data" / "bank" / "ege_2027_math_probability_seed.json",
+    ROOT / "data" / "bank" / "ege_2027_math_profile_seed.json",
+]
 STRUCTURE_PATH = ROOT / "data" / "bank" / "exam_structure_2027.json"
 
 
 def load_bank():
-    return json.loads(BANK_PATH.read_text(encoding="utf-8"))
+    tasks = []
+    for path in BANK_PATHS:
+        tasks.extend(json.loads(path.read_text(encoding="utf-8"))["tasks"])
+    return {"tasks": tasks}
 
 
 def test_authored_math_batch_has_one_hundred_unique_tasks_per_position():
@@ -23,6 +29,7 @@ def test_authored_math_batch_has_one_hundred_unique_tasks_per_position():
         ("math-profile", 2): 100,
         ("math-profile", 3): 100,
         ("math-profile", 4): 100,
+        ("math-profile", 5): 100,
         ("math-profile", 5): 100,
         ("math-profile", 6): 100,
         ("math-profile", 7): 100,
