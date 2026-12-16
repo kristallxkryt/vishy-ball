@@ -163,6 +163,12 @@ def classify_math_basic_task_form(
     elif "производн" in question and ("касательн" in question or "график функции" in question):
         number = 7
         evidence = "The question explicitly asks about a function derivative/its tangent graph; the official basic-math specification assigns functions and derivatives to task 7."
+    elif re.search(r"решите неравенств|найдите решени.{0,20}неравенств|система.{0,15}неравенств", question):
+        number = 18
+        evidence = "The question explicitly asks to solve an inequality; the official basic-math specification assigns inequalities to task 18."
+    elif re.search(r"докажите|обоснуйте", question) and re.search(r"следует ли|верно ли утверждени|доказательств", question):
+        number = 8
+        evidence = "The short-response task explicitly asks for a proof or justification, matching the official basic-math reasoning position."
 
     if number is None or number not in allowed:
         return None
@@ -350,6 +356,31 @@ def classify_informatics_task_form(
         number, allowed, titles, INFORMATICS_SPECIFICATION_URL,
         "official_informatics_specification_task_form", evidence,
     )
+
+MATH_PROFILE_SPECIFICATION_URL = MATH_SPECIFICATION_URL
+
+
+def classify_math_profile_task_form(item: dict, allowed: dict[int, list[str]], titles: dict[int, str] | None = None) -> dict | None:
+    question = normalize(item.get("question") or "")
+    answer_type = normalize(item.get("answer_type") or "")
+    if not question or "развернутый ответ" not in answer_type:
+        return None
+    number = None
+    evidence = ""
+    if re.search(r"параметр|при каких значениях", question) and re.search(r"уравнен|неравен|систем|корн", question):
+        number, evidence = 18, "The extended-response task explicitly asks for a parameter-dependent equation, inequality, or solution set."
+    elif re.search(r"делимост|делится на|остаток от делени|прост.{0,15}числ|натуральн.{0,15}числ", question) and re.search(r"докаж|обосну|доказательств|всех цел", question):
+        number, evidence = 19, "The extended-response task explicitly requires a number-theory proof or divisibility argument."
+    elif re.search(r"кредит|вклад|аннуитет|погашен|платеж|платежа|процентн.{0,15}ставк", question):
+        number, evidence = 16, "The extended-response task explicitly concerns financial mathematics such as loans, deposits, or annuity payments."
+    elif re.search(r"призм|пирамид|цилиндр|конус|сфер|параллелепипед|куб|плоскост.{0,15}пространств", question):
+        number, evidence = 14, "The extended-response task explicitly concerns spatial geometry (stereometry)."
+    elif re.search(r"треуголь|окружност|вписанн.{0,15}угол|описанн.{0,15}окруж|трапец|ромб|параллелограмм", question):
+        number, evidence = 17, "The extended-response task explicitly concerns plane geometry (planimetry)."
+    if number is None:
+        return None
+    return _official_form_entry(number, allowed, titles, MATH_PROFILE_SPECIFICATION_URL, "official_math_profile_specification_task_form", evidence)
+
 
 LANGUAGE_WRITING_SPECIFICATION_URL = OFFICIAL_INDEX
 LANGUAGE_WRITING_SUBJECTS = {"english", "german", "french", "spanish", "chinese"}
@@ -619,6 +650,10 @@ def classify_item(
         math_entry = classify_math_basic_task_form(item, allowed, titles)
         if math_entry is not None:
             return math_entry, "auto_classified_math_basic_specification"
+    if subject == "math-profile":
+        profile_entry = classify_math_profile_task_form(item, allowed, titles)
+        if profile_entry is not None:
+            return profile_entry, "auto_classified_math_profile_specification"
     if subject == "biology":
         biology_entry = classify_biology_task_form(item, allowed, titles)
         if biology_entry is not None:
