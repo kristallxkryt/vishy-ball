@@ -999,6 +999,7 @@ def test_math_specification_evidence_maps_only_unique_complete_kes(tmp_path):
         [
             {"qid": "UNIQUE", "kes": ["1.1"], "answer_type": "Краткий ответ"},
             {"qid": "MISSING", "kes": ["9.9"], "answer_type": "Краткий ответ"},
+            {"qid": "CONFLICT", "kes": ["1.1", "1.2"], "answer_type": "Краткий ответ"},
         ],
         "math-basic",
         evidence_path,
@@ -1007,6 +1008,7 @@ def test_math_specification_evidence_maps_only_unique_complete_kes(tmp_path):
     assert result["UNIQUE"]["exam_number"] == 1
     assert result["UNIQUE"]["classification_method"] == "official_math_specification_task_form"
     assert "MISSING" not in result
+    assert "CONFLICT" not in result
 
 
 def test_math_specification_evidence_rejects_incomplete_or_wrong_year_report(tmp_path):
