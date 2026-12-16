@@ -276,20 +276,20 @@ def parse_chemistry_exam_plan(pages: list[dict]) -> list[dict]:
 
 def parse_informatics_exam_plan(pages: list[dict]) -> list[dict]:
     """Parse the 2027 informatics appendix into 27 official task positions."""
-    code = r"\\d+(?:\\.\\d+){0,3}"
-    code_list = rf"{code}(?:\\s*,\\s*{code})*"
+    code = r"\d+(?:\.\d+){0,3}"
+    code_list = rf"{code}(?:\s*,\s*{code})*"
     metadata_pattern = re.compile(
-        rf"(?P<content>{code_list})\\s+(?P<requirements>{code_list})\\s+"
-        r"(?P<difficulty>[БПВ])\\s+(?P<software>да|нет)\\s+"
-        r"(?P<score>\\d+)\\s+(?P<time>\\d+)\\s*$",
+        rf"(?P<content>{code_list})\s+(?P<requirements>{code_list})\s+"
+        r"(?P<difficulty>[БПВ])\s+(?P<software>да|нет)\s+"
+        r"(?P<score>\d+)\s+(?P<time>\d+)\s*$",
         re.IGNORECASE | re.MULTILINE,
     )
-    row_start = re.compile(r"^\\s*(\\d{1,2})\\s+([А-ЯЁA-Z].*)$", re.IGNORECASE)
+    row_start = re.compile(r"^\s*(\d{1,2})\s+(.+)$")
     flattened = []
     for page in pages:
         page_text = str(page.get("text") or "")
-        page_text = re.sub(r"\\\\+\\r?\\n", "\\n", page_text)
-        page_text = page_text.replace("\\\\r\\\\n", "\\n").replace("\\\\n", "\\n").replace("\\\\r", "\\n")
+        page_text = re.sub(r"\\+\r?\n", "\n", page_text)
+        page_text = page_text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
         flattened.extend((page.get("page"), line.strip()) for line in page_text.splitlines())
 
     starts = []
@@ -299,7 +299,7 @@ def parse_informatics_exam_plan(pages: list[dict]) -> list[dict]:
             starts.append((index, int(match.group(1)), match.group(2)))
 
     def split_codes(raw: str) -> list[str]:
-        return [value.strip() for value in re.split(r"\\s*,\\s*", raw.strip())]
+        return [value.strip() for value in re.split(r"\s*,\s*", raw.strip())]
 
     rows = []
     for row_index, (start, number, first_title_line) in enumerate(starts):
@@ -308,13 +308,13 @@ def parse_informatics_exam_plan(pages: list[dict]) -> list[dict]:
         if not block_lines:
             continue
         block_lines[0] = first_title_line
-        block = "\\n".join(block_lines)
+        block = "\n".join(block_lines)
         match = metadata_pattern.search(block)
         if not match:
             continue
         title = block[:match.start()]
-        title = re.sub(r"(?<=[А-Яа-яЁё])[-–]\\s*\\n\\s*(?=[А-Яа-яЁё])", "", title)
-        title = re.sub(r"\\s+", " ", title).strip(" \\t\\n–-")
+        title = re.sub(r"(?<=[А-Яа-яЁё])[-–]\s*\n\s*(?=[А-Яа-яЁё])", "", title)
+        title = re.sub(r"\s+", " ", title).strip(" \t\n–-")
         if not title:
             continue
         rows.append({
